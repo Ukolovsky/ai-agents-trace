@@ -235,12 +235,13 @@ table.t th{font-family:var(--font-title);color:var(--gold);font-weight:400}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#101a50;border:2px solid var(--frame);padding:10px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:90vw}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,30,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal .win{max-width:640px;width:100%;max-height:90vh;overflow:auto}
+.modal .win>.title-plate:first-child{margin-top:0}
 .foot{margin-top:24px;font-size:12px;color:#9aa8d6;text-align:center}
 /* адаптив */
 @media (max-width:1000px){.mapwrap{grid-template-columns:1fr;grid-template-areas:'map' 'side' 'guards'}.hud{grid-template-columns:1fr 1fr}.hud .qwin{grid-column:1/-1;order:-1}}
 @media (max-width:700px){
  #app{padding:10px 12px 30px}
- .logo{font-size:22px}.balance{font-size:16px;padding:3px 10px}.ava{width:36px;height:36px}
+ .logo{font-size:22px}.balance{font-size:16px;padding:3px 10px}.ava{width:44px;height:44px}
  .win{padding:14px 12px}
  .plaque{display:none}.mnode{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px;border-width:2px}.mnode.boss{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:16px}.mnode.tower{width:28px;height:28px;margin:-14px 0 0 -14px}
  .mnode.sel::after{display:none}
@@ -303,5 +304,204 @@ h3.slot{margin:12px 0 4px;font-size:18px;color:var(--gold)}
  .arena .enemywin{position:relative;width:auto;max-width:none}
  .monster.boss{max-width:60%}
 }
+
+/* ---- этап 4: навигация, главное меню, карта, мобильная вёрстка ---- */
+.btn.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 12px;font-size:16px}
+.btn.back::before{content:"";width:9px;height:9px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin-left:4px}
+.btn.flee{background:linear-gradient(#e0606e,#8a1d2c);border-color:#ffd0d6}
+.btn.flee::before{display:none}
+.btn.red{background:linear-gradient(#e0606e,#8a1d2c)}
+.btn.big{font-size:24px;padding:14px 34px;min-height:56px}
+.topbar.plain{margin-bottom:4px}
+.topbar .ttl{display:none}
+.burger{display:none;width:44px;height:44px;border-radius:10px;border:2px solid var(--frame);background:linear-gradient(#4a6fe0,#1d338a);cursor:pointer;padding:10px 9px;flex:none;flex-direction:column;justify-content:space-between}
+.burger i{display:block;height:3px;border-radius:2px;background:#fff}
+.menuhero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.menuhero>img{height:190px;flex:none}
+.menuhero .say{font-size:19px;margin:8px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--txt);font-family:var(--font-title);font-size:17px;background:linear-gradient(rgba(60,90,200,.9),rgba(20,35,120,.95));border:2px solid var(--frame);box-shadow:0 0 0 2px #1b2453}
+.tile:hover{filter:brightness(1.15)}
+.tile .ti{font-size:28px}
+.zoom{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.zoom .btn{min-width:44px;min-height:44px;font-size:22px;padding:4px 10px}
+.mapscroll{overflow:auto;border-radius:12px;margin-top:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mapscroll .map{width:calc(100% * var(--z,1));margin:0}
+.phn{color:#e3c4ff}
+#fb:empty{display:none}
+@media (max-width:700px){
+ html,body{overflow-x:hidden}
+ #app{padding:0 10px 24px}
+ .topbar{position:sticky;top:0;z-index:50;flex-wrap:nowrap;gap:8px;margin:0 -10px;padding:6px 10px;background:rgba(8,12,40,.94);border-bottom:2px solid rgba(255,255,255,.18)}
+ .topbar .logo,.topbar .subj,.topbar .lvl,.topbar .sp,.me .nm{display:none}
+ .topbar .ttl{display:block;flex:1;min-width:0;font-family:var(--font-title);font-size:18px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar .btn.back{font-size:15px;padding:6px 10px}
+ .topbar .balance{font-size:16px;padding:3px 8px}
+ .topbar .ava{width:44px;height:44px}
+ .burger{display:flex}
+ .nav{display:none}
+ body.navopen .nav{display:flex;flex-direction:column;position:fixed;top:60px;right:8px;width:min(260px,80vw);z-index:60;gap:4px;padding:8px;margin:0;border-radius:12px;background:rgba(10,16,60,.98);border:2px solid var(--frame);box-shadow:0 10px 30px rgba(0,0,0,.6);max-height:calc(100vh - 80px);overflow:auto}
+ body.navopen .nav a{min-height:44px;display:flex;align-items:center;font-size:17px;border-radius:8px}
+ .btn{min-height:44px}
+ .menu li{min-height:44px;padding:10px 10px 10px 34px}
+ .crests button{min-width:44px;min-height:44px}
+ .win{padding:12px 12px;margin-top:10px}
+ .row{gap:10px}
+ .menuhero>img{height:120px}
+ .menuhero .say{font-size:17px}
+ .btn.big{width:100%;font-size:24px}
+ .tiles{grid-template-columns:1fr 1fr;gap:8px}
+ .tile{min-height:56px;font-size:15px;padding:8px 10px}
+ .modal{padding:8px;align-items:flex-end}
+ .modal .win{max-height:88vh}
+ .modal .btn{width:100%;margin-top:6px}
+ /* карта: масштаб и прокрутка */
+ .mapscroll{max-height:70vh}
+ .plaque{display:block;font-size:11px}
+ .mnode{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:17px;border-width:3px}
+ .mnode.boss{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
+ .mnode.tower{width:44px;height:44px;margin:-22px 0 0 -22px}
+ .mnode.mini{width:44px;height:44px;margin:-22px 0 0 -22px}
+ .a-guards .row>div img{height:48px!important}
+ /* бой: монстр и герой сверху, вопрос и варианты снизу */
+ .arenawrap{margin-top:6px}
+ .arena{height:auto;margin-top:0}
+ .arena::after{content:"";display:block;height:clamp(130px,24vh,190px)}
+ .arena .enemywin{position:relative;left:auto;top:auto;width:auto;max-width:none;padding:6px 10px}
+ .enemywin b{font-size:15px!important}
+ .enemywin #esub{display:none}
+ .enemywin .sub{font-size:13px}
+ .enemywin .bar{margin-top:3px!important}
+ .monster,.monster.boss,.miniarena .monster{left:2%;bottom:0;width:auto;max-width:52%}
+ .monster img{width:auto;max-width:100%;height:clamp(120px,22vh,180px);object-fit:contain}
+ .herosp{right:2%;width:auto;max-width:40%}
+ .herosp img{width:auto;height:clamp(110px,19vh,160px)}
+ .arenawrap .phases{display:none}
+ .aura{display:none}
+ .hud{display:flex;flex-direction:column;gap:0}
+ .hud .win{margin-top:8px}
+ .hud .qwin{order:1;padding:10px}
+ .hud .cmdwin{order:2;padding:6px}
+ .hud .statwin{order:3;padding:8px 10px}
+ .qwin .title-plate{font-size:12px;margin-bottom:4px}
+ .qtext{font-size:19px;margin:0 0 8px}
+ .opts{grid-template-columns:1fr 1fr;gap:8px}
+ .opt{min-height:58px;font-size:19px;padding:8px 8px;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.15}
+ .opt:hover:not(:disabled)::before,.opt.sel::before{display:none}
+ #fb{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:55vh;overflow:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(8,12,40,.97);border-top:2px solid var(--frame);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+ #fb .btn{min-height:48px;font-size:18px}
+ .cmd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .cmd li{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:16px;padding:8px 12px;border:1px solid rgba(255,255,255,.3);white-space:nowrap}
+ .cmd li::before{display:none!important}
+ .cmd li.sel{border-color:var(--gold);color:var(--gold)}
+ .cmd li .r{margin-left:6px}
+ .statwin .bar{height:8px}
+ .statwin .sub{font-size:13px}
+ .stage .pic{height:140px}
+ .jnode{width:100%}
+ .overlay .inner{padding:12px}
+ .overlay .row>.center{width:auto!important}
+ .overlay .sprite{height:140px!important}
+ .overlay .btn{flex:1 1 140px}
+ input,select,textarea{font-size:16px}
+ .nav+*,.topbar+.win,.topbar+.row{margin-top:22px}
+ .nav+.row>.win:first-child,.nav+.row>.grow>.win:first-child,.nav+.row>.grow>.row>.win:first-child{margin-top:12px}
+ .row>.win[style*="width"],.row>div[style*="width:3"]{width:100%!important}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 .mcard>div:last-child{min-width:0}.mcard .tag{white-space:normal}
+/* этап 4б: серия дней не раздувает панель; кнопка «Сменить ученика» */
+.hud>*{min-width:0}
+#chg .tag{white-space:normal;display:inline-block;max-width:100%;line-height:1.25}
+.btn.swap{min-height:44px;display:inline-flex;align-items:center}
+/* этап 4б: бой на телефоне в один экран: сверху враг и полоса героя (HP, MP, транс, готовность, время), спрайты сжимаются, снизу вопрос, варианты и команды */
+@media (max-width:700px){
+ .topbar:has(#swap) .ttl{visibility:hidden}
+ .topbar .btn.swap{font-size:13px;padding:4px 8px;line-height:1.1;max-width:96px;white-space:normal;text-align:center}
+ body.infight{overflow:hidden}
+ body.infight #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:4px;overflow-y:auto;overflow-x:hidden}
+ body.infight #app>.foot{display:none}
+ body.infight .topbar{order:0;flex:none}
+ body.infight .hud{display:contents}
+ body.infight .hud .win{margin-top:6px}
+ body.infight .statwin{order:1;flex:none;padding:5px 10px 6px;display:grid;grid-template-rows:auto 7px auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:column;column-gap:8px;row-gap:2px}
+ body.infight .statwin:has(#tmb){grid-template-columns:minmax(0,1.3fr) minmax(0,1.15fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,1.15fr);column-gap:6px}
+ body.infight .statwin .stat{display:none}
+ body.infight .statwin>.sub{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+ body.infight .statwin>.bar{height:7px;margin:0}
+ body.infight .statwin #chg{grid-row:3;grid-column:1/-1;white-space:normal;font-size:11px}
+ body.infight #chg .bar{height:6px;margin-top:2px}
+ body.infight #chg .tag{font-size:11px;margin-top:2px!important;padding:1px 8px}
+ body.infight .arenawrap{order:2;flex:1 1 0;min-height:calc(var(--ewh) + 84px);margin-top:6px;display:flex;--ewh:66px}
+ body.infight .arenawrap:has(.bossarena){--ewh:84px}
+ body.infight .arena{flex:1;height:auto;min-height:0;margin:0;border-radius:10px;overflow:hidden}
+ body.infight .arena::after{display:none}
+ body.infight .arena .enemywin{position:absolute;left:0;right:0;top:0;height:var(--ewh);overflow:hidden;padding:5px 10px;margin:0}
+ body.infight .enemywin>b{display:block;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.infight .enemywin .sub{font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.infight .enemywin .bar{height:7px;margin-top:2px!important}
+ body.infight .arena .monster,body.infight .arena .monster.boss,body.infight .miniarena .monster{position:absolute;top:calc(var(--ewh) + 4px);bottom:2px;left:2%;width:auto;max-width:56%}
+ body.infight .arena .herosp{position:absolute;top:calc(var(--ewh) + 10px);bottom:0;right:3%;width:auto;max-width:40%}
+ body.infight .monster img,body.infight .herosp img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+ body.infight .qwin{order:3;flex:none;padding:8px 10px}
+ body.infight .qwin .title-plate{font-size:11px;margin:-22px 0 4px -4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.infight .qtext{font-size:18px;margin:0 0 6px;line-height:1.25}
+ body.infight .opts{gap:6px}
+ body.infight .opt{min-height:50px;font-size:18px}
+ body.infight .figs{zoom:.62;display:flex;flex-wrap:wrap;gap:10px 16px}
+ body.infight #vis img,body.infight #vis svg,body.infight #vis canvas{max-height:24vh;width:auto;max-width:100%}
+ body.infight .cmdwin{order:4;flex:none;padding:5px}
+ body.infight .cmd{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ body.infight .cmd li{font-size:14px;padding:4px 4px;white-space:normal;text-align:center;line-height:1.1}
+}
+/* этап 4в: бой на десктопе в один экран: арена занимает остаток высоты, спрайты сжимаются, объяснение и «Дальше» в одну строку */
+@media (min-width:701px){
+ body.infight #app{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box;padding-bottom:12px;overflow-y:auto}
+ body.infight #app>.foot{display:none}
+ body.infight .topbar{flex:none}
+ body.infight .arenawrap{flex:1 1 0;min-height:230px;display:flex}
+ body.infight .arena{flex:1;height:auto;min-height:0}
+ body.infight .hud{flex:none}
+ body.infight .arena .monster{top:max(64px,calc(100% - 330px));bottom:10px;width:auto}
+ body.infight .arena .monster.boss{top:max(64px,calc(100% - 420px))}
+ body.infight .arena .herosp{top:max(100px,calc(100% - 300px));bottom:0;width:auto}
+ body.infight .monster img,body.infight .herosp img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom}
+ body.infight #fb:not(:empty){display:flex;gap:12px;align-items:flex-end}
+ body.infight #fb>.fb{flex:1;min-width:0}
+ body.infight #fb>div:last-child:not(.fb){margin-top:0!important;flex:none;white-space:nowrap}
+}
+/* этап 4г: подсказки без кнопок («Второй шанс: выбери другой ответ», «Верно!») на телефоне в потоке над вариантами, а не плашкой поверх них */
+@media (max-width:700px){
+ body.infight .qwin{display:flex;flex-direction:column}
+ body.infight .qwin>.title-plate{align-self:flex-start;order:0}
+ body.infight #vis{order:1}
+ body.infight #qtext{order:2}
+ body.infight #fb:not(:empty):not(:has(button)){position:static;order:3;max-height:none;padding:0;margin:0 0 6px;background:none;border:0;box-shadow:none;z-index:auto}
+ body.infight #fb:not(:has(button)) .fb{padding:6px 10px;font-size:15px}
+ body.infight #opts{order:4}
+ body.infight #fb:has(button){order:5}
+}
+/* этап 4г: картинка вопроса на невысоком десктопе ужимается, чтобы варианты оставались в окне */
+@media (min-width:701px) and (max-height:900px){
+ body.infight .figs{zoom:.62;flex-wrap:nowrap;gap:10px 18px;margin:4px 0}
+ body.infight .arenawrap{min-height:150px}
+}
+@media (min-width:701px) and (max-height:760px){
+ body.infight .figs{zoom:.5}
+ body.infight .qtext{margin-bottom:6px}
+}
+/* этап 4г: средние экраны (ноутбук 1024): узкие боковые панели боя, шире окно вопроса */
+@media (min-width:1001px) and (max-width:1199px){
+ body.infight .hud{grid-template-columns:170px minmax(0,1fr) 220px;gap:10px}
+ body.infight .cmd li{font-size:17px}
+ body.infight .statwin .sub{font-size:13px}
+}
+@media (min-width:701px) and (max-height:760px){
+ body.infight .hud .win{margin-top:8px}
+ body.infight .qwin{padding-top:14px;padding-bottom:10px}
+ body.infight .opt{min-height:46px;padding-top:6px;padding-bottom:6px}
+ body.infight .opts{gap:8px}
+ body.infight .fb{padding:6px 10px}
+ body.infight .arenawrap{min-height:96px}
+ body.infight .opt{font-size:17px;line-height:1.2}
+}
