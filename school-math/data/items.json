@@ -1,0 +1,319 @@
+{
+ "version": 2,
+ "_doc": "Снаряжение в 5 ячейках, покупается за кристаллы (общий счёт с желаниями). Способность предмета работает, пока он надет; искры (1 за верный ответ, 2 за суперкрит) учат её навсегда, выученную включают камнями силы. Ни один предмет не уменьшает число нужных верных ответов.",
+ "slots": {
+  "weapon": "Оружие",
+  "head": "Голова",
+  "hand": "Рука",
+  "body": "Тело",
+  "accessory": "Аксессуар"
+ },
+ "abilities": {
+  "doubleBeam": {
+   "name": "Двойной луч",
+   "sparks": 20,
+   "stones": 1,
+   "text": "Заклинания бьют на 20% сильнее"
+  },
+  "starfallPlus": {
+   "name": "Звездопад+",
+   "sparks": 40,
+   "stones": 2,
+   "text": "Звездопад Знаний бьёт на 50% сильнее"
+  },
+  "attention": {
+   "name": "Внимательность",
+   "sparks": 15,
+   "stones": 1,
+   "text": "Раз за бой можно бесплатно посмотреть правило темы"
+  },
+  "clearMind": {
+   "name": "Ясный ум",
+   "sparks": 30,
+   "stones": 1,
+   "text": "Транс копится быстрее: +10 за верный ответ"
+  },
+  "secondChance": {
+   "name": "Второй шанс",
+   "sparks": 20,
+   "stones": 1,
+   "text": "Раз за бой после ошибки можно ответить ещё раз; в счёт верных идёт только первая попытка"
+  },
+  "hourglass": {
+   "name": "Песочные часы",
+   "sparks": 35,
+   "stones": 1,
+   "text": "+5 секунд на каждый вопрос босса"
+  },
+  "fortitude": {
+   "name": "Стойкость",
+   "sparks": 20,
+   "stones": 1,
+   "text": "+10% HP в бою с боссом"
+  },
+  "errorShield": {
+   "name": "Щит от ошибки",
+   "sparks": 40,
+   "stones": 2,
+   "text": "Первая ошибка в бою не отнимает HP"
+  },
+  "tableMind": {
+   "name": "Таблица в голове",
+   "sparks": 30,
+   "stones": 2,
+   "text": "В землях умножения крит уже за 2 верных подряд"
+  },
+  "shield": {
+   "name": "Щит",
+   "sparks": 30,
+   "stones": 1,
+   "text": "Бой начинается со щитом от одного удара"
+  }
+ },
+ "equipment": [
+  {
+   "id": "staff1",
+   "name": "Посох ученика",
+   "ic": "🪄",
+   "slot": "weapon",
+   "stats": {
+    "power": 5
+   },
+   "price": 0,
+   "cond": "выдан на старте"
+  },
+  {
+   "id": "staff2",
+   "name": "Посох с кристаллом",
+   "ic": "🔮",
+   "slot": "weapon",
+   "stats": {
+    "power": 9
+   },
+   "price": 50,
+   "ability": "doubleBeam"
+  },
+  {
+   "id": "staff3",
+   "name": "Звёздный посох",
+   "ic": "🌟",
+   "slot": "weapon",
+   "stats": {
+    "power": 14
+   },
+   "price": 120,
+   "ability": "starfallPlus",
+   "cond": "после 3-й пройденной земли",
+   "needLands": 3
+  },
+  {
+   "id": "hat1",
+   "name": "Шляпа ученика",
+   "ic": "🎩",
+   "slot": "head",
+   "stats": {
+    "mp": 3
+   },
+   "price": 25,
+   "ability": "attention"
+  },
+  {
+   "id": "hat2",
+   "name": "Звёздная шляпа",
+   "ic": "⭐",
+   "slot": "head",
+   "stats": {
+    "mp": 6
+   },
+   "price": 60,
+   "ability": "clearMind"
+  },
+  {
+   "id": "band1",
+   "name": "Браслет счёта",
+   "ic": "📿",
+   "slot": "hand",
+   "stats": {
+    "time": 5
+   },
+   "price": 25,
+   "ability": "secondChance"
+  },
+  {
+   "id": "band2",
+   "name": "Браслет часов",
+   "ic": "⌚",
+   "slot": "hand",
+   "stats": {
+    "time": 10
+   },
+   "price": 60,
+   "ability": "hourglass"
+  },
+  {
+   "id": "robe1",
+   "name": "Мантия",
+   "ic": "🧥",
+   "slot": "body",
+   "stats": {
+    "hp": 10
+   },
+   "price": 30,
+   "ability": "fortitude"
+  },
+  {
+   "id": "robe2",
+   "name": "Звёздная мантия",
+   "ic": "🌌",
+   "slot": "body",
+   "stats": {
+    "hp": 20
+   },
+   "price": 70,
+   "ability": "errorShield"
+  },
+  {
+   "id": "book",
+   "name": "Книга таблиц",
+   "ic": "📘",
+   "slot": "accessory",
+   "stats": {
+    "mp": 5
+   },
+   "price": 40,
+   "ability": "tableMind"
+  },
+  {
+   "id": "pendant",
+   "name": "Кулон-щит",
+   "ic": "🧿",
+   "slot": "accessory",
+   "stats": {},
+   "price": 60,
+   "ability": "shield"
+  },
+  {
+   "id": "streakglass",
+   "name": "Песочные часы серии",
+   "ic": "⏳",
+   "slot": "accessory",
+   "stats": {},
+   "price": 30,
+   "cond": "раз в неделю сохраняют серию дней, если один день пропущен",
+   "streakSave": true
+  },
+  {
+   "id": "cape",
+   "name": "Звёздный плащ",
+   "ic": "✨",
+   "slot": "body",
+   "stats": {
+    "hp": 25,
+    "mp": 5
+   },
+   "price": null,
+   "cond": "трофей за победу над Путаником",
+   "trophy": true
+  },
+  {
+   "id": "crown",
+   "name": "Корона Нулей",
+   "ic": "👑",
+   "slot": "accessory",
+   "stats": {
+    "mp": 10,
+    "power": 5
+   },
+   "price": null,
+   "ability": "shield",
+   "cond": "трофей за победу над Громадоном",
+   "trophy": true
+  }
+ ],
+ "shop": [
+  {
+   "id": "potion",
+   "name": "Зелье",
+   "ic": "🧪",
+   "price": 5,
+   "desc": "Восстанавливает 30 HP",
+   "effect": {
+    "type": "heal",
+    "value": 30
+   }
+  },
+  {
+   "id": "ether",
+   "name": "Эфир",
+   "ic": "💧",
+   "price": 5,
+   "desc": "Восстанавливает 10 MP",
+   "effect": {
+    "type": "mana",
+    "value": 10
+   }
+  },
+  {
+   "id": "scroll",
+   "name": "Свиток подсказки",
+   "ic": "📜",
+   "price": 8,
+   "desc": "Показывает правило темы, но не ответ; опыт за этот бой вдвое меньше",
+   "effect": {
+    "type": "hint"
+   }
+  },
+  {
+   "id": "feather",
+   "name": "Перо второго шанса",
+   "ic": "🪶",
+   "price": 20,
+   "desc": "После ошибки можно ответить ещё раз; в счёт верных идёт только первая попытка",
+   "effect": {
+    "type": "second"
+   }
+  }
+ ],
+ "starter": {
+  "owned": [
+   "staff1"
+  ],
+  "equipped": {
+   "weapon": "staff1"
+  },
+  "bag": {
+   "potion": 1,
+   "ether": 1,
+   "scroll": 1,
+   "feather": 0
+  }
+ },
+ "timeCap": 15,
+ "powerStones": {
+  "start": 3,
+  "everyLevels": 5
+ },
+ "wishesDefault": [
+  {
+   "id": "w1",
+   "title": "30 минут игры",
+   "price": 50,
+   "icon": "🎮",
+   "active": true
+  },
+  {
+   "id": "w2",
+   "title": "Мороженое",
+   "price": 20,
+   "icon": "🍦",
+   "active": true
+  },
+  {
+   "id": "w3",
+   "title": "Мультфильм вечером",
+   "price": 40,
+   "icon": "🎬",
+   "active": true
+  }
+ ]
+}

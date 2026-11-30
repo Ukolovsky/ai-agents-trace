@@ -1,0 +1,154 @@
+/* Профиль, путь мага, сумка и лавка, магия, бестиарий, кабинет родителя */
+(function(){
+const S=window.SZ,UI=window.SZUI,{esc,$,$$}=UI;
+const route=UI.route;
+
+// ---------- профиль ----------
+route('profile',true,()=>{const s=UI.cur(),L=S.levelOf(s),st=S.stageOf(s),res=S.reserved(s);const reqs=S.requests().filter(r=>r.studentId===s.id).slice(-8).reverse();
+ const W=S.wishes().filter(w=>w.active);
+ return UI.top('profile')+`<div class="row" style="align-items:stretch">
+ <div class="win center" style="width:300px;max-width:100%"><div class="title-plate">Герой</div><img class="sprite idle" src="${UI.heroImg(s)}" style="height:230px;margin:0 auto;${UI.heroCss(s)}" alt="">
+  <h3 style="margin-top:8px">${esc(s.crest)} ${esc(s.name)} и ${esc(UI.heroName(s))}</h3><div class="sub">${st.name} · ур. ${L.level} · пройдено ${S.passedCount(s)} обязательных тем${S.bonusPassed(s)?`, бонусных ${S.bonusPassed(s)}`:''}</div>
+  ${s.hero.titles.map(t=>`<div class="tag gold" style="margin-top:4px">${esc(t)}</div>`).join('')}
+  <div class="sub" style="text-align:left;margin-top:8px">Опыт</div><div class="bar xp"><b style="width:${100*L.into/L.need}%"></b></div><div class="sub">до ${L.level+1} уровня ${L.need-L.into} опыта</div>
+  <div class="row" style="justify-content:center;gap:8px;margin-top:10px"><a class="btn sm" href="#/hero">Облики</a><a class="btn sm" href="#/items">Снаряжение</a><a class="btn sm" href="#/spells">Магия</a></div></div>
+ <div class="grow" style="min-width:280px"><div class="row" style="align-items:stretch">
+  <div class="win gold center grow" style="min-width:230px"><div class="title-plate">Сокровищница</div>${UI.crystal('big')}<div style="font-family:var(--font-title);font-size:44px">${s.crystals.balance}</div><div class="sub">кристаллов знаний${res?` · ${res} ждут одобрения`:''}</div></div>
+  <div class="win grow" style="min-width:230px"><div class="title-plate">Мои успехи</div><table class="t">
+   <tr><td>Обязательные темы ${s.grade} класса</td><td>${S.passedCount(s,s.grade)} из ${S.reqTopicsOf(s.grade).length}</td></tr><tr><td>Бонусные темы</td><td>${S.bonusPassed(s,s.grade)}</td></tr><tr><td>Очки навыков</td><td>${s.skills.points} ОН</td></tr><tr><td>Испытаний</td><td>${s.stats.tests}</td></tr><tr><td>Дней подряд</td><td>${s.streak.days}</td></tr>
+   <tr><td>Босс ${s.grade} класса</td><td>${S.bossState(s,s.grade).defeated?'повержен':'впереди'}</td></tr></table>
+   <a class="btn sm" style="margin-top:10px" href="${S.shareUrl(s)}" target="_blank" rel="noopener">Поделиться прогрессом в Telegram</a></div></div>
+ <div class="win"><div class="title-plate">Лавка желаний: потратить кристаллы</div><div class="items">
+  ${W.map(w=>`<div class="item"><div class="ic">${esc(w.icon)}</div><b>${esc(w.title)}</b><div>${UI.crystal()} ${w.price}</div><button class="btn sm" data-wish="${w.id}" ${S.available(s)<w.price?'disabled':''} style="margin-top:6px">Попросить</button></div>`).join('')||'<div class="sub">Родитель ещё не добавил желания.</div>'}</div>
+  <div class="sub" style="margin-top:8px">Желание одобряет родитель в своём кабинете на этом устройстве. Пока запрос ждёт, кристаллы отложены. Кристаллы общие: на желания и на снаряжение в лавке.</div>
+  ${reqs.length?`<table class="t" style="margin-top:8px">${reqs.map(r=>`<tr><td>${esc(r.icon)} ${esc(r.title)}</td><td>${r.price}</td><td>${r.status==='pending'?'<span class="tag wait">ждёт одобрения</span>':r.status==='approved'?'<span class="tag ok">одобрено</span>':'<span class="tag bad">отклонено</span>'}</td></tr>`).join('')}</table>`:''}</div></div></div>`},
+ ()=>{$$('[data-wish]').forEach(b=>b.onclick=()=>{const w=S.wishes().find(x=>x.id===b.dataset.wish);if(S.requestWish(UI.cur(),w)){UI.toast('Запрос отправлен родителю');UI.render()}else UI.toast('Не хватает кристаллов')})});
+
+// ---------- путь мага ----------
+route('hero',true,()=>{const s=UI.cur(),st=S.stageOf(s),n=S.passedCount(s),L=S.levelOf(s),X=S.stats(s);const nx=S.STAGES.find(x=>x.needTopics>n);const aura=Object.keys(s.hero.aura||{}).filter(k=>s.hero.aura[k]);const T=S.TREE;
+ const node=nd=>{const ns=S.nodeState(s,nd);return `<div class="jnode ${ns.rank?'on':''} ${ns.can?'can':''}" data-node="${nd.id}"><div class="jic">${nd.icon}</div><b>${esc(nd.name)}</b><div class="ranks">${nd.ranks.map((r,i)=>`<span class="${i<ns.rank?'got':''}" title="${esc(r.text)}">${i<ns.rank?'★':'☆'}</span>`).join('')}</div>
+  <div class="sub">${nd.ranks.map((r,i)=>`<div class="${i<ns.rank?'okline':''}">${i+1}. ${esc(r.text)} <span class="r">${r.cost} ОН</span></div>`).join('')}</div>
+  ${ns.next?(ns.can?`<button class="btn sm gold" data-rank="${nd.id}">Изучить ранг ${ns.rank+1} за ${ns.next.cost} ОН</button>`:`<div class="sub need">${!ns.levelOk?`нужен ${nd.minLevel} уровень`:!ns.reqOk?'сначала: '+nd.requires.map(([id,k])=>esc(T.nodes.find(x=>x.id===id).name)+' ранг '+k).join(', '):'не хватает ОН'}</div>`):'<span class="tag ok">изучено</span>'}</div>`};
+ const N=id=>T.nodes.find(x=>x.id===id);
+ return UI.top('hero')+`<div class="win"><div class="title-plate">Путь мага · ${esc(UI.heroName(s))}</div><div class="path">
+ ${S.STAGES.map((x,i)=>{const state=x.n<st.n?'past':x.n===st.n?'cur':'lockd';return `<div class="stage ${state}">${i?'<span class="star">✦</span>':''}<div class="pic"><img src="${UI.heroImg(s,x.n)}" style="${UI.heroCss(s,x.n)}" alt="${esc(x.name)}"></div>
+  <div class="title-plate" style="margin:8px auto 4px">${esc(x.name)}</div><div class="sub">${x.needTopics?x.needTopics+' обязательных тем':'старт'}</div>
+  ${state==='past'?'<span class="tag ok">пройден</span>':state==='cur'?'<span class="tag gold">сейчас</span>':'<span class="lock"></span>'}</div>`}).join('')}</div></div>
+ <div class="win"><div class="title-plate">Дерево профессий · очки навыков: <span id="sp">${s.skills.points}</span> ОН</div>
+  <div class="sub" style="margin-bottom:8px">ОН дают за новую тему (1), первые три звезды (1), пройденную землю (2), мини-босса (2), босса (5) и каждые 7 дней подряд (1). Навыки меняют урон, HP, MP и скорость транса, но победу дают только верные ответы.</div>
+  <div class="jtree"><div class="jrow">${node(N('novice'))}</div><div class="jrow">${node(N('black'))}${node(N('star'))}</div><div class="jrow">${node(N('arch'))}</div><div class="jrow">${node(N('master'))}</div></div></div>
+ <div class="row" style="align-items:stretch"><div class="win grow" style="min-width:280px"><div class="title-plate">Как растёт ${esc(UI.heroName(s))}</div><div style="font-size:16px;line-height:1.5">Облик меняется по числу пройденных обязательных тем: ${S.STAGES.slice(1).map(x=>`<b>${x.needTopics} тем</b>, ${esc(x.name)}`).join('; ')}. Бонусные темы сверх программы дают опыт и кристаллы, но для обликов не нужны. После победы над боссом класса герой получает звёздную ауру, титул и трофей.</div>
+  ${aura.length?`<div class="tag gold" style="margin-top:8px">Звёздная аура: ${aura.map(g=>g+' класс').join(', ')}</div>`:''}${s.hero.titles.map(t=>`<div class="tag gold" style="margin-top:4px">${esc(t)}</div>`).join('')}</div>
+ <div class="win grow" style="min-width:280px"><div class="title-plate">Следующий облик</div>${nx?`<div>До облика <b>${esc(nx.name)}</b> осталось пройти ${nx.needTopics-n} тем (пройдено ${n} из ${nx.needTopics})</div><div class="bar xp" style="margin:8px 0"><b style="width:${100*n/nx.needTopics}%"></b></div>`:'<div>Все облики открыты!</div>'}
+ <table class="t"><tr><td>Уровень</td><td>${L.level}</td><td>Сила магии</td><td>${X.power}</td></tr><tr><td>HP</td><td>${X.hp}</td><td>MP</td><td>${X.mp}</td></tr></table></div></div>
+ <div class="win"><div class="title-plate">Отряд</div><div class="party big"><div class="sil open"><img src="${UI.heroImg(s)}" alt=""><b>${esc(UI.heroName(s))}</b><div class="sub">Математика</div></div>
+  ${S.COMPANIONS.map(c=>`<div class="sil" title="${esc(c.name)}"><img src="${esc(c.img)}" alt=""><b>?</b><div class="sub">скоро · ${esc(c.subject)}</div></div>`).join('')}</div>
+  <div class="sub">Спутники присоединятся вместе с новыми предметами.</div></div>`},
+ ()=>{$$('[data-rank]').forEach(b=>b.onclick=()=>{const e=S.buyRank(UI.cur(),b.dataset.rank);UI.toast(e||'Ранг изучен!');UI.render()})});
+
+// ---------- сумка, снаряжение, лавка ----------
+const statTxt=it=>Object.entries(it.stats).map(([k,v])=>({power:'сила +'+v,mp:'MP +'+v,hp:'HP +'+v,time:'+'+v+' с на ответ босса'}[k])).join(', ');
+route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned),eq=s.inventory.equipped;const X=S.stats(s);const A=s.abilities;const worn=new Set(S.wornAbilities(s));const stones=S.stonesOf(s),used=S.stonesUsed(s);
+ const abil=id=>{const a=S.ABIL[id];const learned=A.learned.includes(id);const sp=Math.min(A.sparks[id]||0,a.sparks);return {a,learned,sp}};
+ const card=it=>{const has=own.has(it.id),on=eq[it.slot]===it.id;const ab=it.ability?abil(it.ability):null;const why=has?null:S.canBuyEquip(s,it);
+  return `<div class="item ${has?'':'off'} ${on?'eq':''}"><div class="ic">${it.ic}</div><b>${esc(it.name)}</b><div class="sub">${statTxt(it)||'&nbsp;'}</div>
+  ${ab?`<div class="sub abl">учит «${esc(ab.a.name)}»: ${esc(ab.a.text)}<div class="bar spark"><b style="width:${100*ab.sp/ab.a.sparks}%"></b></div>${ab.learned?'<span class="tag ok">выучено</span>':`искры ${ab.sp} из ${ab.a.sparks}`}</div>`:''}
+  ${it.cond?`<div class="sub" style="color:#ffd98a">${esc(it.cond)}</div>`:''}
+  ${has?(on?`<span class="tag gold">надето</span>`:`<button class="btn sm" data-eq="${it.id}" style="margin-top:6px">Надеть</button>`):it.price!=null&&!it.trophy?`<button class="btn sm gold" data-buyeq="${it.id}" ${why?'disabled':''} style="margin-top:6px">${UI.crystal()} ${it.price}</button>${why&&why!=='Не хватает кристаллов'?`<div class="sub">${esc(why)}</div>`:''}`:'<span class="lock"></span>'}</div>`};
+ return UI.top('items')+`<div class="row" style="align-items:flex-start"><div class="win" style="width:300px;max-width:100%"><div class="title-plate">Снаряжение</div><img class="sprite idle" src="${UI.heroImg(s)}" style="height:200px;margin:0 auto;${UI.heroCss(s)}" alt="">
+  <table class="t">${Object.entries(S.SLOTS).map(([k,n])=>{const it=S.ITEMS.find(i=>i.id===eq[k]);return `<tr><td>${n}</td><td>${it?it.ic+' '+esc(it.name):'<span class="sub">пусто</span>'}</td></tr>`}).join('')}</table>
+  <div class="sub" style="margin-top:6px">Сила магии ${X.power} · HP ${X.hp} · MP ${X.mp}${X.time?` · +${X.time} с на ответ босса`:''}</div>
+  <div class="title-plate" style="margin-top:12px">Способности</div><div class="sub">Камни силы: ${used} из ${stones} (3 на старте и ещё 1 каждые 5 уровней)</div>
+  <ul class="menu abls">${Object.keys(S.ABIL).filter(id=>A.learned.includes(id)||worn.has(id)).map(id=>{const {a,learned}=abil(id);const act=A.active.includes(id);return `<li>${learned?(act?'◆':'◇'):'✧'} ${esc(a.name)} <span class="r">${learned?`<button class="btn sm ${act?'gold':''}" data-ab="${id}">${act?'включена':'включить'} · ${a.stones}◆</button>`:'пока надет предмет'}</span><div class="sub">${esc(a.text)}</div></li>`}).join('')||'<li class="sub">Надень предмет со способностью и отвечай верно: каждая искра приближает обучение.</li>'}</ul></div>
+ <div class="grow" style="min-width:280px"><div class="win"><div class="title-plate">Лавка снаряжения</div>
+  <div class="sub" style="margin-bottom:6px">Кристаллы общие: их можно тратить на желания и на снаряжение. Предмет усиливает урон, HP, MP или время, а его способность выучивается искрами: 1 за верный ответ, 2 за суперкрит. Победу всегда решают верные ответы.</div>
+  ${Object.entries(S.SLOTS).map(([k,n])=>`<h3 class="slot">${n}</h3><div class="items">${S.ITEMS.filter(it=>it.slot===k).map(card).join('')}</div>`).join('')}</div>
+ <div class="win"><div class="title-plate">Лавка зелий и свитков</div><div class="items">
+  ${S.SHOP.map(x=>`<div class="item"><div class="ic">${x.ic}</div><b>${esc(x.name)}</b><div class="sub">${esc(x.desc)}</div><div>В сумке: ${s.inventory.bag[x.id]||0}</div><button class="btn sm gold" data-buy="${x.id}" ${S.available(s)<x.price?'disabled':''} style="margin-top:6px">Купить за ${x.price}</button></div>`).join('')}</div>
+  <div class="sub" style="margin-top:8px">Расходники для боя покупаются сразу, без одобрения. Реальные желания одобряет родитель.</div></div></div></div>`},
+ ()=>{$$('[data-eq]').forEach(b=>b.onclick=()=>{S.equip(UI.cur(),b.dataset.eq);UI.render()});
+  $$('[data-buyeq]').forEach(b=>b.onclick=()=>{const e=S.buyEquip(UI.cur(),b.dataset.buyeq);if(e)UI.toast(e);else{S.equip(UI.cur(),b.dataset.buyeq);UI.toast('Куплено и надето!')}UI.render()});
+  $$('[data-ab]').forEach(b=>b.onclick=()=>{const e=S.toggleAbility(UI.cur(),b.dataset.ab);if(e)UI.toast(e);UI.render()});
+  $$('[data-buy]').forEach(b=>b.onclick=()=>{if(S.buy(UI.cur(),b.dataset.buy)){UI.toast('Куплено!');UI.render()}else UI.toast('Не хватает кристаллов')})});
+
+// ---------- магия ----------
+route('spells',true,()=>{const s=UI.cur(),g=s.grade,sp=S.spellsOf(s,g);const PB=S.game().progression.battle;const u=PB.ultimate;const lands=S.D.lands[g].filter((_,i)=>S.landDone(s,g,i)).length;const ct=PB.crit.tiers,tr=PB.trance;
+ return UI.top('spells')+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Книга заклинаний · ${g} класс</div><ul class="menu">
+ ${sp.map(x=>`<li class="${x.open?'':'off'}">${x.open?'✦':'🔒'} <b>${esc(x.name)}</b> <span class="r">${x.mp} MP</span><div class="sub">${x.land<0?'базовое заклинание · открыто':esc(S.D.lands[g][x.land].name)+(x.open?' · открыто':' · откроется, когда земля будет пройдена')}${x.effect==='shield'?' · защищает от одной ошибки':''}</div></li>`).join('')}</ul></div>
+ <div style="width:360px;max-width:100%"><div class="win purple"><div class="title-plate">Суперудар</div><h3>☄ ${esc(u.name)}</h3><div>Открывается, когда пройдены все обязательные земли класса. В бою с боссом заряжается шкалой «Сила знаний»: ${u.charge} верных ответов. Урон ${u.damage}. За серию ${S.FAST.streakDays} дней подряд можно выбрать ускоренный бой: ульта сразу снимает ${Math.round(S.FAST.ultimateShare*100)}% HP, затем ${S.FAST.questions} вопросов, нужно ${S.FAST.needCorrect} верных.</div>
+ <div class="bar power" style="margin:10px 0"><b style="width:${100*lands/S.D.lands[g].length}%"></b></div><div>земель пройдено ${lands} из ${S.D.lands[g].length}</div></div>
+ <div class="win"><div class="title-plate">Приёмы боя</div><ul class="menu">
+  <li><b>${esc(ct[1].label)}</b> за ${ct[1].streak} верных подряд: урон ×${ct[1].mult}</li><li><b>${esc(ct[0].label)}</b> за ${ct[0].streak} подряд: урон ×${ct[0].mult} и лишняя искра</li>
+  <li><b>Транс</b> копится только за верные ответы: +${tr.perCorrect}, за крит ещё +${tr.critBonus}. На ${tr.max} герой входит в транс на ${tr.answers} верных ответа: урон ×${tr.mult}, магия становится Двойной.</li>
+  <li><b>Заклинание земли</b> бьёт ×${S.game().progression.spells.landMult}, по слабости стража своей земли ×${S.game().progression.spells.weakMult}.</li>
+  <li class="sub">Ошибка сбрасывает серию. Пока верных меньше нужного, у монстра остаётся хотя бы 1 HP.</li></ul></div></div></div>`});
+
+// ---------- бестиарий ----------
+route('bestiary',true,()=>{const s=UI.cur(),g=s.grade;const ids=[...new Set(S.LAND_MON[g])];const rg=(S.game().monsters.rareGuest||{})[g];if(rg&&!ids.includes(rg.id))ids.push(rg.id);
+ const where=id=>{const w=S.LAND_MON[g].map((m,i)=>m===id?S.D.lands[g][i].name:null).filter(Boolean);if(rg&&rg.id===id)w.push(`редкий гость любой земли (${Math.round(rg.chance*100)}%)`);return w.join(', ')};const bd=S.BOSS[g];
+ return UI.top('bestiary')+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Бестиарий · стражи ${g} класса</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+ ${ids.map(id=>{const m=S.MON[id];return `<div class="mcard"><div class="mimg"><img src="${m.img}" alt=""></div><div><h3 style="margin:0">${esc(m.name)}</h3><div class="tag">${esc(where(id))}</div><div class="sub" style="margin:4px 0">Ур. ${m.level} · HP ${m.hp[g]||'-'}</div><div class="sub">Атаки: ${m.attacks.map(esc).join('; ')}</div><div class="sub">Слабость: ${esc(m.weak)} (заклинание этой земли бьёт ×${S.game().progression.spells.weakMult})</div></div></div>`}).join('')}</div>
+ <div class="title-plate" style="margin-top:14px">Мини-боссы · Трио Плясунов</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+ ${S.MINI[g].map(mb=>{const ms=S.miniState(s,mb);return `<div class="mcard"><div class="mimg"><img src="${mb.img}" alt=""></div><div><h3 style="margin:0">${esc(mb.name)}</h3><div class="tag">в конце раздела: ${esc(mb.section)}</div><div class="sub" style="margin:4px 0">${esc(mb.desc)}</div><div class="sub">HP ${mb.hp} · ${mb.questions} вопросов, нужно ${mb.needCorrect} верных · награда ${mb.reward.crystals} кристаллов и ${mb.reward.skillPoints} ОН</div>${ms.defeated?'<span class="tag ok">повержен</span>':ms.open?`<a class="btn sm gold" href="#/mini/${mb.key}">В бой</a>`:'<span class="lock"></span>'}</div></div>`}).join('')}</div></div>
+ <div class="win purple" style="width:360px;max-width:100%"><div class="title-plate">Босс класса</div><img class="sprite" src="${bd.img}" style="width:100%;max-width:300px;margin:0 auto" alt=""><h3>${esc(bd.name)}</h3>
+ <div class="sub">Живёт: ${esc(bd.home)}. Бой с ним это итоговое испытание по всем землям ${g} класса: ${bd.questions} вопросов, нужно ${bd.needCorrect} верных. HP ${bd.hp}, на ответ ${bd.timeSec} секунд, после поражения новая попытка через ${bd.retryHours} часа.</div>
+ ${bd.phases.map((p,i)=>`<div class="win dark" style="padding:8px 12px;margin-top:10px"><b>Фаза ${i+1}. ${esc(p.name)}</b>${i?` (${Math.round(p.below*100)}% HP и меньше)`:''}: ${esc(p.text)}</div>`).join('')}</div></div>`});
+
+// ---------- кабинет родителя ----------
+let open=false,pin='',pin1=null;
+// кабинет закрывается при любом уходе со страницы родителя
+window.addEventListener('hashchange',()=>{if(!/^#\/parent/.test(location.hash)){open=false;pin='';pin1=null}});
+function pinpad(title,hint){return `<div class="win" style="max-width:380px;margin:30px auto"><div class="title-plate">${title}</div><div class="sub center">${hint}</div><div class="pindots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div>
+ <div class="pinpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn" data-k="${k}">${k}</button>`).join('')}<span></span><button class="btn" data-k="0">0</button><button class="btn red" data-k="del" aria-label="стереть">⌫</button></div>
+ <div class="center" style="margin-top:14px"><a class="btn ghost sm" href="#/who">Назад</a></div></div>`}
+route('parent',false,()=>{const a=S.app();UI.setBg(null);
+ if(!a.parentPinHash)return `<div class="center logo" style="margin-top:20px">Кабинет родителя</div>`+pinpad(pin1?'Повторите PIN':'Придумайте PIN родителя',pin1?'Введите тот же PIN ещё раз':'4 цифры. Ребёнок не должен его знать.');
+ if(!open)return `<div class="center logo" style="margin-top:20px">Кабинет родителя</div>`+pinpad('Введите PIN родителя','Кабинет открывается только по родительскому PIN');
+ return parentHtml()},()=>{$$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+  if(pin.length===4){const a=S.app();if(!a.parentPinHash){if(!pin1){pin1=pin;pin=''}else if(pin1===pin){S.setPin(pin);open=true;pin='';pin1=null;UI.toast('PIN сохранён')}else{pin='';pin1=null;UI.toast('PIN не совпал, попробуйте снова')}}
+   else{if(S.checkPin(pin)){open=true}else UI.toast('Неверный PIN');pin=''}}
+  UI.render()});if(open)mountParent()});
+function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter(Boolean);const reqs=S.requests();const pend=reqs.filter(r=>r.status==='pending');const a=S.app();
+ const name=id=>{const s=list.find(x=>x.id===id);return s?s.name:'?'};
+ const nomat=S.D.topics.filter(t=>!t.gen);
+ return `<div class="topbar"><span class="logo">Кабинет родителя</span><span class="tag ok">открыт по родительскому PIN</span><span class="sp"></span><a class="btn sm" href="#/who" id="pclose">Закрыть кабинет</a></div>
+ <div class="win"><div class="title-plate">Дети</div><div style="overflow-x:auto"><table class="t"><tr><th>Ученик</th><th>3 класс</th><th>4 класс</th><th>Уровень</th><th>Кристаллы</th><th></th></tr>
+ ${list.map(s=>`<tr><td>${esc(s.crest)} <b>${esc(s.name)}</b><div class="sub">${esc(S.hero(s).name)} · ${S.stageOf(s).name}</div></td><td>${S.passedCount(s,3)} из ${S.reqTopicsOf(3).length}${S.bonusPassed(s,3)?`<div class="sub">+ бонусных ${S.bonusPassed(s,3)}</div>`:''}</td><td>${S.passedCount(s,4)} из ${S.reqTopicsOf(4).length}${S.bonusPassed(s,4)?`<div class="sub">+ бонусных ${S.bonusPassed(s,4)}</div>`:''}</td><td>${S.levelOf(s).level}</td><td>${s.crystals.balance}</td>
+  <td><a class="btn sm" href="${S.shareUrl(s)}" target="_blank" rel="noopener">Поделиться прогрессом в Telegram</a> <button class="btn sm" data-code="${s.id}">Код переноса</button> <button class="btn sm" data-boss="${s.id}">Сбросить ожидание босса</button> <button class="btn sm red" data-del="${s.id}">Удалить</button></td></tr>`).join('')||'<tr><td colspan="6" class="sub">Пока нет учеников</td></tr>'}</table></div></div>
+ <div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Запросы на траты</div><div class="fb no" id="decmsg" hidden></div>
+  ${pend.map(r=>{const su=list.find(x=>x.id===r.studentId);const short=su&&su.crystals.balance<r.price;return `<div class="row" style="align-items:center;gap:10px;margin:6px 0"><span class="grow">${esc(name(r.studentId))}: ${esc(r.icon)} ${esc(r.title)} · ${r.price} кристаллов${short?` <span class="tag bad">не хватает: на счёте ${su.crystals.balance}</span>`:''}</span><button class="btn sm green" data-ok="${r.id}">Одобрить</button><button class="btn sm red" data-no="${r.id}">Отклонить</button></div>`}).join('')||'<div class="sub">Новых запросов нет</div>'}
+  ${reqs.filter(r=>r.status!=='pending').slice(-5).reverse().map(r=>`<div class="sub">${esc(name(r.studentId))}: ${esc(r.title)} · ${r.status==='approved'?'одобрено':'отклонено'}</div>`).join('')}</div>
+ <div class="win grow" style="min-width:280px"><div class="title-plate">Лавка желаний</div><table class="t">${S.wishes().map(w=>`<tr><td>${esc(w.icon)} ${esc(w.title)}</td><td><input type="number" min="1" max="9999" value="${w.price}" data-price="${w.id}" style="width:90px"></td><td><button class="btn sm red" data-wdel="${w.id}">Убрать</button></td></tr>`).join('')}</table>
+  <div class="row" style="gap:8px;margin-top:8px"><input id="wicon" value="🎁" style="width:60px"><input id="wtitle" placeholder="Желание" style="flex:1;min-width:120px"><input id="wprice" type="number" value="30" style="width:90px"><button class="btn sm" id="wadd">Добавить</button></div></div></div>
+ <div class="win"><div class="title-plate">Бонусные темы сверх ФОП</div><div class="sub">Эти темы есть в учебнике, но выходят за ФОП НОО. В игре они необязательные: босс, мини-боссы, следующие темы и олимпиада открываются без них, счётчики считают только обязательные темы. За бонусную тему ребёнок получает опыт и кристаллы как обычно.</div><ul class="menu">${S.D.topics.filter(t=>t.bonus).map(t=>`<li>★ ${t.grade} класс, тема ${t.n}: ${esc(t.topic)}<span class="r">${list.map(s=>esc(s.name)+(S.isPassed(s,t.id)?' ✓':' ·')).join(' ')}</span></li>`).join('')}</ul></div>
+ <div class="win"><div class="title-plate">Темы без материала в игре</div><div class="sub">Для этих тем в игре нет урока и испытания: мы не выдумываем материал. Если ребёнок прошёл тему по учебнику, отметьте её, иначе босс класса не откроется. Темы с меткой ★ бонус идут сверх ФОП и необязательны.</div>
+  <div style="overflow-x:auto"><table class="t"><tr><th>Тема</th>${list.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr>${nomat.map(t=>`<tr><td>${t.grade} класс, тема ${t.n}: ${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}<div class="sub">${t.pages?'с. '+esc(t.pages):''}</div></td>${list.map(s=>`<td><input type="checkbox" data-man="${s.id}|${t.id}" ${S.isPassed(s,t.id)?'checked':''} aria-label="отметить"></td>`).join('')}</tr>`).join('')}</table></div></div>
+ <div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Сохранение и перенос прогресса</div>
+  <div class="row" style="gap:10px"><button class="btn" id="expf">Скачать файл</button><label class="btn" style="margin:0;color:var(--txt)">Загрузить файл<input type="file" id="impf" accept=".json,application/json" hidden></label></div>
+  <label for="codein">Код переноса (на другом устройстве)</label><textarea id="codein" placeholder="SZ1-..."></textarea><div class="row" style="gap:10px;margin-top:6px"><button class="btn sm" id="codego">Ввести код</button><button class="btn sm" id="codecopy">Копировать</button></div>
+  <div class="sub" style="margin-top:6px">Данные живут только в этом браузере. Если очистить историю браузера, прогресс пропадёт: скачивайте файл раз в неделю.</div></div>
+ <div class="win grow" style="min-width:280px"><div class="title-plate">Настройки</div>
+  <label><input type="checkbox" id="free" ${a.settings.freeOrder?'checked':''}> Свободный порядок тем (иначе темы открываются по порядку учебника)</label>
+  <label><input type="checkbox" id="snd" ${a.settings.sound!==false?'checked':''}> Звук фанфар победы</label>
+  <div style="margin-top:10px"><button class="btn sm" id="chpin">Сменить PIN</button></div>
+  <div class="sub" style="margin-top:10px">Telegram без сервера: кнопка открывает Telegram с готовым текстом, вы сами выбираете чат и отправляете. Автоматически ничего не отправляется.</div></div></div>`}
+function dl(name,text){const b=new Blob([text],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function mountParent(){const R=()=>UI.render();
+ $('#pclose').onclick=()=>{open=false};
+ $$('[data-ok]').forEach(b=>b.onclick=()=>{const e=S.decide(b.dataset.ok,true);if(e){const box=$('#decmsg');if(box){box.textContent=e;box.hidden=false}UI.toast(e)}else{UI.toast('Одобрено');R()}});$$('[data-no]').forEach(b=>b.onclick=()=>{const e=S.decide(b.dataset.no,false);if(e)UI.toast(e);R()});
+ $$('[data-price]').forEach(i=>i.onchange=()=>{const w=S.wishes();const x=w.find(y=>y.id===i.dataset.price);x.price=Math.max(1,Math.round(+i.value||1));S.LS.set(S.K.wishes,w);UI.toast('Цена сохранена')});
+ $$('[data-wdel]').forEach(b=>b.onclick=()=>{S.LS.set(S.K.wishes,S.wishes().filter(w=>w.id!==b.dataset.wdel));R()});
+ $('#wadd').onclick=()=>{const t=$('#wtitle').value.trim();if(!t){UI.toast('Напишите желание');return}const w=S.wishes();w.push({id:S.uid('w'),title:t,icon:$('#wicon').value||'🎁',price:Math.max(1,Math.round(+$('#wprice').value||1)),active:true});S.LS.set(S.K.wishes,w);R()};
+ $$('[data-man]').forEach(c=>c.onchange=()=>{const[sid,tid]=c.dataset.man.split('|');const s=S.loadStudent(sid);S.markManual(s,S.topic(tid),c.checked);if(!c.checked&&S.isPassed(S.loadStudent(sid),tid)){UI.toast('Тема пройдена в игре, отметку снять нельзя');}R()});
+ $$('[data-del]').forEach(b=>b.onclick=()=>{const s=S.loadStudent(b.dataset.del);UI.modal(`<div class="title-plate">Удалить ученика?</div><div>Прогресс ${esc(s.name)} будет удалён с этого устройства. Сначала можно скачать файл сохранения.</div><div class="row" style="margin-top:12px"><button class="btn red" id="yes">Удалить</button><button class="btn" onclick="SZUI.closeModal()">Отмена</button></div>`);$('#yes').onclick=()=>{S.deleteStudent(s.id);UI.closeModal();R()}});
+ $$('[data-boss]').forEach(b=>b.onclick=()=>{const s=S.loadStudent(b.dataset.boss);for(const g in s.boss)s.boss[g].lastLoss=null;S.saveStudent(s);UI.toast('Можно снова сразиться с боссом')});
+ $$('[data-code]').forEach(b=>b.onclick=async()=>{const s=S.loadStudent(b.dataset.code);const c=await S.makeCode(s);$('#codein').value=c;UI.toast('Код переноса готов: скопируйте его');});
+ $('#codecopy').onclick=async()=>{const v=$('#codein').value;if(!v){UI.toast('Сначала нажмите «Код переноса» у ученика');return}try{await navigator.clipboard.writeText(v);UI.toast('Скопировано')}catch(e){$('#codein').select();UI.toast('Выделено: нажмите Ctrl+C')}};
+ $('#codego').onclick=()=>UI.importCode($('#codein').value,R);
+ $('#expf').onclick=()=>{dl(`shkola-znaniy-${S.today()}.json`,JSON.stringify(S.exportAll(),null,1));UI.toast('Файл сохранён')};
+ $('#impf').onchange=e=>UI.importFile(e.target.files[0],R);
+ $('#free').onchange=e=>{const a=S.app();a.settings.freeOrder=e.target.checked;S.saveApp(a)};
+ $('#snd').onchange=e=>{const a=S.app();a.settings.sound=e.target.checked;S.saveApp(a)};
+ $('#chpin').onclick=()=>{const a=S.app();a.parentPinHash=null;S.saveApp(a);open=false;pin='';pin1=null;R()};
+}
+})();

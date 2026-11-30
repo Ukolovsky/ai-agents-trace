@@ -1,0 +1,353 @@
+{
+ "version": 2,
+ "_doc": "Правила прогресса и боя. Облик зависит от числа пройденных обязательных тем (бонусные темы не нужны). Главное правило: победа только по доле верных первых ответов; крит, транс, ульта и снаряжение меняют лишь числа урона.",
+ "stages": [
+  {
+   "n": 1,
+   "name": "Ученик",
+   "needTopics": 0
+  },
+  {
+   "n": 2,
+   "name": "Подмастерье",
+   "needTopics": 5
+  },
+  {
+   "n": 3,
+   "name": "Маг",
+   "needTopics": 12
+  },
+  {
+   "n": 4,
+   "name": "Звёздный архимаг",
+   "needTopics": 20
+  }
+ ],
+ "afterBoss": {
+  "aura": true,
+  "title": true
+ },
+ "level": {
+  "xpBase": 80,
+  "xpPerLevel": 20
+ },
+ "baseStats": {
+  "hp": 50,
+  "hpPerLevel": 2,
+  "mp": 16,
+  "mpPerLevel": 1,
+  "power": 10,
+  "powerPerLevel": 1,
+  "crit": 0
+ },
+ "xp": {
+  "lesson": 10,
+  "testBase": 20,
+  "testShare": 30,
+  "threeStars": 10,
+  "streakDay": 5,
+  "landComplete": 50,
+  "boss": 300,
+  "manualTopic": 20,
+  "repeatShare": 0.1,
+  "bossLossPerCorrect": 3,
+  "critBonus": 5,
+  "superCritBonus": 10,
+  "miniboss": 60
+ },
+ "crystals": {
+  "passShare": 0.7,
+  "min": 10,
+  "max": 15,
+  "boss": 100,
+  "onRepeat": 0
+ },
+ "test": {
+  "questions": 6,
+  "stars": {
+   "3": 1,
+   "2": 0.83,
+   "1": 0.7
+  }
+ },
+ "battle": {
+  "atbMs": 700,
+  "testHitsToWin": 6,
+  "powerDamageShare": 60,
+  "crit": {
+   "tiers": [
+    {
+     "streak": 5,
+     "mult": 2,
+     "label": "Суперкрит!",
+     "sparks": 1
+    },
+    {
+     "streak": 3,
+     "mult": 1.5,
+     "label": "Крит!",
+     "sparks": 0
+    }
+   ]
+  },
+  "trance": {
+   "perCorrect": 20,
+   "critBonus": 10,
+   "max": 100,
+   "answers": 3,
+   "mult": 2,
+   "name": "Транс"
+  },
+  "ultimate": {
+   "name": "Звездопад Знаний",
+   "charge": 5,
+   "damage": 250,
+   "needAllLands": true
+  },
+  "streakUltimateDays": 3
+ },
+ "spells": {
+  "base": {
+   "id": "spark",
+   "name": "Искра Счёта",
+   "mp": 2,
+   "mult": 1.2
+  },
+  "landMult": 1.5,
+  "landMpBase": 4,
+  "landMpStep": 3,
+  "byGrade": {
+   "3": [
+    "Росток Сложения",
+    "Таблица-Молния",
+    "Множитель-вихрь",
+    "Квадратная печать",
+    "Нулевой щит",
+    "Долевой луч",
+    "Внетабличный метеор",
+    "Остаточный разряд",
+    "Разрядный гром",
+    "Столбиковый луч",
+    "Горный обвал"
+   ],
+   "4": [
+    "Эхо Повторения",
+    "Миллионный блеск",
+    "Мерный вихрь",
+    "Часовой разряд",
+    "Волна Слагаемых",
+    "Кузнечный молот",
+    "Ветер Скорости",
+    "Кристальный куб",
+    "Делительный клинок",
+    "Башенный луч",
+    "Крепостной гром"
+   ]
+  },
+  "effects": {
+   "Нулевой щит": {
+    "type": "shield"
+   }
+  },
+  "weakMult": 2
+ },
+ "skillTree": {
+  "enabled": true,
+  "_doc": "Дерево профессий Люмика. Ранги покупаются за очки навыков (ОН). Эффекты меняют только урон, HP, MP и скорость транса.",
+  "nodes": [
+   {
+    "id": "novice",
+    "name": "Ученик магии",
+    "icon": "✦",
+    "requires": [],
+    "minLevel": 1,
+    "ranks": [
+     {
+      "cost": 2,
+      "effect": {
+       "mpBonus": 5
+      },
+      "text": "+5 MP"
+     },
+     {
+      "cost": 3,
+      "effect": {
+       "spellMult": 0.1
+      },
+      "text": "+10% урона заклинаний"
+     },
+     {
+      "cost": 4,
+      "effect": {
+       "hpBonus": 10
+      },
+      "text": "+10 HP"
+     }
+    ]
+   },
+   {
+    "id": "black",
+    "name": "Чёрный маг",
+    "icon": "🔥",
+    "requires": [
+     [
+      "novice",
+      2
+     ]
+    ],
+    "minLevel": 5,
+    "ranks": [
+     {
+      "cost": 4,
+      "effect": {
+       "landSpellMult": 0.1
+      },
+      "text": "+10% урона заклинаний земли"
+     },
+     {
+      "cost": 5,
+      "effect": {
+       "landSpellMult": 0.1
+      },
+      "text": "ещё +10% урона заклинаний земли"
+     },
+     {
+      "cost": 6,
+      "effect": {
+       "mpCostDown": 1
+      },
+      "text": "заклинания дешевле на 1 MP"
+     }
+    ]
+   },
+   {
+    "id": "star",
+    "name": "Звездочёт",
+    "icon": "🔭",
+    "requires": [
+     [
+      "novice",
+      2
+     ]
+    ],
+    "minLevel": 5,
+    "ranks": [
+     {
+      "cost": 4,
+      "effect": {
+       "critMult": 0.25
+      },
+      "text": "крит ×1.75 вместо ×1.5"
+     },
+     {
+      "cost": 5,
+      "effect": {
+       "tranceBonus": 5
+      },
+      "text": "транс копится быстрее на 5"
+     },
+     {
+      "cost": 6,
+      "effect": {
+       "superCritMult": 0.25
+      },
+      "text": "суперкрит ×2.25"
+     }
+    ]
+   },
+   {
+    "id": "arch",
+    "name": "Архимаг стихий",
+    "icon": "🌀",
+    "requires": [
+     [
+      "black",
+      2
+     ],
+     [
+      "star",
+      2
+     ]
+    ],
+    "minLevel": 12,
+    "ranks": [
+     {
+      "cost": 8,
+      "effect": {
+       "ultMult": 0.1
+      },
+      "text": "+10% урона Звездопада"
+     },
+     {
+      "cost": 10,
+      "effect": {
+       "bossHpBonus": 10
+      },
+      "text": "+10 HP в бою с боссом"
+     },
+     {
+      "cost": 12,
+      "effect": {
+       "tranceBonus": 5
+      },
+      "text": "транс копится ещё быстрее на 5"
+     }
+    ]
+   },
+   {
+    "id": "master",
+    "name": "Мастер Звездопада",
+    "icon": "☄",
+    "requires": [
+     [
+      "arch",
+      3
+     ]
+    ],
+    "minLevel": 20,
+    "title": "Мастер Звездопада",
+    "ranks": [
+     {
+      "cost": 6,
+      "effect": {
+       "ultMult": 0.2
+      },
+      "text": "титул «Мастер Звездопада» и +20% урона Звездопада"
+     }
+    ]
+   }
+  ]
+ },
+ "skillPoints": {
+  "firstPass": 1,
+  "firstThreeStars": 1,
+  "landComplete": 2,
+  "boss": 5,
+  "miniboss": 2,
+  "streakEvery": 7,
+  "streakPoints": 1
+ },
+ "multiplicationLands": {
+  "3": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "4": [
+   5,
+   7
+  ]
+ },
+ "bonusTopics": {
+  "_doc": "Темы сверх ФОП по решению Алексея: необязательные бонусы",
+  "ids": [
+   "3-24",
+   "3-25",
+   "4-12",
+   "4-14",
+   "4-49",
+   "4-52"
+  ]
+ }
+}

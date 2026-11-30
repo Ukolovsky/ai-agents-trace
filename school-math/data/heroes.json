@@ -1,0 +1,90 @@
+{
+ "version": 2,
+ "_doc": "Математику ведёт Люмик. Спутники (companions) откроются с другими предметами, пока показываются силуэтом с подписью «скоро».",
+ "heroes": [
+  {
+   "id": "lumik",
+   "name": "Люмик",
+   "desc": "чёрный маг в соломенной шляпе",
+   "subject": "Математика",
+   "trance": "Двойная магия",
+   "stages": [
+    {
+     "n": 1,
+     "img": "assets/characters/heroes/lumik-1.png"
+    },
+    {
+     "n": 2,
+     "img": "assets/characters/heroes/lumik-2.png"
+    },
+    {
+     "n": 3,
+     "img": "assets/characters/heroes/lumik-3.png"
+    },
+    {
+     "n": 4,
+     "img": "assets/characters/heroes/lumik-4.png"
+    }
+   ]
+  }
+ ],
+ "companions": [
+  {
+   "id": "mira",
+   "name": "Мира",
+   "role": "принцесса-призывательница",
+   "subject": "Русский язык",
+   "img": "assets/characters/heroes/mira.png"
+  },
+  {
+   "id": "shustrik",
+   "name": "Шустрик",
+   "role": "вор-акробат",
+   "subject": "Окружающий мир",
+   "img": "assets/characters/heroes/shustrik.png"
+  },
+  {
+   "id": "elya",
+   "name": "Эля",
+   "role": "призывательница-целитель",
+   "subject": "Музыка",
+   "img": "assets/characters/heroes/elya.png"
+  },
+  {
+   "id": "bronek",
+   "name": "Сэр Бронек",
+   "role": "рыцарь-защитник",
+   "subject": "Английский язык",
+   "img": "assets/characters/heroes/bronek.png"
+  },
+  {
+   "id": "kira",
+   "name": "Кира",
+   "role": "драгун-копейщица",
+   "subject": "Литературное чтение",
+   "img": "assets/characters/heroes/kira.png"
+  },
+  {
+   "id": "nyamka",
+   "name": "Нямка",
+   "role": "повар, учит приёмы монстров",
+   "subject": "Технология",
+   "img": "assets/characters/heroes/nyamka.png"
+  },
+  {
+   "id": "ryzhik",
+   "name": "Рыжик",
+   "role": "монах-боец",
+   "subject": "Физическая культура",
+   "img": "assets/characters/heroes/ryzhik.png"
+  }
+ ],
+ "crests": [
+  "🛡️",
+  "🐉",
+  "🦉",
+  "🌟",
+  "🍀",
+  "🦊"
+ ]
+}
