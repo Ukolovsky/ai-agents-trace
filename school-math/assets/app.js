@@ -36,20 +36,42 @@ function top(active,o={}){const s=cur,L=S.levelOf(s).level,st=S.stageOf(s);
 document.addEventListener('click',e=>{const b=e.target.closest('#burger');if(b){const on=document.body.classList.toggle('navopen');b.setAttribute('aria-expanded',on);return}
  if(e.target.closest('#nav a'))document.body.classList.remove('navopen');
  const f=e.target.closest('#flee');if(f)fleeAsk(f.dataset.to,f.dataset.warn)});
-function fleeAsk(to,w){modal(`<div class="title-plate">Сбежать из боя?</div><div style="font-size:18px;margin:8px 0">Бой закончится, результат не засчитается.${w?' '+esc(w):''}</div><div class="row" style="gap:10px;margin-top:12px"><button class="btn red" id="fleeyes">Сбежать</button><button class="btn gold" id="fleeno">Остаться</button></div>`);
+function fleeAsk(to,w){
+  if(UI.battleEnded||document.querySelector('.overlay.victory')){UI.fleeing=true;UI.go(to||'#/menu');return}
+  modal(`<div class="title-plate">Сбежать из боя?</div><div style="font-size:18px;margin:8px 0">Бой закончится, результат не засчитается.${w?' '+esc(w):''}</div><div class="row" style="gap:10px;margin-top:12px"><button class="btn red" id="fleeyes">Сбежать</button><button class="btn gold" id="fleeno">Остаться</button></div>`);
   const fy=$('#fleeyes'),fn=$('#fleeno');if(fy)fy.onclick=()=>{closeModal();UI.fleeing=true;UI.go(to)};if(fn)fn.onclick=closeModal}
 // «назад» браузера и любые ссылки во время боя: тот же вопрос, что и «Сбежать» (бой при этом продолжается)
 let shownHash=location.hash;
 window.addEventListener('hashchange',e=>{document.body.classList.remove('navopen');
- const f=$('#flee');if(f&&!$('.overlay')&&!UI.fleeing&&!window.__noGuard&&location.hash!==shownHash){const to=location.hash;history.replaceState(null,'',shownHash);e.stopImmediatePropagation();fleeAsk(to,f.dataset.warn)}});
+ // после завершения боя защиту «уход из боя» не включать
+ if(UI.battleEnded||UI.fleeing||window.__noGuard)return;
+ const f=$('#flee');
+ if(!f||f.hidden||f.disabled||$('.overlay')||location.hash===shownHash)return;
+ const to=location.hash;history.replaceState(null,'',shownHash);e.stopImmediatePropagation();fleeAsk(to,f.dataset.warn)});
 UI.top=top;
 
 // ---------- маршрутизация ----------
 const routes={};
-function render(){UI.fleeing=false;shownHash=location.hash;closeModal();$$('.overlay,.meteor,.whiteflash,.fly').forEach(x=>x.remove());if(UI.stopBattle)UI.stopBattle();
+function clearFightChrome(){
+ try{$$('#flee,.topbar.fighting').forEach(x=>{x.hidden=true;if(x.id==='flee'){x.disabled=true;x.remove()}})}catch(e){}
+ try{document.body.classList.remove('infight')}catch(e){}
+}
+function render(){
+ const hash=location.hash||'';
+ if(UI.battleEnded&&UI.battleHash&&hash===UI.battleHash)return;
+ const leftFight=!!(UI.battleEnded&&UI.battleHash&&hash!==UI.battleHash);
+ closeModal();$$('.overlay,.meteor,.whiteflash,.fly').forEach(x=>x.remove());if(UI.stopBattle)UI.stopBattle();
+ clearFightChrome();
+ if(leftFight)UI.fleeing=true;else UI.fleeing=false;
+ shownHash=hash;
  if(window.__skipStory&&S.storyFlush&&cur)S.storyFlush(cur);
- const h0=location.hash.replace(/^#\/?/,'').split('/');const nm0=h0[0]||'';
- if(cur&&S.storyPending&&!['story','new','who','parent'].includes(nm0)){const sid=S.storyPending(cur);if(sid){S._storyRet=location.hash||'#/menu';location.hash='#/story/'+sid;return}}
+ const h0=hash.replace(/^#\/?/,'').split('/');const nm0=h0[0]||'';
+ if(cur&&S.storyPending&&!['story','new','who','parent'].includes(nm0)){const sid=S.storyPending(cur);if(sid){
+  S._storyRet=hash||'#/menu';
+  UI.fleeing=true;
+  try{if($('#app'))$('#app').innerHTML='';clearFightChrome()}catch(e){}
+  const next='#/story/'+sid;shownHash=next;location.hash=next;return}}
+ UI.battleEnded=false;UI.battleHash=null;
  const h=location.hash.replace(/^#\/?/,'').split('/');const name=h[0]||'';
  const a=S.app();const list=S.students();
  if(!cur&&a.activeStudentId)cur=S.loadStudent(a.activeStudentId);

@@ -22,7 +22,7 @@ const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 UI.stopBattle=()=>{timers.forEach(clearTimeout);timers=[];if(B&&B.tick)clearInterval(B.tick);B=null};
 const mk=t=>Object.assign(GEN.make(t.gen),{topic:t,gen:t.gen});
 function pickQuestions(pool,n){const out=[];const sh=GEN.shuffle(pool);for(let i=0;i<n;i++)out.push(mk(sh[i%sh.length]));return out}
-function start(cfg){const s=UI.cur();const st=S.stats(s);const sk=S.skillMods(s);const abil=S.activeAbilities(s);
+function start(cfg){UI.battleEnded=false;UI.battleHash=null;const s=UI.cur();const st=S.stats(s);const sk=S.skillMods(s);const abil=S.activeAbilities(s);
  let hp=st.hp;if(cfg.kind==='boss'||cfg.kind==='class'||cfg.kind==='fast'){hp+=sk.bossHpBonus||0;if(abil.has('fortitude'))hp=Math.round(hp*1.1)}
  B=Object.assign({s,stats:st,skill:sk,abil,idx:0,correct:0,streak:0,bestStreak:0,charge:0,trance:0,tranceLeft:0,critXP:0,learned:[],
   heroHP:hp,heroMax:hp,heroMP:st.mp,mpMax:st.mp,action:{type:'attack'},menu:'main',shield:abil.has('shield'),errShield:abil.has('errorShield'),scFree:abil.has('secondChance'),ruleFree:abil.has('attention'),
@@ -212,35 +212,47 @@ function next(){if(!B)return;
  if(!B.enemyDidHit)enemyStrike(!!B.turnErred);
  stat();
  later(()=>{if(!B)return;if(B.heroHP<=0)return end(false);B.asked++;B.turns=(B.turns||0)+1;B.idx=B.asked;beginTurn()},B.turnErred?200:700)}
-function end(won){const b=B;b.seconds=Math.round((Date.now()-b.t0)/1000);
- if(b.monHP<0)b.monHP=0;if(b.heroHP<0)b.heroHP=0;stat();
+function hideFlee(){try{const f=$('#flee');if(f){f.hidden=true;f.disabled=true;f.style.pointerEvents='none'}}catch(e){}}
+function showEndOverlay(b,won,res){
+ try{(b.kind==='test'?testOverlay:bossOverlay)(b,won,res||{xp:0,landXP:0,crystals:0,stars:0,ev:[]})}catch(e){try{console&&console.error&&console.error(e)}catch(x){}}
+}
+function end(won){if(!B||B.ended)return;const b=B;b.ended=true;b.seconds=Math.round((Date.now()-b.t0)/1000);
+ UI.battleEnded=true;UI.battleHash=location.hash;hideFlee();
+ if(b.monHP<0)b.monHP=0;if(b.heroHP<0)b.heroHP=0;try{stat()}catch(e){}
  try{window.SZSFX&&SZSFX[won?'win':'lose']()}catch(e){}
- if(b.dayUlt==='used')b.s.streak.ultDay=S.today();
+ try{if(b.dayUlt==='used')b.s.streak.ultDay=S.today()}catch(e){}
  const asked=Math.max(1,b.asked+(b.answered?1:0));
  const extra={critXP:b.critXP,hinted:b.hinted,won,hpShare:b.heroMax?b.heroHP/b.heroMax:0};
- const res=b.kind==='test'?S.finishTest(b.s,b.topic,b.correct,asked,b.seconds,extra):b.kind==='mini'?S.finishMini(b.s,b.mb,won,b.correct):S.finishBoss(b.s,b.grade,won,b.correct,!!(b.fast||b.kind==='fast'));
-SZB.run('battleEnd',b,res);UI.reload();
- later(()=>{if(won)$('#mon').classList.add('gone-mon');later(()=>(b.kind==='test'?testOverlay:bossOverlay)(b,won,res),won?900:300)},700)}
+ let res={xp:0,landXP:0,crystals:0,stars:0,ev:[]};
+ try{
+  res=b.kind==='test'?S.finishTest(b.s,b.topic,b.correct,asked,b.seconds,extra):b.kind==='mini'?S.finishMini(b.s,b.mb,won,b.correct):S.finishBoss(b.s,b.grade,won,b.correct,!!(b.fast||b.kind==='fast'));
+ }catch(e){try{console&&console.error&&console.error(e)}catch(x){}}
+ try{SZB.run('battleEnd',b,res)}catch(e){}
+ try{UI.reload()}catch(e){}
+ // таймеры награды не в общем списке later(): stopBattle/render не должны срывать экран победы
+ const after=won?700:0;
+ setTimeout(()=>{try{if(won){const m=$('#mon');if(m)m.classList.add('gone-mon')}}catch(e){}
+  setTimeout(()=>showEndOverlay(b,won,res),won?900:300)},after)}
 
 // ---------- экраны победы и поражения ----------
 function fanfare(){try{window.SZSFX&&SZSFX.win()}catch(e){}}
 function countUp(el,from,to){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function flyCrystals(n,fromEl,toEl){const r=fromEl.getBoundingClientRect(),t=toEl.getBoundingClientRect();for(let i=0;i<Math.min(n,15);i++){const c=document.createElement('span');c.className='crystal fly';document.body.appendChild(c);
  const x0=r.left+r.width/2+(Math.random()-.5)*60,y0=r.top+r.height/2+(Math.random()-.5)*40;c.animate([{transform:`translate(${x0}px,${y0}px) scale(.4)`,opacity:0},{transform:`translate(${x0+(Math.random()-.5)*120}px,${y0-80}px) scale(1.2)`,opacity:1,offset:.35},{transform:`translate(${t.left+10}px,${t.top+4}px) scale(.6)`,opacity:0}],{duration:1300+i*60,easing:'ease-in-out',fill:'forwards'});c.style.left=0;c.style.top=0;later(()=>c.remove(),1500+i*60)}}
-function evHtml(res,b){const out=res.ev.map(e=>e.type==='item'?`<div class="win dark newcard" style="padding:8px 12px">${e.item.ic} Трофей: <b>${esc(e.item.name)}</b></div>`:e.type==='sp'?`<div class="win dark newcard" style="padding:8px 12px">✦ Очки навыков +${e.n} <span class="sub">(${esc(e.why)})</span></div>`:e.type==='title'?`<div class="win dark newcard" style="padding:8px 12px">🏅 Титул «${esc(e.title)}»</div>`:e.type==='streakSaved'?`<div class="win dark newcard" style="padding:8px 12px">⏳ Песочные часы сохранили серию дней</div>`:'');
- if(b&&b.learned.length)out.push(...b.learned.map(id=>`<div class="win gold newcard" style="padding:8px 12px">Выучена способность: <b>${esc(S.ABIL[id].name)}</b></div>`));return out.join('')}
-function testOverlay(b,won,res){const s=UI.cur();const L=S.levelOf(s);const word=won?'ПОБЕДА!':'ОТСТУПЛЕНИЕ';
+function evHtml(res,b){const ev=(res&&Array.isArray(res.ev))?res.ev:[];const out=ev.map(e=>e.type==='item'?`<div class="win dark newcard" style="padding:8px 12px">${(e.item&&e.item.ic)||''} Трофей: <b>${esc((e.item&&e.item.name)||'')}</b></div>`:e.type==='sp'?`<div class="win dark newcard" style="padding:8px 12px">✦ Очки навыков +${e.n} <span class="sub">(${esc(e.why||'')})</span></div>`:e.type==='title'?`<div class="win dark newcard" style="padding:8px 12px">🏅 Титул «${esc(e.title)}»</div>`:e.type==='streakSaved'?`<div class="win dark newcard" style="padding:8px 12px">⏳ Песочные часы сохранили серию дней</div>`:'');
+ if(b&&Array.isArray(b.learned))out.push(...b.learned.map(id=>{const ab=S.ABIL&&S.ABIL[id];return ab?`<div class="win gold newcard" style="padding:8px 12px">Выучена способность: <b>${esc(ab.name)}</b></div>`:''}).filter(Boolean));return out.join('')}
+function testOverlay(b,won,res){res=res||{};const s=UI.cur()||b.s;if(!s)return;const L=S.levelOf(s);const word=won?'ПОБЕДА!':'ОТСТУПЛЕНИЕ';
  const o=document.createElement('div');o.className='overlay victory';
  o.innerHTML=`<div class="inner">${won?'<div class="rays"></div>':''}<h1>${[...word].map((c,i)=>`<span style="animation-delay:${i*.06}s">${c}</span>`).join('')}</h1>
- <div class="center sub" style="font-size:16px">${esc(b.mon.name)} ${won?'повержен':'устоял'} · тема «${esc(b.topic.topic)}»</div>
+ <div class="center sub" style="font-size:16px">${esc((b.mon&&b.mon.name)||'')} ${won?'повержен':'устоял'} · тема «${esc((b.topic&&b.topic.topic)||'')}»</div>
  <div class="row" style="align-items:flex-start;margin-top:10px">
  <div class="win grow" style="min-width:260px"><div class="title-plate">Итоги испытания</div><table class="t"><tr><td>Верных ответов</td><td><b>${b.correct} из ${Math.max(b.asked,b.correct)}</b></td></tr><tr><td>HP героя</td><td>${Math.max(0,b.heroHP)} / ${b.heroMax}</td></tr><tr><td>Лучшая серия</td><td>${b.bestStreak}</td></tr><tr><td>Время</td><td>${Math.floor(b.seconds/60)} мин ${b.seconds%60} с</td></tr></table>
   <div class="stars3 center">${[1,2,3].map(i=>`<span class="${i<=res.stars?'':'off'}" style="animation-delay:${.4+i*.2}s;color:var(--gold)">★</span>`).join('')}</div>
-  <div>Опыт героя <b style="color:var(--gold)">+${res.xp+res.landXP}</b>${res.repeat?' <span class="sub">(повтор темы: 10%)</span>':''}${res.hinted?' <span class="sub">(со свитком подсказки: вдвое меньше)</span>':''}</div><div class="bar xp" style="margin:6px 0"><b style="width:${100*L.into/L.need}%"></b></div><div class="sub">Уровень ${L.level} · до ${L.level+1} уровня осталось ${L.need-L.into} опыта</div>
+  <div>Опыт героя <b style="color:var(--gold)">+${(res.xp||0)+(res.landXP||0)}</b>${res.repeat?' <span class="sub">(повтор темы: 10%)</span>':''}${res.hinted?' <span class="sub">(со свитком подсказки: вдвое меньше)</span>':''}</div><div class="bar xp" style="margin:6px 0"><b style="width:${100*L.into/L.need}%"></b></div><div class="sub">Уровень ${L.level} · до ${L.level+1} уровня осталось ${L.need-L.into} опыта</div>
   ${res.levelUp?`<div class="tag gold" style="margin-top:6px">Новый уровень: ${L.level}!</div>`:''}</div>
  <div class="win gold grow" style="min-width:260px"><div class="title-plate">Добыча</div>
   ${res.crystals?`<div class="lootrow"><span id="cfrom">${UI.crystal('big')}</span><div><div style="font-family:var(--font-title);font-size:34px">+${res.crystals}</div><div class="sub">кристаллов знаний</div></div></div>`:`<div class="sub">${won?'Кристаллы даются за первое прохождение темы.':'Для кристаллов нужно победить, доведя HP врага до нуля.'}</div>`}
-  <div class="lootrow" style="margin-top:10px"><span class="sub">Баланс:</span><span class="balance">${UI.crystal()}<b id="cbal">${s.crystals.balance-res.crystals}</b></span></div>
+  <div class="lootrow" style="margin-top:10px"><span class="sub">Баланс:</span><span class="balance">${UI.crystal()}<b id="cbal">${(s.crystals&&s.crystals.balance||0)-(res.crystals||0)}</b></span></div>
   ${evHtml(res,b)}
   ${res.newSpell?`<div class="win gold newcard" style="padding:10px 14px"><b>Новое заклинание!</b><br>◆ ${esc(res.newSpell)}</div>`:''}
   ${res.stageUp?`<div class="win gold newcard" style="padding:10px 14px"><b>Новый облик: ${esc(S.stageOf(s).name)}!</b></div>`:''}</div>

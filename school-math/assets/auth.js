@@ -252,16 +252,18 @@ async function logout(){
 async function pull(){const res=await post('pull',{},true);if(!res.ok)return res;if(res.data)saveSession(Object.assign(session()||{},res.data));return res}
 async function push(progress,grade){return post('push',{progress:cleanProgress(progress),grade},true)}
 async function syncNow(){
-  if(!loggedIn())return {ok:false,error:'session'};
-  if(!navigator.onLine){markDirty();return {ok:false,offline:true,msg:OFFLINE_MSG}}
-  const progress=localProgress();
-  const g=(window.SZUI&&SZUI.cur&&SZUI.cur()||{}).grade;
-  const res=await post('sync',{progress,grade:g},true);
-  if(res.ok){
-    clearDirty();
-    if(res.data)saveSession(Object.assign(session()||{},res.data));
-  }else if(res.offline||(res.status&&res.status>=500)||res.status===429){markDirty()}
-  return res;
+  try{
+    if(!loggedIn())return {ok:false,error:'session'};
+    if(!navigator.onLine){markDirty();return {ok:false,offline:true,msg:OFFLINE_MSG}}
+    const progress=localProgress();
+    const g=(window.SZUI&&SZUI.cur&&SZUI.cur()||{}).grade;
+    const res=await post('sync',{progress,grade:g},true);
+    if(res.ok){
+      clearDirty();
+      if(res.data)saveSession(Object.assign(session()||{},res.data));
+    }else if(res.offline||(res.status&&res.status>=500)||res.status===429){markDirty()}
+    return res;
+  }catch(e){try{markDirty()}catch(x){}return {ok:false,offline:true,msg:OFFLINE_MSG}}
 }
 let _syncTimer=null;
 function scheduleSync(){
@@ -271,10 +273,12 @@ function scheduleSync(){
   _syncTimer=setTimeout(function(){flushSync('timer')},1200);
 }
 async function flushSync(){
-  if(_syncTimer){clearTimeout(_syncTimer);_syncTimer=null}
-  if(!loggedIn())return {ok:true};
-  if(!isDirty()&&arguments[0]!=='logout'&&arguments[0]!=='hide')return {ok:true};
-  return syncNow();
+  try{
+    if(_syncTimer){clearTimeout(_syncTimer);_syncTimer=null}
+    if(!loggedIn())return {ok:true};
+    if(!isDirty()&&arguments[0]!=='logout'&&arguments[0]!=='hide')return {ok:true};
+    return await syncNow();
+  }catch(e){return {ok:false,offline:true,msg:OFFLINE_MSG}}
 }
 async function setNick(nick){
   nick=String(nick||'').trim();
