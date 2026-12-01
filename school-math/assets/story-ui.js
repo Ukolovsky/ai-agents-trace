@@ -4,6 +4,16 @@ const S=window.SZ,UI=window.SZUI,{esc,$,$$}=UI;
 const route=UI.route;
 let ST=null;
 
+function storyHref(a,s){
+ const href=(a&&a.href)||'';
+ const g=(s&&s.grade)||3;
+ const w=href.match(/^#\/wmap\/([^/]+)/);
+ if(w)return '#/wmap/'+w[1]+'/'+g;
+ if((a&&a.id==='map')||/^#\/map(\/\d+)?$/.test(href))return (S.mapHref&&S.mapHref(g))||('#/map/'+g);
+ if((a&&a.id==='boss')||/^#\/boss\/\d+/.test(href))return '#/boss/'+g;
+ return href;
+}
+
 function whoOf(s,id){
  const H=(window.SZ_STORY&&SZ_STORY.who)||{};
  const base=H[id]||{name:id,img:'assets/characters/heroes/lumik-1.png'};
@@ -25,7 +35,7 @@ route('story',true,(id)=>{
  const others=[...new Set(sc.lines.map(x=>x.who).filter(x=>x!==line.who))].slice(0,2).map(id2=>{
   const o=whoOf(s,id2);return `<div class="story-side"><img src="${esc(o.img)}" alt=""><span>${esc(o.name)}</span></div>`;
  }).join('');
- const actions=(sc.actions||[{id:'ok',label:'Дальше'}]).map(a=>`<button class="btn ${a.id==='join'||a.id==='boss'||a.id==='map'?'gold':''}" data-act="${esc(a.id)}" data-href="${esc(a.href||'')}">${esc(a.label)}</button>`).join('');
+ const actions=(sc.actions||[{id:'ok',label:'Дальше'}]).map(a=>`<button class="btn ${a.id==='join'||a.id==='boss'||a.id==='map'?'gold':''}" data-act="${esc(a.id)}" data-href="${esc(storyHref(a,s))}">${esc(a.label)}</button>`).join('');
  return `<div class="topbar plain"><a class="logo" href="#/menu">Школа знаний</a><span class="ttl">${esc(sc.title||'Сценка')}</span><span class="sp"></span>
   <button class="btn ghost" id="storyskip">Пропустить</button></div>
  <div class="story-stage">
@@ -49,7 +59,8 @@ route('story',true,(id)=>{
  const go=(href)=>{
   if(id)S.applyStory(s,id);
   ST=null;window.__STORY=null;
-  UI.go(href||S._storyRet||'#/menu');
+  const to=storyHref({id:'',href:href||''},s)||href;
+  UI.go(to||S._storyRet||'#/menu');
  };
  const skip=()=>go(S._storyRet||'#/menu');
  const nx=$('#storynext');if(nx)nx.onclick=()=>{ST.i++;UI.render()};

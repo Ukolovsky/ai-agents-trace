@@ -195,7 +195,7 @@ const MINIOFF={3:[[-70,40],[62,-44],[-74,40]],4:[[66,40],[60,-48],[-74,40]]};
 let mapSel=null,ZOOM=null;
 const mapZoom=()=>ZOOM!=null?ZOOM:(innerWidth<=700?2:1);
 // карточка земли: темы и кнопка «Начать урок»
-function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lt=S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=req.filter(t=>S.isPassed(s,t.id)).length;
+function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();S._storyRet=(S.mapHref&&S.mapHref(g))||('#/map/'+g);UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lt=S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=req.filter(t=>S.isPassed(s,t.id)).length;
  const nx=lt.find(t=>t.gen&&!S.isPassed(s,t.id)&&S.topicAvailable(s,t)&&!t.bonus)||lt.find(t=>t.gen&&!S.isPassed(s,t.id)&&S.topicAvailable(s,t));
  const first=lt.find(t=>t.gen&&S.topicAvailable(s,t));
  const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!t.gen?'📖':av?'✦':'🔒';return `<li class="${!av&&!ok?'off':''}" data-mtopic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
@@ -206,7 +206,8 @@ function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math'
  <ul class="menu topics" style="margin-top:10px">${items}</ul><div style="margin-top:10px"><button class="btn" id="mclose">Назад к карте</button></div>`);
  $('#mclose').onclick=closeModal;$$('[data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic))}
 UI.landModal=landModal;
-route('map',true,(g)=>{const s=cur;g=+g||s.grade;if(g!==s.grade){s.grade=g;S.saveStudent(s)}
+route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash=S.mapHref(s.grade);return ''}
+ g=s.grade;
  if(!S.hasIllustratedMap(g)){location.hash=S.mapHref(g,'math');return null}
  const lands=S.D.lands[g];const nt=S.nextTopic(s,g);
  const st=lands.map((L,i)=>{const req=S.landTopics(g,i).filter(t=>!t.bonus);const done=req.filter(t=>S.isPassed(s,t.id)).length;return{...L,count:req.length,done,state:S.landDone(s,g,i)?'done':(nt&&nt.land===i)||done>0?'cur':'todo'}});
@@ -340,7 +341,8 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
  });
 
 
-route('wmap',true,(subj,g)=>{const s=cur;g=+g||s.grade;const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
+route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash='#/wmap/'+subj+'/'+s.grade;return ''}
+ g=s.grade;const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
  const sub=(W.subjects||[]).find(x=>x.id===subj);
  if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Карта этого курса ещё собирается.</div>';
  const lands=mp.lands||[];const topics=S.topicsOf(g,subj).filter(tt=>S.topicReady(tt));
@@ -361,7 +363,7 @@ route('wmap',true,(subj,g)=>{const s=cur;g=+g||s.grade;const W=window.SZ_WORLD||
   return `<div class="win"><div class="title-plate">${esc(m.name)}</div><div class="sub">${esc(m.section||m.desc||'')}</div>
    <img src="${esc(m.img)}" alt="" style="height:120px">
    ${open?`<div style="margin-top:8px"><a class="btn ${def?'':'gold'}" href="#/wmini/${subj}/${g}/${m.id}">${def?'Повторить бой':'К мини-боссу'}</a></div>`:'<div class="fb no" style="margin-top:8px">Сначала пройди обязательные темы земель этого раздела.</div>'}</div>`}).join('');
- if(S.openLandStory){for(let i=0;i<lands.length;i++){const open=i===0||landDone(i-1);if(open&&!S.storySeen(s,'land:'+subj+':'+g+':'+i)){if(S.openLandStory(s,subj,g,i)){const sid=S.storyPending&&S.storyPending(s);if(sid){location.hash='#/story/'+sid;return ''}}break}}}
+ if(S.openLandStory){for(let i=0;i<lands.length;i++){const open=i===0||landDone(i-1);if(open&&!S.storySeen(s,'land:'+subj+':'+g+':'+i)){if(S.openLandStory(s,subj,g,i)){const sid=S.storyPending&&S.storyPending(s);if(sid){S._storyRet='#/wmap/'+subj+'/'+g;location.hash='#/story/'+sid;return ''}}break}}}
  const boss=mp.boss||{};const all=lands.every((_,i)=>landDone(i)||!topics.some(tt=>tt.land===i&&!tt.bonus));
  const bdef=!!(s.mini['sboss-'+subj+'-'+g]&&s.mini['sboss-'+subj+'-'+g].defeated);
  return top('map',{back:'#/home',title:(sub&&sub.name)||'Карта'})+`<div class="win" style="max-width:1100px;margin:20px auto">
