@@ -195,14 +195,15 @@ const MINIOFF={3:[[-70,40],[62,-44],[-74,40]],4:[[66,40],[60,-48],[-74,40]]};
 let mapSel=null,ZOOM=null;
 const mapZoom=()=>ZOOM!=null?ZOOM:(innerWidth<=700?2:1);
 // карточка земли: темы и кнопка «Начать урок»
-function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();S._storyRet=(S.mapHref&&S.mapHref(g))||('#/map/'+g);UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lt=S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=req.filter(t=>S.isPassed(s,t.id)).length;
- const nx=lt.find(t=>t.gen&&!S.isPassed(s,t.id)&&S.topicAvailable(s,t)&&!t.bonus)||lt.find(t=>t.gen&&!S.isPassed(s,t.id)&&S.topicAvailable(s,t));
- const first=lt.find(t=>t.gen&&S.topicAvailable(s,t));
- const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!t.gen?'📖':av?'✦':'🔒';return `<li class="${!av&&!ok?'off':''}" data-mtopic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
+function landModal(g,l){const s=cur;if(!S.D.lands||!S.D.lands[g]||!S.D.lands[g][l]){if(S.mapHref) UI.go(S.mapHref(g,'math'));return}if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();S._storyRet=(S.mapHref&&S.mapHref(g))||('#/map/'+g);UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lp=S.landProgress?S.landProgress(s,g,l):null;const lt=(lp&&lp.req)?S.landTopics(g,l):S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=(lp?lp.done:req.filter(t=>S.isPassed(s,t.id)).length);
+ const nx=(lp&&lp.nx)||null;const first=(lp&&lp.first)||lt.find(t=>S.topicReady(t)&&S.topicAvailable(s,t));
+ const allDone=lp?lp.allDone:(req.length>0&&req.every(t=>S.isPassed(s,t.id)));
+ const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${!av&&!ok?'off':''}" data-mtopic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
  modal(`<div class="title-plate">${l+1}. ${esc(L.name)}</div><div class="sub">Обязательных тем ${done} из ${req.length} · страж: ${esc(S.monsterFor(g,l).name)}</div>
  ${nx?`<div style="margin:10px 0 4px;font-size:17px">Следующая тема: <b>${esc(nx.topic)}</b></div><a class="btn gold big" id="startlesson" href="#/lesson/${nx.id}">Начать урок</a>`:
-  first?`<div style="margin:10px 0 4px">Все темы этой земли пройдены. Можно повторить.</div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
-  `<div class="fb no">Эта земля откроется после предыдущих тем.</div>`}
+  allDone&&first?`<div style="margin:10px 0 4px">Все темы этой земли пройдены. Можно повторить.</div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
+  first?`<div style="margin:10px 0 4px;font-size:17px">Следующая тема: <b>${esc(first.topic)}</b></div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
+  `<div class="fb no">${(lp&&lp.reason)||'Эта земля откроется после предыдущих тем.'}</div>`}
  <ul class="menu topics" style="margin-top:10px">${items}</ul><div style="margin-top:10px"><button class="btn" id="mclose">Назад к карте</button></div>`);
  $('#mclose').onclick=closeModal;$$('[data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic))}
 UI.landModal=landModal;
@@ -217,9 +218,9 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
  const bs=S.bossState(s,g),mathDone=S.gradeDone(s,g),allDone=mathDone;
  const nodes=st.map((L,i)=>`<button class="mnode ${L.state} ${i===sel?'sel':''}" style="${P(POS[i])}" data-land="${i}" aria-label="${esc(L.name)}">${L.state==='done'?'✓':i+1}</button><div class="plaque ${L.state}" style="left:${POS[i][0]/10.24}%;top:calc(${POS[i][1]/5.76}% + ${i===8?-48:20}px)">${esc(L.name)} · ${L.done}/${L.count}</div>`).join('');
  const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length;
- const minis=S.MINI[g].map((mb,k)=>{const ms=S.miniState(s,mb);const last=POS[mb.lands[mb.lands.length-1]];const pos=[last[0]+MINIOFF[g][k][0],last[1]+MINIOFF[g][k][1]];return `<button class="mnode mini ${ms.defeated?'done':ms.open?'open':'locked'}" style="${P(pos)}" data-mini="${mb.key}" aria-label="${esc(mb.name)}" title="${esc(mb.name)}"><img src="${mb.img}" alt=""></button>`}).join('');
+ const minis=(S.MINI[g]||[]).map((mb,k)=>{const ms=S.miniState(s,mb);const last=POS[mb.lands[mb.lands.length-1]]||POS[0];const off=((MINIOFF[g]||MINIOFF[3]||[])[k]||[70,40]);const pos=[last[0]+off[0],last[1]+off[1]];return `<button class="mnode mini ${ms.defeated?'done':ms.open?'open':'locked'}" style="${P(pos)}" data-mini="${mb.key}" aria-label="${esc(mb.name)}" title="${esc(mb.name)}"><img src="${mb.img}" alt=""></button>`}).join('');
  const L=st[sel];const lt=S.landTopics(g,sel);
- const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!t.gen?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''} ${t.bonus?'bonus':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
+ const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''} ${t.bonus?'bonus':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
  const mons=[...new Set(S.LAND_MON[g])];
  return top('map')+`<div class="mapwrap"><div class="a-map">
  <div class="zoom"><button class="btn sm" id="zout" aria-label="Уменьшить карту">−</button><button class="btn sm" id="zin" aria-label="Увеличить карту">+</button></div>
@@ -237,7 +238,7 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
  <div class="win"><div class="title-plate">${sel+1}. ${esc(L.name)}</div><div class="sub">Обязательных тем ${L.done} из ${L.count} · страж: ${S.monsterFor(g,sel).name}</div>
   <div class="sub">Раздел: ${esc(lt[0].section)}</div>
   <ul class="menu topics" style="margin-top:6px">${items}</ul>
-  <div class="sub" style="margin-top:6px">✦ доступна · ✓ пройдена · 📖 нет материала, проходится в классе · 🔒 сначала предыдущие темы · ★ бонус: дополнительная тема, необязательная</div></div>
+  <div class="sub" style="margin-top:6px">✦ доступна · ✓ пройдена · 📖 тема ещё наполняется, её отмечает родитель · 🔒 сначала предыдущие темы · ★ бонус: дополнительная тема, необязательная</div></div>
  <div class="win dark" style="font-size:14px"><div><span class="lg" style="background:#1f8a4b"></span> земля пройдена</div><div><span class="lg" style="background:#e0961e"></span> идём сейчас</div><div><span class="lg" style="background:#4a5170"></span> впереди</div><div><span class="lg" style="background:#7b2fbf"></span> мини-босс: в конце раздела</div><div><span class="lg" style="background:#5a1fa8"></span> босс класса: после всех обязательных тем</div><div><span class="lock" style="width:14px;height:16px"></span> олимпиада: после всех обязательных тем</div></div>
  </div></div>`},
  (g)=>{g=+g||cur.grade;if(!S.hasIllustratedMap(g))return;$$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}landModal(g,l)});
