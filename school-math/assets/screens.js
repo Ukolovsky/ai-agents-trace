@@ -3,6 +3,72 @@
 const S=window.SZ,UI=window.SZUI,{esc,$,$$}=UI;
 const route=UI.route;
 
+
+function cloudOff(){return !!window.SZ_CLOUD_OFF}
+function accountBox(s){
+  const A=window.SZ_AUTH;const sess=A&&A.session();
+  const nick=sess&&sess.nick||s.nick||'';
+  if(cloudOff()){
+    return `<div class="win" id="accountbox" style="margin-top:12px"><div class="title-plate">Вход и рейтинг</div>
+      <div>Вход и рейтинг пока недоступны.</div>
+      <div class="sub" style="margin-top:6px">Облако выключено: логин, пароль и прогресс никуда не отправляются. Играть можно на этом устройстве, прогресс хранится в браузере.</div>
+      ${sess?`<div class="sub" style="margin-top:8px">На этом устройстве осталась старая сессия. Её можно сбросить: <button class="btn sm" id="logoutbtn">Выйти</button></div>`:''}
+      <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
+  }
+  if(sess){
+    return `<div class="win" id="accountbox" style="margin-top:12px"><div class="title-plate">Вход и публичный ник</div>
+      <div>Вход на этом устройстве сохранён. Пароль вводить снова не нужно.</div>
+      <div class="sub" style="margin-top:6px">Логин для входа скрыт и нигде не показывается. Ник виден в рейтинге, его можно менять, он не обязан быть уникальным и для входа не нужен.</div>
+      <label for="pnick" style="display:block;margin-top:8px">Публичный ник</label>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="pnick" maxlength="16" value="${esc(nick)}" autocomplete="off" placeholder="Ник для рейтинга">
+      <button class="btn gold" id="savenick">Сменить ник</button><button class="btn" id="logoutbtn">Выйти</button></div>
+      <div class="sub" style="margin-top:6px">Не вводите настоящее имя. 3-16 знаков: буквы, цифры, дефис или подчёркивание.</div>
+      <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
+  }
+  return `<div class="win" id="accountbox" style="margin-top:12px"><div class="title-plate">Вход на других устройствах</div>
+    <div class="sub">Логин и пароль нужны только для входа. Логин приватный: его никто не увидит, в том числе в рейтинге. Ник публичный, его можно потом сменить.</div>
+    <div class="sub" style="margin-top:6px">Не используйте настоящее имя ни для логина, ни для ника.</div>
+    <label for="alogin" style="display:block;margin-top:8px">Логин (его не показывают)</label>
+    <input id="alogin" maxlength="24" autocomplete="username" placeholder="Придумайте логин">
+    <label for="apass" style="display:block;margin-top:8px">Пароль</label>
+    <input id="apass" type="password" maxlength="72" autocomplete="new-password" placeholder="Не короче 8 знаков">
+    <label for="pnick" style="display:block;margin-top:8px">Публичный ник</label>
+    <input id="pnick" maxlength="16" autocomplete="off" placeholder="Как вас зовут в рейтинге" value="${esc((s.nick||s.name||'').slice(0,16))}">
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" id="regbtn">Сохранить вход</button>
+    <a class="btn" href="#/enter">У меня уже есть вход</a></div>
+    <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
+}
+function bindAccount(){
+  const A=window.SZ_AUTH;if(!A)return;
+  if(window.SZ_CLOUD_OFF){
+    const out=$('#logoutbtn');
+    if(out)out.onclick=async()=>{try{await A.logout()}catch(e){}UI.toast('Локальная сессия сброшена.');UI.render();};
+    return;
+  }
+  const msg=t=>{const e=$('#acctmsg');if(e)e.textContent=t||''};
+  const snap=()=>A.localProgress();
+  const reg=$('#regbtn');
+  if(reg)reg.onclick=async()=>{
+    const login=$('#alogin')&&$('#alogin').value,password=$('#apass')&&$('#apass').value,nick=$('#pnick')&&$('#pnick').value;
+    reg.disabled=true;msg('Сохраняем вход…');
+    const r=await A.register({login,password,nick,grade:UI.cur()&&UI.cur().grade,progress:snap()});
+    reg.disabled=false;
+    if(!r.ok){msg(r.msg||'Не получилось');return}
+    if($('#apass'))$('#apass').value='';
+    UI.toast('Вход сохранён. Пароль на этом устройстве больше не нужен.');UI.render();
+  };
+  const save=$('#savenick');
+  if(save)save.onclick=async()=>{
+    const nick=$('#pnick')&&$('#pnick').value;
+    save.disabled=true;const r=await A.setNick(nick);save.disabled=false;
+    if(!r.ok){msg(r.msg||'Не получилось сменить ник');return}
+    const s=UI.cur();if(s){s.nick=nick;S.saveStudent(s)}
+    UI.toast('Ник обновлён');UI.render();
+  };
+  const out=$('#logoutbtn');
+  if(out)out.onclick=async()=>{await A.logout();UI.toast('Вы вышли. Чтобы войти с другого устройства, нужен логин и пароль.');UI.go('#/who')};
+}
+
 // ---------- профиль ----------
 route('profile',true,()=>{const s=UI.cur(),L=S.levelOf(s),st=S.stageOf(s),res=S.reserved(s);const reqs=S.requests().filter(r=>r.studentId===s.id).slice(-8).reverse();
  const W=S.wishes().filter(w=>w.active);
@@ -20,9 +86,49 @@ route('profile',true,()=>{const s=UI.cur(),L=S.levelOf(s),st=S.stageOf(s),res=S.
    <a class="btn sm" style="margin-top:10px" href="${S.shareUrl(s)}" target="_blank" rel="noopener">Поделиться прогрессом в Telegram</a></div></div>
  <div class="win"><div class="title-plate">Лавка желаний: потратить кристаллы</div><div class="items">
   ${W.map(w=>`<div class="item"><div class="ic">${esc(w.icon)}</div><b>${esc(w.title)}</b><div>${UI.crystal()} ${w.price}</div><button class="btn sm" data-wish="${w.id}" ${S.available(s)<w.price?'disabled':''} style="margin-top:6px">Попросить</button></div>`).join('')||'<div class="sub">Родитель ещё не добавил желания.</div>'}</div>
+    <div class="win dark" style="margin-top:12px"><div class="title-plate">Своё желание</div>
+  <div class="sub">Напиши название и предложи цену в кристаллах. Родитель может одобрить, поправить название и цену или отказать. Пока запрос ждёт, эти кристаллы отложены.</div>
+  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="pwtitle" placeholder="Название желания" style="flex:1;min-width:160px"><input id="pwprice" type="number" min="1" max="9999" value="30" style="width:110px" aria-label="Предлагаемая цена"><button class="btn gold" id="pwadd">Отправить родителю</button></div>
+  <div style="margin-top:10px">${reqs.length?`<table class="t">${reqs.map(r=>`<tr><td>${esc(r.icon||'🎁')} ${esc(r.title)}</td><td>${r.price}</td><td>${r.status==='pending'?'ждёт решения':r.status==='approved'?'одобрено':'отклонено'}</td></tr>`).join('')}</table>`:'<div class="sub">Своих запросов пока нет.</div>'}</div></div>
   <div class="sub" style="margin-top:8px">Желание одобряет родитель в своём кабинете на этом устройстве. Пока запрос ждёт, кристаллы отложены. Кристаллы общие: на желания и на снаряжение в лавке.</div>
-  ${reqs.length?`<table class="t" style="margin-top:8px">${reqs.map(r=>`<tr><td>${esc(r.icon)} ${esc(r.title)}</td><td>${r.price}</td><td>${r.status==='pending'?'<span class="tag wait">ждёт одобрения</span>':r.status==='approved'?'<span class="tag ok">одобрено</span>':'<span class="tag bad">отклонено</span>'}</td></tr>`).join('')}</table>`:''}</div></div></div>`},
- ()=>{$$('[data-wish]').forEach(b=>b.onclick=()=>{const w=S.wishes().find(x=>x.id===b.dataset.wish);if(S.requestWish(UI.cur(),w)){UI.toast('Запрос отправлен родителю');UI.render()}else UI.toast('Не хватает кристаллов')})});
+  ${reqs.length?`<table class="t" style="margin-top:8px">${reqs.map(r=>`<tr><td>${esc(r.icon)} ${esc(r.title)}</td><td>${r.price}</td><td>${r.status==='pending'?'<span class="tag wait">ждёт одобрения</span>':r.status==='approved'?'<span class="tag ok">одобрено</span>':'<span class="tag bad">отклонено</span>'}</td></tr>`).join('')}</table>`:''}</div>
+  ${accountBox(s)}
+  </div></div></div>`},
+ ()=>{$$('[data-wish]').forEach(b=>b.onclick=()=>{const w=S.wishes().find(x=>x.id===b.dataset.wish);if(S.requestWish(UI.cur(),w)){UI.toast('Запрос отправлен родителю');UI.render()}else UI.toast('Не хватает кристаллов')});
+ const add=$('#pwadd');if(add)add.onclick=()=>{const err=S.proposeWish(UI.cur(),($('#pwtitle').value||'').trim(),$('#pwprice').value,'🎁');if(err)UI.toast(err);else{UI.toast('Запрос отправлен родителю');UI.render()}};
+ bindAccount()});
+
+
+route('enter',false,()=>{
+  const back=S.students().length?'#/who':'#/new';
+  const top=`${true?'<div class="topbar plain"><a class="btn back" id="back" href="'+back+'">Назад</a></div>':''}<div class="center" style="margin-top:20px"><div class="logo" style="font-size:40px">Школа знаний</div><div class="sub">Вход с другого устройства</div></div>`;
+  if(window.SZ_CLOUD_OFF){
+    return top+`<div class="win" style="max-width:560px;margin:24px auto 0" id="enterbox"><div class="title-plate">Вход и рейтинг</div>
+     <div>Вход и рейтинг пока недоступны.</div>
+     <div class="sub" style="margin-top:6px">Облако выключено: логин, пароль и прогресс никуда не отправляются. Играть можно на этом устройстве.</div></div>`;
+  }
+  return top+`<div class="win" style="max-width:560px;margin:24px auto 0"><div class="title-plate">Логин и пароль</div>
+   <div>Для входа нужен логин и пароль, не ник. Логин приватный и нигде не показывается. Ник публичный, его видно в рейтинге, для входа он не нужен.</div>
+   <div class="sub" style="margin-top:6px">Не используйте настоящее имя для логина.</div>
+   <label for="elogin" style="display:block;margin-top:10px">Логин</label>
+   <input id="elogin" maxlength="24" autocomplete="username" placeholder="Ваш логин">
+   <label for="epass" style="display:block;margin-top:8px">Пароль</label>
+   <input id="epass" type="password" maxlength="72" autocomplete="current-password" placeholder="Пароль">
+   <div class="row" style="gap:8px;margin-top:12px"><button class="btn gold big" id="enterbtn">Войти и подтянуть прогресс</button></div>
+   <div id="entermsg" class="sub" style="margin-top:8px"></div></div>`},
+ ()=>{const A=window.SZ_AUTH,btn=$('#enterbtn');if(!btn||!A)return;
+  btn.onclick=async()=>{
+    const login=$('#elogin').value,password=$('#epass').value;
+    const box=$('#entermsg');btn.disabled=true;if(box)box.textContent='Входим…';
+    const r=await A.login({login,password});
+    if($('#epass'))$('#epass').value='';
+    if(!r.ok){btn.disabled=false;if(box)box.textContent=r.msg||'Не удалось войти';return}
+    const ap=A.applyProgress(r.data||{});
+    if(ap&&ap.ok===false){if(box)box.textContent=ap.msg||'Вход есть, но прогресс не принят';btn.disabled=false;return}
+    UI.toast('Прогресс подтянут. Вход на этом устройстве сохранён.');
+    UI.go('#/menu');
+  };
+ });
 
 // ---------- путь мага ----------
 route('hero',true,()=>{const s=UI.cur(),st=S.stageOf(s),n=S.passedCount(s),L=S.levelOf(s),X=S.stats(s);const nx=S.STAGES.find(x=>x.needTopics>n);const aura=Object.keys(s.hero.aura||{}).filter(k=>s.hero.aura[k]);const T=S.TREE;
@@ -65,18 +171,33 @@ route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned),eq=s.inv
   ${Object.entries(S.SLOTS).map(([k,n])=>`<h3 class="slot">${n}</h3><div class="items">${S.ITEMS.filter(it=>it.slot===k).map(card).join('')}</div>`).join('')}</div>
  <div class="win"><div class="title-plate">Лавка зелий и свитков</div><div class="items">
   ${S.SHOP.map(x=>`<div class="item"><div class="ic">${x.ic}</div><b>${esc(x.name)}</b><div class="sub">${esc(x.desc)}</div><div>В сумке: ${s.inventory.bag[x.id]||0}</div><button class="btn sm gold" data-buy="${x.id}" ${S.available(s)<x.price?'disabled':''} style="margin-top:6px">Купить за ${x.price}</button></div>`).join('')}</div>
-  <div class="sub" style="margin-top:8px">Расходники для боя покупаются сразу, без одобрения. Реальные желания одобряет родитель.</div></div></div></div>`},
+  <div class="sub" style="margin-top:8px">Расходники для боя покупаются сразу, без одобрения. Реальные желания одобряет родитель.</div></div>
+ <div class="win"><div class="title-plate">Лавка синтеза</div>
+  ${S.synthOpen(s)?`<div class="sub">Из двух материалов или вещей и кристаллов собирается более сильная вещь. Рецепты из данных игры.</div>
+  ${(S.game().items.synth||[]).map(rec=>{
+    const need=Object.entries(rec.need||{}).map(([id,n])=>{
+      const mat=(S.game().items.materials||[]).find(m=>m.id===id);
+      const it=(S.ITEMS||[]).find(x=>x.id===id)||(S.SHOP||[]).find(x=>x.id===id);
+      const have=mat?S.matCount(s,id):(S.isShopItem&&S.isShopItem(id)?(s.inventory.bag[id]||0):((s.inventory.owned||[]).includes(id)?1:0));
+      const nm=mat?mat.name:(it&&it.name)||id;
+      return `${n} × ${nm} (есть ${have})`;
+    }).join(', ');
+    const ok=S.canCraft(s,rec);
+    return `<div class="item" style="min-width:220px"><b>${esc(rec.name)}</b><div class="sub">${esc(rec.desc||'')}</div><div class="sub">Нужно: ${esc(need)}</div><div>${UI.crystal()} ${rec.cost}</div><button class="btn sm gold" data-craft="${rec.id}" ${ok?'':'disabled'}>Собрать</button></div>`;
+  }).join('')}`:`<div class="fb">Лавка синтеза откроется после первой победы над мини-боссом или боссом, когда появится первый трофейный материал.</div>`}
+ </div></div></div>`},
  ()=>{$$('[data-eq]').forEach(b=>b.onclick=()=>{S.equip(UI.cur(),b.dataset.eq);UI.render()});
   $$('[data-buyeq]').forEach(b=>b.onclick=()=>{const e=S.buyEquip(UI.cur(),b.dataset.buyeq);if(e)UI.toast(e);else{S.equip(UI.cur(),b.dataset.buyeq);UI.toast('Куплено и надето!')}UI.render()});
   $$('[data-ab]').forEach(b=>b.onclick=()=>{const e=S.toggleAbility(UI.cur(),b.dataset.ab);if(e)UI.toast(e);UI.render()});
-  $$('[data-buy]').forEach(b=>b.onclick=()=>{if(S.buy(UI.cur(),b.dataset.buy)){UI.toast('Куплено!');UI.render()}else UI.toast('Не хватает кристаллов')})});
+  $$('[data-buy]').forEach(b=>b.onclick=()=>{if(S.buy(UI.cur(),b.dataset.buy)){UI.toast('Куплено!');UI.render()}else UI.toast('Не хватает кристаллов')});
+  $$('[data-craft]').forEach(b=>b.onclick=()=>{const e=S.craft(UI.cur(),b.dataset.craft);if(e)UI.toast(e);else UI.toast('Собрано!');UI.render()})});
 
 // ---------- магия ----------
-route('spells',true,()=>{const s=UI.cur(),g=s.grade,sp=S.spellsOf(s,g);const PB=S.game().progression.battle;const u=PB.ultimate;const lands=S.D.lands[g].filter((_,i)=>S.landDone(s,g,i)).length;const ct=PB.crit.tiers,tr=PB.trance;
+route('spells',true,()=>{const s=UI.cur(),g=s.grade,sp=S.spellsOf(s,g);const PB=S.game().progression.battle;const u=PB.ultimate;const landList=(S.D.lands&&S.D.lands[g])||(((window.SZ_WORLD||{}).maps||{})['math-'+g]||{}).lands||[];const landTotal=landList.length||((S.mathLandCount&&S.mathLandCount(g))||sp.filter(x=>x.land>=0).length||1);const lands=typeof S.landsDoneCount==='function'?S.landsDoneCount(s,g):landList.filter((_,i)=>S.landDone(s,g,i)).length;const landName=i=>(landList[i]&&(landList[i].name||landList[i].title))||('земля '+(i+1));const ct=PB.crit.tiers,tr=PB.trance;
  return UI.top('spells')+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Книга заклинаний · ${g} класс</div><ul class="menu">
- ${sp.map(x=>`<li class="${x.open?'':'off'}">${x.open?'✦':'🔒'} <b>${esc(x.name)}</b> <span class="r">${x.mp} MP</span><div class="sub">${x.land<0?'базовое заклинание · открыто':esc(S.D.lands[g][x.land].name)+(x.open?' · открыто':' · откроется, когда земля будет пройдена')}${x.effect==='shield'?' · защищает от одной ошибки':''}</div></li>`).join('')}</ul></div>
+ ${sp.map(x=>`<li class="${x.open?'':'off'}">${x.open?'✦':'🔒'} <b>${esc(x.name)}</b> <span class="r">${x.mp} MP</span><div class="sub">${x.land<0?'базовое заклинание · открыто':esc(landName(x.land))+(x.open?' · открыто':' · откроется, когда земля будет пройдена')}${x.effect==='shield'?' · защищает от одной ошибки':''}</div></li>`).join('')}</ul></div>
  <div style="width:360px;max-width:100%"><div class="win purple"><div class="title-plate">Суперудар</div><h3>☄ ${esc(u.name)}</h3><div>Открывается, когда пройдены все обязательные земли класса. В бою с боссом заряжается шкалой «Сила знаний»: ${u.charge} верных ответов. Урон ${u.damage}. За серию ${S.FAST.streakDays} дней подряд можно выбрать ускоренный бой: ульта сразу снимает ${Math.round(S.FAST.ultimateShare*100)}% HP, затем ${S.FAST.questions} вопросов, нужно ${S.FAST.needCorrect} верных.</div>
- <div class="bar power" style="margin:10px 0"><b style="width:${100*lands/S.D.lands[g].length}%"></b></div><div>земель пройдено ${lands} из ${S.D.lands[g].length}</div></div>
+ <div class="bar power" style="margin:10px 0"><b style="width:${100*lands/landTotal}%"></b></div><div>земель пройдено ${lands} из ${landTotal}</div></div>
  <div class="win"><div class="title-plate">Приёмы боя</div><ul class="menu">
   <li><b>${esc(ct[1].label)}</b> за ${ct[1].streak} верных подряд: урон ×${ct[1].mult}</li><li><b>${esc(ct[0].label)}</b> за ${ct[0].streak} подряд: урон ×${ct[0].mult} и лишняя искра</li>
   <li><b>Транс</b> копится только за верные ответы: +${tr.perCorrect}, за крит ещё +${tr.critBonus}. На ${tr.max} герой входит в транс на ${tr.answers} верных ответа: урон ×${tr.mult}, магия становится Двойной.</li>
@@ -84,15 +205,26 @@ route('spells',true,()=>{const s=UI.cur(),g=s.grade,sp=S.spellsOf(s,g);const PB=
   <li class="sub">Ошибка сбрасывает серию. Пока верных меньше нужного, у монстра остаётся хотя бы 1 HP.</li></ul></div></div></div>`});
 
 // ---------- бестиарий ----------
-route('bestiary',true,()=>{const s=UI.cur(),g=s.grade;const ids=[...new Set(S.LAND_MON[g])];const rg=(S.game().monsters.rareGuest||{})[g];if(rg&&!ids.includes(rg.id))ids.push(rg.id);
- const where=id=>{const w=S.LAND_MON[g].map((m,i)=>m===id?S.D.lands[g][i].name:null).filter(Boolean);if(rg&&rg.id===id)w.push(`редкий гость любой земли (${Math.round(rg.chance*100)}%)`);return w.join(', ')};const bd=S.BOSS[g];
+route('bestiary',true,()=>{const s=UI.cur(),g=s.grade;const ids=[...new Set((S.mathLandMons?S.mathLandMons(g):(S.LAND_MON[g]||[])))];const rg=(S.game().monsters.rareGuest||{})[g];if(rg&&rg.id&&!ids.includes(rg.id))ids.push(rg.id);
+ const lands=(S.D.lands&&S.D.lands[g])||(((window.SZ_WORLD||{}).maps||{})['math-'+g]||{}).lands||[];
+ const guards=S.mathLandMons?S.mathLandMons(g):(S.LAND_MON[g]||[]);
+ const where=id=>{const w=guards.map((m,i)=>m===id&&lands[i]?(lands[i].name||''):null).filter(Boolean);if(rg&&rg.id===id)w.push(`редкий гость любой земли (${Math.round((rg.chance||0)*100)}%)`);return w.join(', ')};
+ const info=id=>(S.monInfo?S.monInfo(id):null)||(S.MON&&S.MON[id])||{};
+ const hpOf=m=>{const h=m.hp;return typeof h==='object'?(h[g]||h[3]||h[5]||'-'):(h||'-')};
+ const atk=m=>m.attacks?m.attacks.map(esc).join('; '):(m.attack?('удар '+m.attack) :'-');
+ const weak=m=>m.weak||((m.guard&&m.guard.weakTo||[]).length?('слабость: '+(m.guard.weakTo.join(', '))) :'-');
+ const minis=(S.mathMinis?S.mathMinis(g):(S.MINI[g]||[]));
+ const bd=S.subjectBoss? (S.subjectBoss('math',g)||S.BOSS[g]):S.BOSS[g];const cb=S.classBoss?S.classBoss(g):null;
  return UI.top('bestiary')+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Бестиарий · стражи ${g} класса</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
- ${ids.map(id=>{const m=S.MON[id];return `<div class="mcard"><div class="mimg"><img src="${m.img}" alt=""></div><div><h3 style="margin:0">${esc(m.name)}</h3><div class="tag">${esc(where(id))}</div><div class="sub" style="margin:4px 0">Ур. ${m.level} · HP ${m.hp[g]||'-'}</div><div class="sub">Атаки: ${m.attacks.map(esc).join('; ')}</div><div class="sub">Слабость: ${esc(m.weak)} (заклинание этой земли бьёт ×${S.game().progression.spells.weakMult})</div></div></div>`}).join('')}</div>
- <div class="title-plate" style="margin-top:14px">Мини-боссы · Трио Плясунов</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
- ${S.MINI[g].map(mb=>{const ms=S.miniState(s,mb);return `<div class="mcard"><div class="mimg"><img src="${mb.img}" alt=""></div><div><h3 style="margin:0">${esc(mb.name)}</h3><div class="tag">в конце раздела: ${esc(mb.section)}</div><div class="sub" style="margin:4px 0">${esc(mb.desc)}</div><div class="sub">HP ${mb.hp} · ${mb.questions} вопросов, нужно ${mb.needCorrect} верных · награда ${mb.reward.crystals} кристаллов и ${mb.reward.skillPoints} ОН</div>${ms.defeated?'<span class="tag ok">повержен</span>':ms.open?`<a class="btn sm gold" href="#/mini/${mb.key}">В бой</a>`:'<span class="lock"></span>'}</div></div>`}).join('')}</div></div>
- <div class="win purple" style="width:360px;max-width:100%"><div class="title-plate">Босс класса</div><img class="sprite" src="${bd.img}" style="width:100%;max-width:300px;margin:0 auto" alt=""><h3>${esc(bd.name)}</h3>
- <div class="sub">Живёт: ${esc(bd.home)}. Бой с ним это итоговое испытание по всем землям ${g} класса: ${bd.questions} вопросов, нужно ${bd.needCorrect} верных. HP ${bd.hp}, на ответ ${bd.timeSec} секунд, после поражения новая попытка через ${bd.retryHours} часа.</div>
- ${bd.phases.map((p,i)=>`<div class="win dark" style="padding:8px 12px;margin-top:10px"><b>Фаза ${i+1}. ${esc(p.name)}</b>${i?` (${Math.round(p.below*100)}% HP и меньше)`:''}: ${esc(p.text)}</div>`).join('')}</div></div>`});
+ ${ids.map(id=>{const m=info(id);if(!m||!m.name)return '';return `<div class="mcard"><div class="mimg"><img src="${esc(m.img||'')}" alt=""></div><div><h3 style="margin:0">${esc(m.name)}</h3><div class="tag">${esc(where(id))}</div><div class="sub" style="margin:4px 0">Ур. ${m.level||'-'} · HP ${hpOf(m)}</div><div class="sub">Атаки: ${atk(m)}</div><div class="sub">Слабость: ${esc(weak(m))} (заклинание этой земли бьёт ×${((S.game().progression.spells)||{}).weakMult||2})</div></div></div>`}).join('')||'<div class="sub">Стражи этого класса появятся на карте математики.</div>'}</div>
+ <div class="title-plate" style="margin-top:14px">Мини-боссы</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
+ ${minis.map(mb=>{const ms=S.miniState(s,mb);const rew=mb.reward||{};return `<div class="mcard"><div class="mimg"><img src="${esc(mb.img||'')}" alt=""></div><div><h3 style="margin:0">${esc(mb.name)}</h3><div class="tag">в конце раздела: ${esc(mb.section||'')}</div><div class="sub" style="margin:4px 0">${esc(mb.desc||'')}</div><div class="sub">HP ${mb.hp||'-'} · ${mb.questions||'-'} вопросов, нужно ${mb.needCorrect||'-'} верных · награда ${rew.crystals||0} кристаллов и ${rew.skillPoints||0} ОН</div>${ms.defeated?'<span class="tag ok">повержен</span>':ms.open?`<a class="btn sm gold" href="#/mini/${mb.key}">В бой</a>`:'<span class="lock"></span>'}</div></div>`}).join('')||'<div class="sub">Мини-боссов для этого класса пока нет.</div>'}</div></div>
+ <div class="win" style="width:360px;max-width:100%">${bd?`<div class="title-plate">Босс предмета · математика</div><img class="sprite" src="${bd.img}" style="width:100%;max-width:300px;margin:0 auto" alt=""><h3>${esc(bd.name)}</h3>
+ <div class="sub">Живёт: ${esc(bd.home||'')}. Это босс карты математики, не босс класса. HP ${bd.hp}, на ответ ${bd.timeSec||0} секунд.</div>
+ ${(bd.phases||[]).map((p,i)=>`<div class="win dark" style="padding:8px 12px;margin-top:10px"><b>Фаза ${i+1}. ${esc(p.name)}</b>${i?` (${Math.round(p.below*100)}% HP и меньше)`:''}: ${esc(p.text)}</div>`).join('')}`:''}
+ ${cb?`<div class="title-plate" style="margin-top:14px">Босс класса</div><img class="sprite" src="${cb.img}" style="width:100%;max-width:300px;margin:0 auto" alt=""><h3>${esc(cb.name)}</h3>
+ <div class="sub">Живёт: ${esc(cb.home||'')}. Бой с ним это итоговое испытание по четырём основным предметам ${g} класса. HP ${cb.hp}, на ответ ${cb.timeSec} секунд, после поражения новая попытка через ${cb.retryHours} часа.</div>
+ ${(cb.phases||[]).map((p,i)=>`<div class="win dark" style="padding:8px 12px;margin-top:10px"><b>Фаза ${i+1}. ${esc(p.name)}</b>${i?` (${Math.round(p.below*100)}% HP и меньше)`:''}: ${esc(p.text)}</div>`).join('')}`:''}</div></div>`});
 
 // ---------- кабинет родителя ----------
 let open=false,pin='',pin1=null;
@@ -105,9 +237,12 @@ route('parent',false,()=>{const a=S.app();UI.setBg(null);
  if(!a.parentPinHash)return `<div class="center logo" style="margin-top:20px">Кабинет родителя</div>`+pinpad(pin1?'Повторите PIN':'Придумайте PIN родителя',pin1?'Введите тот же PIN ещё раз':'4 цифры. Ребёнок не должен его знать.');
  if(!open)return `<div class="center logo" style="margin-top:20px">Кабинет родителя</div>`+pinpad('Введите PIN родителя','Кабинет открывается только по родительскому PIN');
  return parentHtml()},()=>{$$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
-  if(pin.length===4){const a=S.app();if(!a.parentPinHash){if(!pin1){pin1=pin;pin=''}else if(pin1===pin){S.setPin(pin);open=true;pin='';pin1=null;UI.toast('PIN сохранён')}else{pin='';pin1=null;UI.toast('PIN не совпал, попробуйте снова')}}
+  const done=pin.length===4;
+  if(done){const a=S.app();if(!a.parentPinHash){if(!pin1){pin1=pin;pin=''}else if(pin1===pin){S.setPin(pin);open=true;pin='';pin1=null;UI.toast('PIN сохранён')}else{pin='';pin1=null;UI.toast('PIN не совпал, попробуйте снова')}}
    else{if(S.checkPin(pin)){open=true}else UI.toast('Неверный PIN');pin=''}}
-  UI.render()});if(open)mountParent()});
+  if(done)UI.render();
+  else $$('.pindots span').forEach((el,i)=>el.classList.toggle('on',i<pin.length));
+  });if(open)mountParent()});
 function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter(Boolean);const reqs=S.requests();const pend=reqs.filter(r=>r.status==='pending');const a=S.app();
  const name=id=>{const s=list.find(x=>x.id===id);return s?s.name:'?'};
  const nomat=S.D.topics.filter(t=>!t.gen);
@@ -129,7 +264,7 @@ function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter
   <div class="sub" style="margin-top:6px">Данные живут только в этом браузере. Если очистить историю браузера, прогресс пропадёт: скачивайте файл раз в неделю.</div></div>
  <div class="win grow" style="min-width:280px"><div class="title-plate">Настройки</div>
   <label><input type="checkbox" id="free" ${a.settings.freeOrder?'checked':''}> Свободный порядок тем (иначе темы открываются по порядку)</label>
-  <label><input type="checkbox" id="snd" ${a.settings.sound!==false?'checked':''}> Звук фанфар победы</label>
+  <label><input type="checkbox" id="snd" ${a.settings.sound!==false?'checked':''}> Звуки боя и меню</label>
   <div style="margin-top:10px"><button class="btn sm" id="chpin">Сменить PIN</button></div>
   <div class="sub" style="margin-top:10px">Telegram без сервера: кнопка открывает Telegram с готовым текстом, вы сами выбираете чат и отправляете. Автоматически ничего не отправляется.</div></div></div>`}
 function dl(name,text){const b=new Blob([text],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}

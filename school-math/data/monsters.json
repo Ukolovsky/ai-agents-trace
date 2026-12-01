@@ -1,452 +1,452 @@
 {
- "version": 2,
- "_doc": "Бестиарий по gamedesign.md: hp по классам, стражи земель по номеру земли. Мини-боссы открываются, когда пройдены обязательные темы их земель. Победа в любом бою только по числу верных ответов.",
- "monsters": {
-  "pyhtik": {
-   "name": "Пыхтик, огненный шарик",
-   "level": 2,
-   "hp": {
-    "3": 60,
-    "4": 90
-   },
-   "attacks": [
-    "«Пых-перенос»: теряет единицу при переходе через десяток",
-    "«Самовзрыв»: раздувается от ошибок"
-   ],
-   "weak": "сложение и вычитание",
-   "attack": 10,
-   "img": "assets/characters/monsters/pyhtik.png"
+  "version": 2,
+  "_doc": "Бестиарий по gamedesign.md: hp по классам, стражи земель по номеру земли. Мини-боссы открываются, когда пройдены обязательные темы их земель. Победа в любом бою только по числу верных ответов.",
+  "monsters": {
+    "pyhtik": {
+      "name": "Пыхтик, огненный шарик",
+      "level": 2,
+      "hp": {
+        "3": 240,
+        "4": 360
+      },
+      "attacks": [
+        "«Пых-перенос»: теряет единицу при переходе через десяток",
+        "«Самовзрыв»: раздувается от ошибок"
+      ],
+      "weak": "сложение и вычитание",
+      "attack": 10,
+      "img": "assets/characters/monsters/pyhtik.png"
+    },
+    "sabelka": {
+      "name": "Гоблин Сабелька",
+      "level": 3,
+      "hp": {
+        "3": 280,
+        "4": 420
+      },
+      "attacks": [
+        "«Удар сабелькой»",
+        "«Перепутанный столбец таблицы»"
+      ],
+      "weak": "табличное умножение и деление",
+      "attack": 10,
+      "img": "assets/characters/monsters/sabelka.png"
+    },
+    "pushok": {
+      "name": "Волчок Пушок",
+      "level": 4,
+      "hp": {
+        "3": 320,
+        "4": 480
+      },
+      "attacks": [
+        "«Снежный вой»",
+        "«Перестановка множителей не туда»"
+      ],
+      "weak": "свойства умножения",
+      "attack": 10,
+      "img": "assets/characters/monsters/pushok.png"
+    },
+    "rogach": {
+      "name": "Бычок Рогач",
+      "level": 5,
+      "hp": {
+        "3": 400,
+        "4": 600
+      },
+      "attacks": [
+        "«Рогатый наскок»",
+        "«См вместо см²»"
+      ],
+      "weak": "площадь, единицы величин",
+      "attack": 12,
+      "img": "assets/characters/monsters/rogach.png"
+    },
+    "zheleshka": {
+      "name": "Желешка Плюх",
+      "level": 5,
+      "hp": {
+        "3": 360,
+        "4": 540
+      },
+      "attacks": [
+        "«Плюх»",
+        "«Проглоченный нуль»"
+      ],
+      "weak": "умножение на 0 и 1, разряды",
+      "attack": 12,
+      "img": "assets/characters/monsters/zheleshka.png"
+    },
+    "bu": {
+      "name": "Призрачок Бу",
+      "level": 6,
+      "hp": {
+        "3": 360,
+        "4": 540
+      },
+      "attacks": [
+        "«Бу!»",
+        "«Часы наоборот»"
+      ],
+      "weak": "доли, единицы времени",
+      "attack": 12,
+      "img": "assets/characters/monsters/bu.png"
+    },
+    "glazastik": {
+      "name": "Глазастик",
+      "level": 7,
+      "hp": {
+        "3": 440,
+        "4": 660
+      },
+      "attacks": [
+        "«Гипноглаз»",
+        "«Забытый десяток»"
+      ],
+      "weak": "внетабличное умножение; скорость, время, расстояние",
+      "attack": 14,
+      "img": "assets/characters/monsters/glazastik.png"
+    },
+    "kolyunchik": {
+      "name": "Колюнчик, кактусик-бегун",
+      "level": 8,
+      "hp": {
+        "3": 480,
+        "4": 720
+      },
+      "attacks": [
+        "«1000 иголок»: быстрые уколы",
+        "«Остаток больше делителя»"
+      ],
+      "weak": "деление с остатком",
+      "attack": 14,
+      "img": "assets/characters/monsters/kolyunchik.png"
+    },
+    "sunduchok": {
+      "name": "Сундучок Хап",
+      "level": 9,
+      "hp": {
+        "3": 480,
+        "4": 720
+      },
+      "attacks": [
+        "«Хап!»",
+        "«Переставленные разряды»"
+      ],
+      "weak": "нумерация до 1000 и многозначные числа",
+      "attack": 14,
+      "img": "assets/characters/monsters/sunduchok.png"
+    },
+    "tihonya": {
+      "name": "Фонарщик Тихоня",
+      "level": 10,
+      "hp": {
+        "3": 520,
+        "4": 780
+      },
+      "attacks": [
+        "«Медленный шаг»: подкрадывается с каждым вопросом",
+        "«Поварёшка обиды»"
+      ],
+      "weak": "письменное сложение, вычитание и умножение столбиком",
+      "attack": 16,
+      "img": "assets/characters/monsters/tihonya.png"
+    },
+    "cheshuyka": {
+      "name": "Дракончик Чешуйка",
+      "level": 12,
+      "hp": {
+        "3": 600,
+        "4": 900
+      },
+      "attacks": [
+        "«Искрящее дыхание»",
+        "«Нуль в частном потерян»"
+      ],
+      "weak": "письменное деление",
+      "attack": 16,
+      "img": "assets/characters/monsters/cheshuyka.png"
+    },
+    "zvon": {
+      "name": "Кристаллик Звон",
+      "level": 14,
+      "hp": {
+        "4": 840
+      },
+      "attacks": [
+        "«Звон-отражение»: отражает одну магию",
+        "«Лишний разряд»"
+      ],
+      "weak": "умножение и деление на многозначное число",
+      "attack": 18,
+      "img": "assets/characters/monsters/zvon.png"
+    }
   },
-  "sabelka": {
-   "name": "Гоблин Сабелька",
-   "level": 3,
-   "hp": {
-    "3": 70,
-    "4": 105
-   },
-   "attacks": [
-    "«Удар сабелькой»",
-    "«Перепутанный столбец таблицы»"
-   ],
-   "weak": "табличное умножение и деление",
-   "attack": 10,
-   "img": "assets/characters/monsters/sabelka.png"
+  "landGuards": {
+    "3": [
+      "pyhtik",
+      "sabelka",
+      "pushok",
+      "rogach",
+      "zheleshka",
+      "bu",
+      "glazastik",
+      "kolyunchik",
+      "sunduchok",
+      "tihonya",
+      "cheshuyka"
+    ],
+    "4": [
+      "sabelka",
+      "zheleshka",
+      "rogach",
+      "bu",
+      "pyhtik",
+      "pushok",
+      "glazastik",
+      "zvon",
+      "kolyunchik",
+      "tihonya",
+      "cheshuyka"
+    ]
   },
-  "pushok": {
-   "name": "Волчок Пушок",
-   "level": 4,
-   "hp": {
-    "3": 80,
-    "4": 120
-   },
-   "attacks": [
-    "«Снежный вой»",
-    "«Перестановка множителей не туда»"
-   ],
-   "weak": "свойства умножения",
-   "attack": 10,
-   "img": "assets/characters/monsters/pushok.png"
+  "rareGuest": {
+    "4": {
+      "id": "sunduchok",
+      "chance": 0.1
+    }
   },
-  "rogach": {
-   "name": "Бычок Рогач",
-   "level": 5,
-   "hp": {
-    "3": 100,
-    "4": 150
-   },
-   "attacks": [
-    "«Рогатый наскок»",
-    "«См вместо см²»"
-   ],
-   "weak": "площадь, единицы величин",
-   "attack": 12,
-   "img": "assets/characters/monsters/rogach.png"
+  "minibosses": {
+    "3": [
+      {
+        "id": "klyaksa",
+        "name": "Плясун Клякса",
+        "img": "assets/characters/minibosses/klyaksa.png",
+        "hp": 400,
+        "desc": "Первый из Трио Плясунов. Танцует в чернильных брызгах и пачкает таблицу умножения.",
+        "key": "3-klyaksa",
+        "grade": 3,
+        "lands": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "section": "Табличное умножение и деление",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      },
+      {
+        "id": "vikhr",
+        "name": "Плясун Вихрь",
+        "img": "assets/characters/minibosses/vikhr.png",
+        "hp": 500,
+        "desc": "Второй из Трио Плясунов. Кружит вихрем и перемешивает числа, как карты.",
+        "key": "3-vikhr",
+        "grade": 3,
+        "lands": [
+          5,
+          6,
+          7
+        ],
+        "section": "Доли и внетабличное умножение и деление",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      },
+      {
+        "id": "grom",
+        "name": "Плясун Гром",
+        "img": "assets/characters/minibosses/grom.png",
+        "hp": 600,
+        "desc": "Самый сильный из Трио Плясунов. Бьёт молниями, когда теряют разряд.",
+        "key": "3-grom",
+        "grade": 3,
+        "lands": [
+          8,
+          9,
+          10
+        ],
+        "section": "Числа от 1 до 1000",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      }
+    ],
+    "4": [
+      {
+        "id": "klyaksa",
+        "name": "Плясун Клякса",
+        "img": "assets/characters/minibosses/klyaksa.png",
+        "hp": 400,
+        "desc": "Первый из Трио Плясунов. Танцует в чернильных брызгах и пачкает таблицу умножения.",
+        "key": "4-klyaksa",
+        "grade": 4,
+        "lands": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "section": "Нумерация и величины",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      },
+      {
+        "id": "vikhr",
+        "name": "Плясун Вихрь",
+        "img": "assets/characters/minibosses/vikhr.png",
+        "hp": 500,
+        "desc": "Второй из Трио Плясунов. Кружит вихрем и перемешивает числа, как карты.",
+        "key": "4-vikhr",
+        "grade": 4,
+        "lands": [
+          4,
+          5,
+          6
+        ],
+        "section": "Сложение, вычитание, умножение на однозначное",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      },
+      {
+        "id": "grom",
+        "name": "Плясун Гром",
+        "img": "assets/characters/minibosses/grom.png",
+        "hp": 600,
+        "desc": "Самый сильный из Трио Плясунов. Бьёт молниями, когда теряют разряд.",
+        "key": "4-grom",
+        "grade": 4,
+        "lands": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "section": "Умножение и деление на многозначное",
+        "questions": 8,
+        "needCorrect": 6,
+        "attack": 12,
+        "reward": {
+          "crystals": 30,
+          "skillPoints": 2,
+          "xp": 60
+        }
+      }
+    ]
   },
-  "zheleshka": {
-   "name": "Желешка Плюх",
-   "level": 5,
-   "hp": {
-    "3": 90,
-    "4": 135
-   },
-   "attacks": [
-    "«Плюх»",
-    "«Проглоченный нуль»"
-   ],
-   "weak": "умножение на 0 и 1, разряды",
-   "attack": 12,
-   "img": "assets/characters/monsters/zheleshka.png"
+  "bosses": {
+    "3": {
+      "id": "putanik",
+      "name": "Путаник, Повелитель Ошибок",
+      "short": "Путаник",
+      "level": 20,
+      "img": "assets/characters/bosses/putanik.png",
+      "home": "Топь Путаника",
+      "title": "Победитель Путаника · 3 класс",
+      "trophy": "cape",
+      "desc": "Огромный клубок фиолетовых нитей с карандашами и вопросительными знаками. Путает ответы и задания.",
+      "hp": 1000,
+      "questions": 15,
+      "needCorrect": 11,
+      "timeSec": 30,
+      "retryHours": 24,
+      "attack": 10,
+      "phases": [
+        {
+          "name": "Клубок",
+          "below": 1,
+          "effect": "none",
+          "text": "Обычные атаки."
+        },
+        {
+          "name": "Чернильная буря",
+          "below": 0.6,
+          "effect": "shuffle",
+          "text": "Варианты ответов перемешиваются."
+        },
+        {
+          "name": "Последний узел",
+          "below": 0.25,
+          "effect": "time_minus",
+          "value": 5,
+          "text": "На ответ на 5 секунд меньше."
+        }
+      ]
+    },
+    "4": {
+      "id": "gromadon",
+      "name": "Громадон, Владыка Нулей",
+      "short": "Громадон",
+      "level": 30,
+      "img": "assets/characters/bosses/gromadon.png",
+      "home": "Каменный Пик",
+      "title": "Победитель Громадона · 4 класс",
+      "trophy": "crown",
+      "desc": "Каменный великан из многозначных чисел и нулей. Любит, когда в частном теряют нули.",
+      "hp": 1000,
+      "questions": 15,
+      "needCorrect": 11,
+      "timeSec": 30,
+      "retryHours": 24,
+      "attack": 10,
+      "phases": [
+        {
+          "name": "Каменная поступь",
+          "below": 1,
+          "effect": "none",
+          "text": "Обычные атаки."
+        },
+        {
+          "name": "Нулевой обвал",
+          "below": 0.6,
+          "effect": "shuffle",
+          "text": "Варианты ответов перемешиваются."
+        },
+        {
+          "name": "Последний разряд",
+          "below": 0.25,
+          "effect": "time_minus",
+          "value": 5,
+          "text": "На ответ на 5 секунд меньше."
+        }
+      ]
+    }
   },
-  "bu": {
-   "name": "Призрачок Бу",
-   "level": 6,
-   "hp": {
-    "3": 90,
-    "4": 135
-   },
-   "attacks": [
-    "«Бу!»",
-    "«Часы наоборот»"
-   ],
-   "weak": "доли, единицы времени",
-   "attack": 12,
-   "img": "assets/characters/monsters/bu.png"
-  },
-  "glazastik": {
-   "name": "Глазастик",
-   "level": 7,
-   "hp": {
-    "3": 110,
-    "4": 165
-   },
-   "attacks": [
-    "«Гипноглаз»",
-    "«Забытый десяток»"
-   ],
-   "weak": "внетабличное умножение; скорость, время, расстояние",
-   "attack": 14,
-   "img": "assets/characters/monsters/glazastik.png"
-  },
-  "kolyunchik": {
-   "name": "Колюнчик, кактусик-бегун",
-   "level": 8,
-   "hp": {
-    "3": 120,
-    "4": 180
-   },
-   "attacks": [
-    "«1000 иголок»: быстрые уколы",
-    "«Остаток больше делителя»"
-   ],
-   "weak": "деление с остатком",
-   "attack": 14,
-   "img": "assets/characters/monsters/kolyunchik.png"
-  },
-  "sunduchok": {
-   "name": "Сундучок Хап",
-   "level": 9,
-   "hp": {
-    "3": 120,
-    "4": 180
-   },
-   "attacks": [
-    "«Хап!»",
-    "«Переставленные разряды»"
-   ],
-   "weak": "нумерация до 1000 и многозначные числа",
-   "attack": 14,
-   "img": "assets/characters/monsters/sunduchok.png"
-  },
-  "tihonya": {
-   "name": "Фонарщик Тихоня",
-   "level": 10,
-   "hp": {
-    "3": 130,
-    "4": 195
-   },
-   "attacks": [
-    "«Медленный шаг»: подкрадывается с каждым вопросом",
-    "«Поварёшка обиды»"
-   ],
-   "weak": "письменное сложение, вычитание и умножение столбиком",
-   "attack": 16,
-   "img": "assets/characters/monsters/tihonya.png"
-  },
-  "cheshuyka": {
-   "name": "Дракончик Чешуйка",
-   "level": 12,
-   "hp": {
-    "3": 150,
-    "4": 225
-   },
-   "attacks": [
-    "«Искрящее дыхание»",
-    "«Нуль в частном потерян»"
-   ],
-   "weak": "письменное деление",
-   "attack": 16,
-   "img": "assets/characters/monsters/cheshuyka.png"
-  },
-  "zvon": {
-   "name": "Кристаллик Звон",
-   "level": 14,
-   "hp": {
-    "4": 210
-   },
-   "attacks": [
-    "«Звон-отражение»: отражает одну магию",
-    "«Лишний разряд»"
-   ],
-   "weak": "умножение и деление на многозначное число",
-   "attack": 18,
-   "img": "assets/characters/monsters/zvon.png"
+  "fastBoss": {
+    "streakDays": 5,
+    "ultimateShare": 0.4,
+    "questions": 10,
+    "needCorrect": 8,
+    "title": "Молниеносный"
   }
- },
- "landGuards": {
-  "3": [
-   "pyhtik",
-   "sabelka",
-   "pushok",
-   "rogach",
-   "zheleshka",
-   "bu",
-   "glazastik",
-   "kolyunchik",
-   "sunduchok",
-   "tihonya",
-   "cheshuyka"
-  ],
-  "4": [
-   "sabelka",
-   "zheleshka",
-   "rogach",
-   "bu",
-   "pyhtik",
-   "pushok",
-   "glazastik",
-   "zvon",
-   "kolyunchik",
-   "tihonya",
-   "cheshuyka"
-  ]
- },
- "rareGuest": {
-  "4": {
-   "id": "sunduchok",
-   "chance": 0.1
-  }
- },
- "minibosses": {
-  "3": [
-   {
-    "id": "klyaksa",
-    "name": "Плясун Клякса",
-    "img": "assets/characters/minibosses/klyaksa.png",
-    "hp": 400,
-    "desc": "Первый из Трио Плясунов. Танцует в чернильных брызгах и пачкает таблицу умножения.",
-    "key": "3-klyaksa",
-    "grade": 3,
-    "lands": [
-     0,
-     1,
-     2,
-     3,
-     4
-    ],
-    "section": "Табличное умножение и деление",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   },
-   {
-    "id": "vikhr",
-    "name": "Плясун Вихрь",
-    "img": "assets/characters/minibosses/vikhr.png",
-    "hp": 500,
-    "desc": "Второй из Трио Плясунов. Кружит вихрем и перемешивает числа, как карты.",
-    "key": "3-vikhr",
-    "grade": 3,
-    "lands": [
-     5,
-     6,
-     7
-    ],
-    "section": "Доли и внетабличное умножение и деление",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   },
-   {
-    "id": "grom",
-    "name": "Плясун Гром",
-    "img": "assets/characters/minibosses/grom.png",
-    "hp": 600,
-    "desc": "Самый сильный из Трио Плясунов. Бьёт молниями, когда теряют разряд.",
-    "key": "3-grom",
-    "grade": 3,
-    "lands": [
-     8,
-     9,
-     10
-    ],
-    "section": "Числа от 1 до 1000",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   }
-  ],
-  "4": [
-   {
-    "id": "klyaksa",
-    "name": "Плясун Клякса",
-    "img": "assets/characters/minibosses/klyaksa.png",
-    "hp": 400,
-    "desc": "Первый из Трио Плясунов. Танцует в чернильных брызгах и пачкает таблицу умножения.",
-    "key": "4-klyaksa",
-    "grade": 4,
-    "lands": [
-     0,
-     1,
-     2,
-     3
-    ],
-    "section": "Нумерация и величины",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   },
-   {
-    "id": "vikhr",
-    "name": "Плясун Вихрь",
-    "img": "assets/characters/minibosses/vikhr.png",
-    "hp": 500,
-    "desc": "Второй из Трио Плясунов. Кружит вихрем и перемешивает числа, как карты.",
-    "key": "4-vikhr",
-    "grade": 4,
-    "lands": [
-     4,
-     5,
-     6
-    ],
-    "section": "Сложение, вычитание, умножение на однозначное",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   },
-   {
-    "id": "grom",
-    "name": "Плясун Гром",
-    "img": "assets/characters/minibosses/grom.png",
-    "hp": 600,
-    "desc": "Самый сильный из Трио Плясунов. Бьёт молниями, когда теряют разряд.",
-    "key": "4-grom",
-    "grade": 4,
-    "lands": [
-     7,
-     8,
-     9,
-     10
-    ],
-    "section": "Умножение и деление на многозначное",
-    "questions": 8,
-    "needCorrect": 6,
-    "attack": 12,
-    "reward": {
-     "crystals": 30,
-     "skillPoints": 2,
-     "xp": 60
-    }
-   }
-  ]
- },
- "bosses": {
-  "3": {
-   "id": "putanik",
-   "name": "Путаник, Повелитель Ошибок",
-   "short": "Путаник",
-   "level": 20,
-   "img": "assets/characters/bosses/putanik.png",
-   "home": "Топь Путаника",
-   "title": "Победитель Путаника · 3 класс",
-   "trophy": "cape",
-   "desc": "Огромный клубок фиолетовых нитей с карандашами и вопросительными знаками. Путает ответы и задания.",
-   "hp": 1000,
-   "questions": 15,
-   "needCorrect": 11,
-   "timeSec": 30,
-   "retryHours": 24,
-   "attack": 10,
-   "phases": [
-    {
-     "name": "Клубок",
-     "below": 1,
-     "effect": "none",
-     "text": "Обычные атаки."
-    },
-    {
-     "name": "Чернильная буря",
-     "below": 0.6,
-     "effect": "shuffle",
-     "text": "Варианты ответов перемешиваются."
-    },
-    {
-     "name": "Последний узел",
-     "below": 0.25,
-     "effect": "time_minus",
-     "value": 5,
-     "text": "На ответ на 5 секунд меньше."
-    }
-   ]
-  },
-  "4": {
-   "id": "gromadon",
-   "name": "Громадон, Владыка Нулей",
-   "short": "Громадон",
-   "level": 30,
-   "img": "assets/characters/bosses/gromadon.png",
-   "home": "Каменный Пик",
-   "title": "Победитель Громадона · 4 класс",
-   "trophy": "crown",
-   "desc": "Каменный великан из многозначных чисел и нулей. Любит, когда в частном теряют нули.",
-   "hp": 1000,
-   "questions": 15,
-   "needCorrect": 11,
-   "timeSec": 30,
-   "retryHours": 24,
-   "attack": 10,
-   "phases": [
-    {
-     "name": "Каменная поступь",
-     "below": 1,
-     "effect": "none",
-     "text": "Обычные атаки."
-    },
-    {
-     "name": "Нулевой обвал",
-     "below": 0.6,
-     "effect": "shuffle",
-     "text": "Варианты ответов перемешиваются."
-    },
-    {
-     "name": "Последний разряд",
-     "below": 0.25,
-     "effect": "time_minus",
-     "value": 5,
-     "text": "На ответ на 5 секунд меньше."
-    }
-   ]
-  }
- },
- "fastBoss": {
-  "streakDays": 5,
-  "ultimateShare": 0.4,
-  "questions": 10,
-  "needCorrect": 8,
-  "title": "Молниеносный"
- }
 }

@@ -1,6 +1,12 @@
 /* Модель данных, хранение в localStorage, награды, экспорт и импорт */
 (function(){
 const D=window.SZ_DATA;
+function mergeBanks(){const B=window.SZ_BANKS;if(!B||!D)return;
+ if(B.sources)D.sources=Object.assign({},D.sources,B.sources);
+ if(B.lands){D.lands=Object.assign({},D.lands);Object.keys(B.lands).forEach(g=>{D.lands[g]=B.lands[g]});}
+ const have=new Set((D.topics||[]).map(x=>x.id));
+ (B.topics||[]).forEach(x=>{if(!have.has(x.id)){D.topics.push(x);have.add(x.id)}})}
+mergeBanks();
 const K={app:'sz:app',students:'sz:students',stu:id=>'sz:student:'+id,req:'sz:requests',wishes:'sz:wishes'};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))},del(k){localStorage.removeItem(k)}};
 const now=()=>Date.now();
@@ -11,20 +17,32 @@ const uid=p=>p+Math.random().toString(36).slice(2,8)+Date.now().toString(36).sli
 // ---------- игровые данные: data/*.json (заменяемые модули) ----------
 let G=null;const X={};
 function init(game){G=game;const H=G.heroes,M=G.monsters,I=G.items,P=G.progression;
- X.HEROES=H.heroes;X.COMPANIONS=H.companions||[];X.CRESTS=H.crests;X.MON=M.monsters;X.LAND_MON=M.landGuards;X.BOSS=M.bosses;X.MINI=M.minibosses;X.FAST=M.fastBoss;
+ X.HEROES=H.heroes;X.COMPANIONS=H.companions||[];X.CRESTS=H.crests;X.VOICES=H.voices||{};X.MON=M.monsters;X.LAND_MON=M.landGuards;X.BOSS=M.bosses;X.MINI=M.minibosses;X.FAST=M.fastBoss;
  X.ITEMS=I.equipment;X.SHOP=I.shop;X.SLOTS=I.slots;X.ABIL=I.abilities;X.STAGES=P.stages;X.P=P;
  X.SPELLS=P.spells.byGrade;X.BASE_SPELL=P.spells.base;X.ULTIMATE=P.battle.ultimate.name;X.TREE=P.skillTree;
  X.RULES={passShare:P.crystals.passShare,testQ:P.test.questions,repeatXP:P.xp.repeatShare,testNeed:Math.ceil(P.crystals.passShare*P.test.questions-1e-9)};
  Object.assign(window.SZ,X)}
 const hero=s=>X.HEROES.find(h=>h.id===s.character)||X.HEROES[0];
 function heroStage(s,n){const h=hero(s);return h.stages.find(x=>x.n===n)||h.stages[h.stages.length-1]}
-function monsterFor(g,land,rnd){const R=G.monsters.rareGuest&&G.monsters.rareGuest[g];let id=X.LAND_MON[g][land];if(rnd&&R&&Math.random()<R.chance)id=R.id;const m=X.MON[id];return Object.assign({id},m,{hp:m.hp[g]||m.hp[3]||m.hp[4]})}
+function monsterFor(g,land,rnd){const R=G.monsters.rareGuest&&G.monsters.rareGuest[g];const ids=mathLandMons(g);let id=ids[land];if(rnd&&R&&Math.random()<R.chance)id=R.id;const m=monInfo(id)||{};const hp=typeof m.hp==='object'?(m.hp[g]||m.hp[3]||m.hp[5]||80):(m.hp||80);return Object.assign({id:id||'guard',name:m.name||id||'Страж'},m,{hp})}
 // ---------- темы ----------
-const topicsOf=g=>D.topics.filter(t=>t.grade===g);
-const reqTopicsOf=g=>topicsOf(g).filter(t=>!t.bonus);
+function topicReady(t){if(!t||t.ready===false||t.status==='not-ready'||t.notReady)return false;return !!(t.gen||lessonSpec(t))}
+const topicsOf=(g,subj)=>{subj=subj==null?'math':subj;return D.topics.filter(t=>t.grade===g&&(t.subject||'math')===subj)};
+const reqTopicsOf=(g,subj)=>topicsOf(g,subj).filter(t=>!t.bonus&&topicReady(t));
 const topic=id=>D.topics.find(t=>t.id===id);
-const landTopics=(g,l)=>topicsOf(g).filter(t=>t.land===l);
-const srcList=t=>t.sources.map(k=>D.sources[k]).filter(Boolean);
+const landTopics=(g,l,subj)=>topicsOf(g,subj).filter(t=>t.land===l&&topicReady(t));
+const srcList=t=>(t.sources||[]).map(k=>D.sources[k]).filter(Boolean);
+function lessonSpec(t){const B=window.SZ_LESSONS;return (B&&B.byId&&t&&B.byId[t.id])||null}
+function lessonDone(s,t){return !!(s.topics[t.id]&&s.topics[t.id].lesson)}
+function canEnterBattle(s,t){return !!(t&&t.gen&&topicAvailable(s,t)&&(lessonDone(s,t)||window.__skipLesson))}
+function landName(t){if(!t)return '';const sub=t.subject||'math';if(sub==='math'&&D.lands[t.grade]&&D.lands[t.grade][t.land])return D.lands[t.grade][t.land].name;const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps[sub+'-'+t.grade],L=mp&&mp.lands&&mp.lands[t.land];return (L&&L.name)||''}
+function lessonBack(t){return mapHref(t.grade,t.subject||'math')}
+function guardFor(t,rnd){const sub=t.subject||'math';if(sub==='math'&&X.LAND_MON&&X.LAND_MON[t.grade])return monsterFor(t.grade,t.land,rnd);
+ const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps[sub+'-'+t.grade],L=mp&&mp.lands&&mp.lands[t.land],mid=L&&L.mon,m=(W&&W.monsters&&W.monsters[mid])||{};
+ const hp=typeof m.hp==='object'?(m.hp[t.grade]||m.hp[3]||m.hp[5]||80):(m.hp||80);
+ return Object.assign({id:mid||'guard',name:m.name||mid||'Страж',img:m.img||('assets/characters/monsters/'+(mid||'pyhtik')+'.png'),attack:m.attack||8,desc:m.desc||''},m,{hp})}
+function synthOpen(s){return !!(s.unlocks&&s.unlocks.synth)}
+function openSynth(s){s.unlocks=s.unlocks||{};if(s.unlocks.synth)return false;s.unlocks.synth=true;return true}
 
 // ---------- приложение ----------
 const app=()=>LS.get(K.app,{version:1,parentPinHash:null,pinSalt:null,activeStudentId:null,settings:{sound:true,freeOrder:false}});
@@ -37,7 +55,9 @@ function newStudent({name,crest,character,grade}){
  const s={version:2,id,name,crest,character:X.HEROES[0].id,grade,createdAt:new Date().toISOString(),
   hero:{xp:0,aura:{},titles:[]},topics:{},boss:{},mini:{},crystals:{balance:0,history:[]},
   inventory:JSON.parse(JSON.stringify(G.items.starter)),skills:{points:0,ranks:{}},abilities:{sparks:{},learned:[],active:[]},
-  spells:{selected:'spark'},streak:{days:0,lastDay:null},stats:{tests:0,perfect:0,threeStars:0},log:[]};
+  spells:{selected:'spark'},streak:{days:0,lastDay:null},stats:{tests:0,perfect:0,threeStars:0},log:[],
+  unlocks:{},party:['lumik'],story:{seen:{},queue:[]}};
+ if(!s.inventory.mat)s.inventory.mat={};
  const list=students();list.push({id,name,crest,createdAt:s.createdAt});LS.set(K.students,list);
  saveStudent(s);return s;
 }
@@ -54,6 +74,10 @@ function normalize(s){if(!s)return s;
  const eq={};for(const k in (inv.equipped||{})){const it=X.ITEMS.find(i=>i.id===inv.equipped[k]);if(it&&it.slot===k&&inv.owned.includes(it.id))eq[k]=it.id}
  if(!eq.weapon)eq.weapon=G.items.starter.equipped.weapon;inv.equipped=eq;
  const bag={};for(const x of X.SHOP)bag[x.id]=Math.max(0,Math.floor(+((inv.bag||{})[x.id])||0));inv.bag=bag;
+ inv.mat=inv.mat&&typeof inv.mat==='object'?inv.mat:{};
+ s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};
+ s.party=Array.isArray(s.party)&&s.party.length?s.party:['lumik'];
+ s.story=s.story&&typeof s.story==='object'?s.story:{};s.story.seen=s.story.seen&&typeof s.story.seen==='object'?s.story.seen:{};s.story.queue=Array.isArray(s.story.queue)?s.story.queue:[];
  return s}
 const loadStudent=id=>normalize(LS.get(K.stu(id),null));
 function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}}
@@ -62,8 +86,9 @@ function deleteStudent(id){LS.del(K.stu(id));LS.set(K.students,students().filter
 // ---------- расчёты героя ----------
 const isPassed=(s,id)=>!!(s.topics[id]&&s.topics[id].passed);
 // обязательные темы (бонусные сверх ФОП не считаются)
-const passedCount=(s,g)=>D.topics.filter(t=>(!g||t.grade===g)&&!t.bonus&&isPassed(s,t.id)).length;
-const bonusPassed=(s,g)=>D.topics.filter(t=>(!g||t.grade===g)&&t.bonus&&isPassed(s,t.id)).length;
+const topicSubj=t=>t.subject||t.subj||'math';
+const passedCount=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>(!g||t.grade===g)&&topicSubj(t)===sub&&!t.bonus&&topicReady(t)&&isPassed(s,t.id)).length};
+const bonusPassed=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>(!g||t.grade===g)&&topicSubj(t)===sub&&t.bonus&&isPassed(s,t.id)).length};
 function stageOf(s){const n=passedCount(s);let st=X.STAGES[0];for(const x of X.STAGES)if(n>=x.needTopics)st=x;return st}
 const xpNeed=L=>X.P.level.xpBase+X.P.level.xpPerLevel*L;
 function levelOf(s){let L=1,x=s.hero.xp;while(x>=xpNeed(L)){x-=xpNeed(L);L++}return{level:L,into:x,need:xpNeed(L)}}
@@ -71,17 +96,36 @@ function itemStats(s){const r={power:0,mp:0,hp:0,time:0};for(const id of Object.
 // эффекты дерева профессий
 function skillMods(s){const r={};if(!X.TREE||!X.TREE.enabled)return r;for(const n of X.TREE.nodes){const k=(s.skills.ranks||{})[n.id]||0;for(let i=0;i<k&&i<n.ranks.length;i++){const e=n.ranks[i].effect;for(const t in e)r[t]=(r[t]||0)+e[t]}}return r}
 function stats(s){const L=levelOf(s).level,b=itemStats(s),B=X.P.baseStats,m=skillMods(s);return{level:L,hp:B.hp+B.hpPerLevel*L+b.hp+(m.hpBonus||0),mp:B.mp+B.mpPerLevel*L+b.mp+(m.mpBonus||0),power:B.power+B.powerPerLevel*L+b.power,time:Math.min(G.items.timeCap||15,b.time)}}
-const landDone=(s,g,l)=>landTopics(g,l).filter(t=>!t.bonus).every(t=>isPassed(s,t.id));
-const gradeDone=(s,g)=>reqTopicsOf(g).every(t=>isPassed(s,t.id));
-const landsDoneCount=s=>[3,4].reduce((a,g)=>a+D.lands[g].filter((_,i)=>landDone(s,g,i)).length,0);
-function spellsOf(s,g){const SP=X.P.spells;const m=skillMods(s);const down=m.mpCostDown||0;const r=[Object.assign({land:-1,grade:g,open:true},SP.base,{mp:Math.max(1,SP.base.mp-down)})];X.SPELLS[g].forEach((n,i)=>r.push({id:`g${g}l${i}`,name:n,land:i,grade:g,mp:Math.max(1,SP.landMpBase+Math.floor(i/SP.landMpStep)-down),mult:SP.landMult,open:landDone(s,g,i),effect:(SP.effects[n]||{}).type||null}));return r}
+const landDone=(s,g,l,subj)=>{const req=landTopics(g,l,subj).filter(t=>!t.bonus);return req.length>0&&req.every(t=>isPassed(s,t.id))};
+const gradeDone=(s,g)=>{const t=reqTopicsOf(g);return t.length>0&&t.every(x=>isPassed(s,x.id))};
+const readyTopicsOf=(g,subj)=>reqTopicsOf(g,subj).filter(t=>topicReady(t));
+const subjectDone=(s,g,subj)=>{const t=readyTopicsOf(g,subj);return t.length>0&&t.every(x=>isPassed(s,x.id))};
+function coreSubjects(g){const W=window.SZ_WORLD;const raw=W&&W.classBosses&&W.classBosses[g];return (raw&&raw.needCores)||(g===5?['math','russian','literature','history']:['math','russian','reading','world'])}
+function coresDone(s,g){return coreSubjects(g).every(sub=>subjectDone(s,g,sub))}
+function coresProgress(s,g){const names={};((window.SZ_WORLD||{}).subjects||[]).forEach(x=>names[x.id]=x.name);return coreSubjects(g).map(sub=>{const req=readyTopicsOf(g,sub);return{id:sub,name:names[sub]||sub,p:req.filter(t=>isPassed(s,t.id)).length,tot:req.length,done:subjectDone(s,g,sub)}})}
+function classBoss(g){const W=window.SZ_WORLD;const raw=(W&&W.classBosses&&W.classBosses[g])||{};
+ const phases=raw.phases||[{name:'Взгляд двора',below:1,effect:'none',text:'Босс смотрит сразу на четыре предмета. Ошибаться здесь дороже, чем в одной земле.'},{name:'Свет правил',below:0.6,effect:'shuffle',text:'Варианты на миг меняются местами. Смотри на смысл, не на привычное место ответа.'},{name:'Ветер историй',below:0.25,effect:'time_minus',value:5,text:'Времени меньше. Держи спокойный темп и не бросай ход.'}];
+ return Object.assign({retryHours:24,timeSec:35,hp:3600,questions:16,title:'Класс собран · '+g,home:'Двор Четырёх Предметов',name:'Босс класса',desc:'Итоговое испытание по четырём основным предметам класса.',needCorrect:10},raw,{phases,needCores:coreSubjects(g)})}
+function classBossPool(g){return coreSubjects(g).flatMap(sub=>readyTopicsOf(g,sub).filter(t=>t.gen))}
+function subjectBoss(subj,g){const W=window.SZ_WORLD;const mp=W&&W.maps&&W.maps[subj+'-'+g];const world=mp&&mp.boss||null;const math=(subj==='math'&&X.BOSS&&X.BOSS[g])||null;if(!world&&!math)return null;return Object.assign({},math||{},world||{})}
+function miniDefeated(s,key){const r=s.mini&&s.mini[key];return !!(r&&r.defeated)}
+const mathLandCount=g=>{if(D.lands&&D.lands[g]&&D.lands[g].length)return D.lands[g].length;const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];if(mp&&mp.lands&&mp.lands.length)return mp.lands.length;const sp=(X.SPELLS&&(X.SPELLS[g]||X.SPELLS[String(g)]))||[];return sp.length};
+const landsDoneCount=s=>[3,4,5].reduce((a,g)=>{const n=mathLandCount(g);let c=0;for(let i=0;i<n;i++)if(landDone(s,g,i))c++;return a+c},0);
+function spellNames(g){const S=X.SPELLS||{};return S[g]||S[String(g)]||[]}
+function spellsOf(s,g){const SP=X.P.spells;const m=skillMods(s);const down=m.mpCostDown||0;const r=[Object.assign({land:-1,grade:g,open:true},SP.base,{mp:Math.max(1,SP.base.mp-down)})];spellNames(g).forEach((n,i)=>r.push({id:`g${g}l${i}`,name:n,land:i,grade:g,mp:Math.max(1,SP.landMpBase+Math.floor(i/SP.landMpStep)-down),mult:SP.landMult,open:landDone(s,g,i),effect:((SP.effects||{})[n]||{}).type||null}));return r}
+function mathLandMons(g){if(X.LAND_MON&&X.LAND_MON[g]&&X.LAND_MON[g].length)return X.LAND_MON[g];const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];return ((mp&&mp.lands)||[]).map(L=>L.mon).filter(Boolean)}
+function mathMinis(g){if(X.MINI&&X.MINI[g]&&X.MINI[g].length)return X.MINI[g];const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];return ((mp&&mp.minis)||[]).map(m=>Object.assign({grade:+g,subject:'math'},m))}
+function monInfo(id){if(!id)return null;if(X.MON&&X.MON[id])return X.MON[id];const W=window.SZ_WORLD;return (W&&W.monsters&&W.monsters[id])||null}
+function companionSubject(c,g){if(!c)return '';if(+g===5&&c.id==='kira')return 'Литература и история';if(+g===5&&c.id==='shustrik')return 'География и биология';return c.subject||''}
 const reserved=s=>requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);
 const available=s=>Math.max(0,s.crystals.balance-reserved(s));
-function topicAvailable(s,t){if(app().settings.freeOrder)return true;const list=topicsOf(t.grade);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(p.gen&&!p.bonus&&!isPassed(s,p.id))return false}return true}
-function nextTopic(s,g){const c=topicsOf(g).filter(t=>!isPassed(s,t.id)&&t.gen&&topicAvailable(s,t));return c.find(t=>!t.bonus)||c[0]||null}
-function bossState(s,g){const b=s.boss[g]||{};const open=gradeDone(s,g);const wait=b.lastLoss?Math.max(0,b.lastLoss+X.BOSS[g].retryHours*3600000-now()):0;const fast=s.streak.days>=X.FAST.streakDays;return{open,defeated:!!b.defeated,wait,attempts:b.attempts||0,fast}}
-function miniState(s,mb){const open=mb.lands.every(l=>landDone(s,mb.grade,l));return{open,defeated:!!(s.mini[mb.key]&&s.mini[mb.key].defeated)}}
-const miniFor=key=>[3,4].flatMap(g=>X.MINI[g]).find(m=>m.key===key);
+function topicAvailable(s,t){if(app().settings.freeOrder)return true;const list=topicsOf(t.grade,t.subject||'math').filter(x=>!x.bonus&&topicReady(x)||x.id===t.id);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(topicReady(p)&&!isPassed(s,p.id))return false}return true}
+function nextTopic(s,g,subj){const c=topicsOf(g,subj).filter(t=>!isPassed(s,t.id)&&topicReady(t)&&topicAvailable(s,t));return c.find(t=>!t.bonus)||c[0]||null}
+function hasIllustratedMap(g){return !!(D.lands&&D.lands[g]&&D.lands[g].length)}
+function mapHref(g,subj){subj=subj||'math';if(subj==='math'&&hasIllustratedMap(g))return '#/map/'+g;return '#/wmap/'+subj+'/'+g}
+function bossState(s,g){const b=s.boss[g]||{};const bd=classBoss(g);const open=coresDone(s,g);const wait=b.lastLoss?Math.max(0,b.lastLoss+(bd.retryHours||24)*3600000-now()):0;const fast=s.streak.days>=(X.FAST&&X.FAST.streakDays||7);return{open,defeated:!!b.defeated,wait,attempts:b.attempts||0,fast}}
+function miniState(s,mb){const subj=mb.subject||'math';const need=(mb.lands||[]).filter(l=>landTopics(mb.grade,l,subj).some(t=>!t.bonus));const open=need.length>0&&need.every(l=>landDone(s,mb.grade,l,subj));return{open,defeated:!!(s.mini[mb.key]&&s.mini[mb.key].defeated)}}
+const miniFor=key=>[3,4,5].flatMap(g=>mathMinis(g)).find(m=>m&&m.key===key);
 // камни силы и способности
 const stonesOf=s=>G.items.powerStones.start+Math.floor(levelOf(s).level/G.items.powerStones.everyLevels);
 const stonesUsed=s=>s.abilities.active.reduce((a,id)=>a+((X.ABIL[id]||{}).stones||0),0);
@@ -108,15 +152,28 @@ function grantItem(s,id,ev){if(s.inventory.owned.includes(id))return;const it=X.
 function log(s,e){s.log.push(Object.assign({at:new Date().toISOString()},e));if(s.log.length>300)s.log=s.log.slice(-300)}
 // урок: опыт за первое прохождение; повтор даёт 10%, но не чаще раза в день на тему (без фарма перелистыванием)
 function finishLesson(s,t){const ev=[];const rec=s.topics[t.id]||(s.topics[t.id]={});const first=!rec.lesson;const XL=X.P.xp.lesson;let xp=0;
+ const before={level:levelOf(s).level,stage:stageOf(s).n};
  if(first)xp=XL;else if(rec.lessonDay!==today())xp=Math.max(1,Math.round(XL*X.P.xp.repeatShare));
- rec.lesson=true;rec.lessonDay=today();s.hero.xp+=xp;touchStreak(s,ev);log(s,{type:'lesson',topic:t.id});saveStudent(s);return{xp,ev}}
+ rec.lesson=true;rec.lessonDay=today();
+ const spec=lessonSpec(t);if(spec&&spec.passOnLesson||(!t.gen&&spec)){if(!rec.passed){rec.passed=true;rec.stars=rec.stars||1}}
+ s.hero.xp+=xp;touchStreak(s,ev);
+ let unlock=null;s.unlocks=s.unlocks||{};s.party=s.party||['lumik'];
+ const subj=t.subject||t.subj||'math';
+ if(first&&subj==='math'&&!s.unlocks.mira){
+  if(window.__skipStory){s.unlocks.mira=true;if(!s.party.includes('mira'))s.party.push('mira');unlock='mira';ev.push({type:'unlock',id:'mira'});markStorySeen(s,'meet-mira')}
+ }
+ log(s,{type:'lesson',topic:t.id});
+ noteGrowth(s,before);saveStudent(s);return{xp,ev,unlock}}
 function landBonus(s,t,wasLand,ev){if(!wasLand&&landDone(s,t.grade,t.land)){addSP(s,X.P.skillPoints.landComplete,'земля пройдена',ev);return true}return false}
 function finishTest(s,t,correct,total,seconds,extra){extra=extra||{};
  const ev=[];const before={level:levelOf(s).level,stage:stageOf(s).n};
- const P=X.P,share=correct/total,passed=correct>=Math.ceil(P.crystals.passShare*total-1e-9);const rec=s.topics[t.id]||(s.topics[t.id]={});const repeat=!!rec.passed;
- const stars=share>=P.test.stars['3']?3:share>=P.test.stars['2']?2:share>=P.test.stars['1']?1:0;
+ const P=X.P,share=total?correct/total:0;
+ const passed=extra.won!=null?!!extra.won:correct>=Math.ceil(P.crystals.passShare*total-1e-9);const rec=s.topics[t.id]||(s.topics[t.id]={});const repeat=!!rec.passed;
+ const hs=P.combat&&P.combat.starsHp,hpShare=extra.hpShare;
+ const stars=passed?(hpShare!=null?(hpShare>=((hs&&hs['3'])||0.45)?3:hpShare>=((hs&&hs['2'])||0.2)?2:1):(share>=P.test.stars['3']?3:share>=P.test.stars['2']?2:share>=P.test.stars['1']?1:0)):0;
  let xp=P.xp.testBase+Math.round(P.xp.testShare*share)+(stars===3?P.xp.threeStars:0)+(extra.critXP||0);if(repeat)xp=Math.max(1,Math.round(xp*P.xp.repeatShare));if(extra.hinted)xp=Math.max(1,Math.round(xp*0.5));
- let cr=0;const C=P.crystals;if(passed){cr=repeat?C.onRepeat:C.min+Math.round((C.max-C.min)*(share-C.passShare)/(1-C.passShare));}
+ if(!passed){const f=P.xp.failShare;if(f!=null&&f<1)xp=Math.max(0,Math.round(xp*f))}
+ let cr=0;const C=P.crystals;if(passed){cr=repeat?C.onRepeat:C.min+Math.round((C.max-C.min)*(share-C.passShare)/(1-C.passShare));maybeDrop(s,t,repeat)}
  const firstThree=stars===3&&(rec.stars||0)<3;
  rec.attempts=(rec.attempts||0)+1;rec.best=Math.max(rec.best||0,share);rec.stars=Math.max(rec.stars||0,stars);
  s.stats.tests++;if(stars===3){s.stats.threeStars++}if(share===1&&seconds<120)s.stats.fastPerfect=true;
@@ -124,10 +181,11 @@ function finishTest(s,t,correct,total,seconds,extra){extra=extra||{};
  const wasLand=landDone(s,t.grade,t.land);
  if(passed&&!repeat){rec.passed=true;rec.passedAt=today();addSP(s,P.skillPoints.firstPass,'новая тема',ev)}
  if(firstThree)addSP(s,P.skillPoints.firstThreeStars,'первые три звезды',ev);
- if(landBonus(s,t,wasLand,ev)){landXP=P.xp.landComplete;newSpell=X.SPELLS[t.grade][t.land]}
+ if(landBonus(s,t,wasLand,ev)){landXP=P.xp.landComplete;newSpell=(spellNames(t.grade)||[])[t.land]}
  s.hero.xp+=xp+landXP;if(cr)addCrystals(s,cr,'test:'+t.id);
  touchStreak(s,ev);
  log(s,{type:'test',topic:t.id,correct,total,seconds,passed});
+ noteGrowth(s,before);
  saveStudent(s);
  const after={level:levelOf(s).level,stage:stageOf(s).n};
  return{passed,share,stars,xp,landXP,crystals:cr,repeat,newSpell,ev,levelUp:after.level>before.level,stageUp:after.stage>before.stage,level:after.level,hinted:!!extra.hinted};
@@ -139,17 +197,77 @@ function markManual(s,t,on){const rec=s.topics[t.id]||(s.topics[t.id]={});const 
 // бой с боссом: попытка записывается в начале боя, уход с боя засчитывается как поражение
 function startBoss(s,g,fast){const b=s.boss[g]||(s.boss[g]={});b.attempts=(b.attempts||0)+1;b.inFight={at:now(),fast:!!fast};b.lastLoss=now();saveStudent(s)}
 function finishBoss(s,g,won,correct,fast){const b=s.boss[g]||(s.boss[g]={});delete b.inFight;const ev=[];let xp=0,cr=0;
- if(won){const first=!b.defeated;b.defeated=true;b.defeatedAt=today();b.lastLoss=null;if(first){xp=X.P.xp.boss;cr=X.P.crystals.boss;s.hero.aura[g]=true;if(!s.hero.titles.includes(X.BOSS[g].title))s.hero.titles.push(X.BOSS[g].title);addSP(s,X.P.skillPoints.boss,'победа над боссом',ev);if(X.BOSS[g].trophy)grantItem(s,X.BOSS[g].trophy,ev)}else xp=Math.round(X.P.xp.boss*X.P.xp.repeatShare);
-  if(fast&&!s.hero.titles.includes(X.FAST.title)){s.hero.titles.push(X.FAST.title);ev.push({type:'title',title:X.FAST.title})}}
+ const bd=classBoss(g);const before={level:levelOf(s).level,stage:stageOf(s).n};
+ if(won){const first=!b.defeated;b.defeated=true;b.defeatedAt=today();b.lastLoss=null;if(first){xp=X.P.xp.boss;cr=X.P.crystals.boss;s.hero.aura[g]=true;if(bd.title&&!s.hero.titles.includes(bd.title))s.hero.titles.push(bd.title);addSP(s,X.P.skillPoints.boss,'победа над боссом',ev);if(bd.trophy)grantItem(s,bd.trophy,ev);openSynth(s);offerStory(s,'aura-'+g)}else xp=Math.round(X.P.xp.boss*X.P.xp.repeatShare);
+  if(fast&&X.FAST&&X.FAST.title&&!s.hero.titles.includes(X.FAST.title)){s.hero.titles.push(X.FAST.title);ev.push({type:'title',title:X.FAST.title})}}
  else{b.lastLoss=now();xp=Math.round(correct*X.P.xp.bossLossPerCorrect)}
- s.hero.xp+=xp;if(cr)addCrystals(s,cr,'boss:'+g);touchStreak(s,ev);log(s,{type:'boss',grade:g,won,correct,fast:!!fast});saveStudent(s);return{xp,crystals:cr,ev}}
+ s.hero.xp+=xp;if(cr)addCrystals(s,cr,'boss:'+g);touchStreak(s,ev);log(s,{type:'boss',grade:g,won,correct,fast:!!fast});
+ noteGrowth(s,before);saveStudent(s);return{xp,crystals:cr,ev}}
 function finishMini(s,mb,won,correct){const r=s.mini[mb.key]||(s.mini[mb.key]={});r.attempts=(r.attempts||0)+1;const ev=[];let xp=0,cr=0;
- if(won){if(!r.defeated){r.defeated=true;r.at=today();xp=mb.reward.xp;cr=mb.reward.crystals;addSP(s,mb.reward.skillPoints,'мини-босс',ev)}else xp=Math.round(mb.reward.xp*X.P.xp.repeatShare)}
+ const before={level:levelOf(s).level,stage:stageOf(s).n};
+ if(won){if(!r.defeated){r.defeated=true;r.at=today();xp=(mb.reward&&mb.reward.xp)||0;cr=(mb.reward&&mb.reward.crystals)||0;addSP(s,(mb.reward&&mb.reward.skillPoints)||0,'мини-босс',ev);openSynth(s)}else xp=Math.round(((mb.reward&&mb.reward.xp)||0)*X.P.xp.repeatShare)}
  else xp=correct;
- s.hero.xp+=xp;if(cr)addCrystals(s,cr,'mini:'+mb.key);touchStreak(s,ev);log(s,{type:'mini',key:mb.key,won,correct});saveStudent(s);return{xp,crystals:cr,ev}}
+ s.hero.xp+=xp;if(cr)addCrystals(s,cr,'mini:'+mb.key);touchStreak(s,ev);log(s,{type:'mini',key:mb.key,won,correct});
+ noteGrowth(s,before);saveStudent(s);return{xp,crystals:cr,ev}}
 
 // ---------- желания и покупки (общий счёт кристаллов) ----------
 function requestWish(s,w){if(available(s)<w.price)return false;const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:w.id,title:w.title,icon:w.icon,price:w.price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null});LS.set(K.req,r);return true}
+function pendingOf(s){return requests().filter(r=>r.studentId===s.id&&r.status==='pending')}
+function proposeWish(s,title,price,icon){
+ title=String(title||'').trim().slice(0,60);price=Math.round(+price||0);
+ if(!title)return 'Напишите название желания';if(!isInt(price,1,9999))return 'Цена от 1 до 9999 кристаллов';
+ if(pendingOf(s).length>=3)return 'Сначала дождитесь решения по другим желаниям';
+ if(available(s)<price)return 'Не хватает кристаллов';
+ const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:null,title,icon:icon||'🎁',price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null,proposed:true});LS.set(K.req,r);return null}
+function editRequest(id,title,price){const r=requests(),q=r.find(x=>x.id===id);if(!q||q.status!=='pending')return 'Запрос уже обработан';if(title!=null&&String(title).trim())q.title=String(title).trim().slice(0,60);if(price!=null&&price!==''){price=Math.round(+price);if(!isInt(price,1,9999))return 'Цена от 1 до 9999';q.price=price}LS.set(K.req,r);return null}
+function telegramNick(){const u=((app().settings||{}).parentTelegram||'').replace(/^@/,'').trim();return/^[A-Za-z0-9_]{5,32}$/.test(u)?u:''}
+function finishOlymp(s,pack,correct){
+ s.olymp=s.olymp||{};const rec=s.olymp[pack.id]||(s.olymp[pack.id]={});rec.attempts=(rec.attempts||0)+1;
+ const need=pack.need||6;const passed=correct>=need;const first=passed&&!rec.passed;
+ let xp=0,cr=0;if(passed){rec.passed=true;rec.at=today();rec.best=Math.max(rec.best||0,correct);
+  xp=first?80:Math.max(1,Math.round(80*(X.P.xp.repeatShare||0.3)));cr=first?25:5}
+ else{rec.best=Math.max(rec.best||0,correct);xp=Math.max(0,correct*4)}
+ s.hero.xp+=xp;if(cr)addCrystals(s,cr,'olymp:'+pack.id);saveStudent(s);return{passed,xp,crystals:cr,correct,need}}
+function heroOpen(s,id){if(id==='lumik')return true;return !!(s.unlocks&&s.unlocks[id])}
+function storyRec(s){s.story=s.story&&typeof s.story==='object'?s.story:{};s.story.seen=s.story.seen&&typeof s.story.seen==='object'?s.story.seen:{};s.story.queue=Array.isArray(s.story.queue)?s.story.queue:[];return s.story}
+function storySeen(s,id){return !!(id&&storyRec(s).seen[id])}
+function markStorySeen(s,id){if(!id)return;storyRec(s).seen[id]=true;s.story.queue=s.story.queue.filter(x=>x!==id)}
+function offerStory(s,id){if(!id||storySeen(s,id))return false;if(window.__skipStory){markStorySeen(s,id);return false}const st=storyRec(s);if(!st.queue.includes(id))st.queue.push(id);return true}
+function noteGrowth(s,before){if(!before)return;const afterL=levelOf(s).level,afterS=stageOf(s).n;const bL=before.level,bS=before.stage!=null?before.stage:before.n;if(afterS>bS)offerStory(s,'form-'+afterS);else if(afterL>bL)offerStory(s,'level:'+afterL)}
+function applyStory(s,id){if(!id||storySeen(s,id))return;const sc=window.SZ_STORY&&SZ_STORY.scene(id);if(sc&&sc.unlock)meetHero(s,sc.unlock);if(sc&&sc.openSynth)openSynth(s);markStorySeen(s,id);saveStudent(s)}
+function storyReadyIds(s){const ids=[];if(!storySeen(s,'greet'))ids.push('greet');
+ for(const id of storyRec(s).queue){if(!storySeen(s,id)&&!ids.includes(id))ids.push(id)}
+ const mathLesson=Object.keys(s.topics||{}).some(id=>{const t=topic(id),r=s.topics[id];return t&&(t.subject||t.subj||'math')==='math'&&r&&r.lesson});
+ if(mathLesson&&!storySeen(s,'meet-mira'))ids.push('meet-mira');
+ if(miniDefeated(s,'sboss-math-3')&&(s.unlocks||{}).mira&&!storySeen(s,'meet-kira'))ids.push('meet-kira');
+ if(miniDefeated(s,'bukvoed')&&!storySeen(s,'meet-shustrik'))ids.push('meet-shustrik');
+ if(miniDefeated(s,'bayun')&&!storySeen(s,'meet-bronek'))ids.push('meet-bronek');
+ if(miniDefeated(s,'listun')&&!storySeen(s,'meet-nyamka'))ids.push('meet-nyamka');
+ if((miniDefeated(s,'repeatik')||landDone(s,3,0,'english'))&&!storySeen(s,'meet-elya'))ids.push('meet-elya');
+ if((subjectDone(s,s.grade||3,'tech')||subjectDone(s,s.grade||3,'finance')||subjectDone(s,3,'tech')||subjectDone(s,3,'finance'))&&!storySeen(s,'meet-aglaya'))ids.push('meet-aglaya');
+ [3,4,5].forEach(g=>{if(coresDone(s,g)&&!storySeen(s,'class-'+g))ids.push('class-'+g)});
+ if(gradeDone(s,s.grade||3)&&!storySeen(s,'tower'))ids.push('tower');
+ return ids}
+function storyPending(s){if(!s||window.__skipStory)return null;const ids=storyReadyIds(s);return ids[0]||null}
+function storyFlush(s){if(!s)return;storyReadyIds(s).forEach(id=>applyStory(s,id))}
+function openLandStory(s,subj,g,idx){const id='land:'+subj+':'+g+':'+idx;if(storySeen(s,id))return false;if(window.__skipStory){markStorySeen(s,id);saveStudent(s);return false}offerStory(s,id);saveStudent(s);return true}
+
+function meetHero(s,id){s.unlocks=s.unlocks||{};s.unlocks[id]=true;s.unlocks[id+'Seen']=true;if(!s.party.includes(id)&&s.party.length<4)s.party.push(id);saveStudent(s)}
+function setParty(s,ids){const keep=['lumik',...(ids||[]).filter(id=>id!=='lumik'&&heroOpen(s,id))];s.party=[...new Set(keep)].slice(0,4);saveStudent(s);return s.party}
+function isMat(id){return (G.items.materials||[]).some(m=>m.id===id)}
+function matCount(s,id){return (s.inventory.mat&&s.inventory.mat[id])||0}
+function maybeDrop(s,t,repeat){if(repeat||!t)return;s.inventory.mat=s.inventory.mat||{};const land=D.lands[t.grade]&&D.lands[t.grade][t.land];const table={pyhtik:'coal',pushok:'fluff',sabelka:'saber_mat',zheleshka:'candy',gromadon:'dust'};const mid=X.LAND_MON[t.grade]&&X.LAND_MON[t.grade][t.land];const mat=table[mid];if(!mat)return;if(Math.random()<0.45)s.inventory.mat[mat]=(s.inventory.mat[mat]||0)+1}
+function isShopItem(id){return (X.SHOP||[]).some(x=>x.id===id)}
+function canCraft(s,rec){if(!rec||available(s)<rec.cost)return false;for(const [id,n] of Object.entries(rec.need||{})){if(isMat(id)){if(matCount(s,id)<n)return false}else if(isShopItem(id)){if((s.inventory.bag[id]||0)<n)return false}else if(!(s.inventory.owned||[]).includes(id))return false}return true}
+function craft(s,recId){const rec=(G.items.synth||[]).find(x=>x.id===recId);if(!rec)return 'Рецепт не найден';if(!canCraft(s,rec))return 'Не хватает материалов или кристаллов';if(!addCrystals(s,-rec.cost,'synth:'+rec.id))return 'Не хватает кристаллов';for(const [id,n] of Object.entries(rec.need||{})){if(isMat(id))s.inventory.mat[id]=matCount(s,id)-n;else if(isShopItem(id))s.inventory.bag[id]=(s.inventory.bag[id]||0)-n}if(rec.bag)s.inventory.bag[rec.out]=(s.inventory.bag[rec.out]||0)+(rec.qty||1);else if(!s.inventory.owned.includes(rec.out))s.inventory.owned.push(rec.out);saveStudent(s);return null}
+function accOf(s){const st=itemStats(s);return st.acc||((X.P.miss&&X.P.miss.startAcc)||8)}
+function missChance(s,kind,topic){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||(topic.n||9)<=3))L=M.ease.easy;const T=Math.min(40,accOf(s));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
+function battleTime(kind,grade,gearTime){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0):0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,gearTime||0);return base?base+extra:0}
+function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
+function answersEqual(given,expected){const n=s=>String(s).replace(/\u00a0/g,' ').replace(/ /g,'').replace('−','-').replace(',','.').trim();const A=n(given),B=n(expected);if(A===B)return true;const num=x=>{const m=String(x).match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):NaN};if(Number.isFinite(num(A))&&num(A)===num(B)&&/^-?\d+(\.\d+)?$/.test(A))return true;return false}
+function inputShare(kind,grade){const sh=X.P.input&&X.P.input.share&&X.P.input.share[String(grade)];if(!sh)return 0;return sh[kind==='fast'||kind==='class'?'boss':kind]||0}
+function markInput(qs,kind,grade){if((typeof window!=='undefined'&&window.__noInput)||!X.P.input||X.P.input.enabled===false)return qs;const share=inputShare(kind,grade);const cands=qs.filter(q=>!q.input&&isNumericAnswer(q.a));const n=Math.round(cands.length*share);GEN_SHUFFLE(cands).slice(0,n).forEach(q=>{q.input=true});return qs}
+function GEN_SHUFFLE(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 // возвращает null при успехе или понятное сообщение; при нехватке кристаллов запрос остаётся в ожидании
 function decide(reqId,ok){const r=requests();const q=r.find(x=>x.id===reqId);if(!q||q.status!=='pending')return 'Запрос уже обработан';
  if(ok){const s=loadStudent(q.studentId);if(!s)return 'Ученик этого запроса не найден на устройстве. Запрос остаётся в ожидании.';
@@ -183,7 +301,7 @@ function checkStudent(s){
  if(typeof s.id!=='string'||!/^[\w-]{1,40}$/.test(s.id))return 'неверный идентификатор ученика';
  if(typeof s.name!=='string'||!s.name.trim()||s.name.length>40)return 'неверное имя';
  if(s.crest!=null&&(typeof s.crest!=='string'||s.crest.length>8))return 'неверный герб';
- if(s.grade!==3&&s.grade!==4)return 'класс должен быть 3 или 4';
+ if(s.grade!==3&&s.grade!==4&&s.grade!==5)return 'класс должен быть 3, 4 или 5';
  if(!isObj(s.hero)||!isNum(s.hero.xp,0,1e7))return 'неверный опыт героя';
  if(!isObj(s.topics))return 'нет списка тем';
  for(const k in s.topics){const r=s.topics[k];if(!topic(k))return 'неизвестная тема '+String(k).slice(0,10);if(!isObj(r))return 'неверная запись темы '+k;
@@ -236,11 +354,20 @@ async function readCode(code){const m=String(code||'').toUpperCase().replace(/\s
 function report(s){const g=s.grade,tot=reqTopicsOf(g).length,p=passedCount(s,g),bp=bonusPassed(s,g),st=stageOf(s),L=levelOf(s).level;const hn=hero(s).name;
  const last=[...s.log].reverse().find(e=>e.type==='test');let lt='';if(last){const t=topic(last.topic);lt=`\nПоследнее испытание: «${t?t.topic:last.topic}», ${last.correct} из ${last.total}`}
  return `🏆 ${s.name} · Школа знаний\nМатематика, ${g} класс: пройдено ${p} из ${tot} обязательных тем (${Math.round(100*p/tot)}%)${bp?`, бонусных: ${bp}`:''}\n${hn}: ${st.name}, уровень ${L}\n💎 Кристаллов: ${s.crystals.balance}\n🔥 Дней подряд: ${s.streak.days}${lt}`}
-function shareUrl(s){const url=/^https?:/.test(location.protocol)?location.href.split('#')[0]:'';return 'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(report(s))}
+function shareUrl(s,extra){const text=report(s)+(extra?'\n'+extra:'');const nick=telegramNick();if(nick)return 'https://t.me/'+nick+'?text='+encodeURIComponent(text);const url=/^https?:/.test(location.protocol)?location.href.split('#')[0]:'';return 'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text)}
 
-window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,landTopics,srcList,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
- isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,reserved,available,topicAvailable,nextTopic,bossState,miniState,miniFor,
+
+// ---- формулы боя (победа по HP, эталон от refHp)
+function combatKind(kind){return kind==='fast'||kind==='class'||kind==='mini'||kind==='boss'?kind:'test'}
+function combatCfg(){return X.P.combat||{}}
+function hitsToKill(kind){const h=combatCfg().hitsToKill||{};return h[combatKind(kind)]||20}
+function combatThreat(kind){const h=combatCfg().threat||{};return h[combatKind(kind)]||1}
+function combatRefHp(kind,grade){const r=(combatCfg().refHp||{})[combatKind(kind)];if(r&&typeof r==='object')return r[String(grade)]||r['3']||52;return +r||52}
+function playerUnit(monHP,kind,power){const C=hitsToKill(kind),ref=combatCfg().refPower||16,share=(X.P.battle&&X.P.battle.powerDamageShare)||60;return (monHP/Math.max(1,C))*(0.85+(power||0)/share)/(0.85+ref/share)}
+function enemyDamage(kind,grade,erred){const C=hitsToKill(kind),K=combatCfg().errorHitMult||1.5,th=combatThreat(kind),refH=combatRefHp(kind,grade);let e=refH*th/Math.max(1,2*C-1);if(erred)e*=K;return Math.max(1,Math.round(e))}
+window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
+ isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,mathLandMons,mathMinis,monInfo,companionSubject,reserved,available,topicAvailable,nextTopic,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,nodeState,buyRank,
- finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,decide,buy,canBuyEquip,buyEquip,equip,
- sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,uid,today};
+ finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,buy,canBuyEquip,buyEquip,equip,
+ sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
 })();
