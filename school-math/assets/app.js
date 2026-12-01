@@ -60,7 +60,7 @@ function render(){UI.fleeing=false;shownHash=location.hash;closeModal();$$('.ove
  setBg(null);
  if(cur)cur=S.loadStudent(cur.id);
  const html=r.html(...h.slice(1));
- if(html!=null){document.body.dataset.route=name;$('#app').innerHTML=html+`<div class="foot">Школа знаний · прогресс хранится только в этом браузере</div>`}
+ if(html!=null){document.body.dataset.route=name;const foot=window.SZ_CLOUD_OFF?'Школа знаний · прогресс хранится только в этом браузере':'Школа знаний · прогресс можно сохранить входом и открыть на другом устройстве';$('#app').innerHTML=html+`<div class="foot">${foot}</div>`}
  document.body.classList.toggle('infight',!!$('#app .hud'));
  window.scrollTo(0,0);
  if(r.mount)r.mount(...h.slice(1));
@@ -79,7 +79,7 @@ route('who',false,()=>{const list=S.students();
  <div class="win" style="max-width:1000px;margin:34px auto 0"><div class="title-plate">Кто сегодня учится?</div><div class="cards">
  ${list.map(x=>{const s=S.loadStudent(x.id);if(!s)return'';const L=S.levelOf(s).level;return `<a class="card" data-pick="${x.id}"><img src="${heroImg(s)}" alt=""><b style="font-size:18px">${esc(s.crest)} ${esc(s.name)}</b><div class="sub">${s.grade} класс · ур. ${L} · ${S.stageOf(s).name}</div></a>`}).join('')}
  <a class="card new" href="#/new"><span class="plus">+</span><b>Новый герой</b><div class="sub">имя, герб, персонаж</div></a>
- ${window.SZ_CLOUD_OFF?`<div class="card new" style="pointer-events:none"><b>Вход и рейтинг</b><div class="sub">пока недоступны</div></div>`:`<a class="card new" href="#/enter"><b>Войти с другого устройства</b><div class="sub">логин и пароль, подтянуть прогресс</div></a>`}</div></div>
+ ${window.SZ_CLOUD_OFF?`<div class="win dark" style="max-width:260px;padding:12px 14px"><div class="sub">Вход и рейтинг пока недоступны.</div></div>`:`<a class="card new" href="#/enter"><b>Войти с другого устройства</b><div class="sub">логин и пароль, подтянуть прогресс</div></a>`}</div></div>
  <div class="center" style="margin-top:18px"><a class="btn ghost" href="#/parent">🔒 Кабинет родителя</a></div>`},
  ()=>{$$('[data-pick]').forEach(c=>c.onclick=()=>{select(c.dataset.pick);UI.go('#/menu')})});
 
@@ -96,7 +96,7 @@ route('new',false,()=>{const first=!S.students().length;nf.crest=nf.crest||S.CRE
  <div class="win grow" style="min-width:290px"><div class="title-plate">Твой герой</div><div class="cards" style="justify-content:center">
   ${S.HEROES.map(h=>`<a class="card sel" data-char="${h.id}"><img class="idle" src="${h.stages[0].img}" alt="${esc(h.name)}"><b>${esc(h.name)}</b><div class="sub">${esc(h.desc)} · ведёт ${esc(h.subject.toLowerCase())}</div></a>`).join('')}</div>
   <div class="sub center" style="margin-top:10px">Спутники присоединятся вместе с другими предметами:</div>
-  <div class="party">${S.COMPANIONS.map(c=>`<div class="sil" data-comp="${c.id}" title="${esc(c.name)}: ещё не встречен"><img src="${esc(c.img)}" alt=""><b>?</b><div class="sub">ещё не встречен · ${esc((S.companionSubject&&S.companionSubject(c,nf.grade))||c.subject)}</div></div>`).join('')}</div>
+  <div class="party">${S.COMPANIONS.filter(c=>!S.companionShown||S.companionShown(c,nf.grade)).map(c=>`<div class="sil" data-comp="${c.id}" title="${esc(c.name)}: ещё не встречен"><img src="${esc(c.img)}" alt=""><b>?</b><div class="sub">ещё не встречен · ${esc((S.companionSubject&&S.companionSubject(c,nf.grade))||c.subject)}</div></div>`).join('')}</div>
   <div class="center" style="margin-top:14px"><button class="btn gold pulse" id="create">Создать героя</button></div></div></div>
  <div class="win dark" style="max-width:1100px;margin:22px auto 0"><div class="title-plate">Есть сохранение?</div>
   <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">${window.SZ_CLOUD_OFF?`<span class="sub">Вход и рейтинг пока недоступны.</span>`:`<a class="btn" href="#/enter">Войти с другого устройства</a>`}
@@ -361,10 +361,42 @@ route('wmap',true,(subj,g)=>{const s=cur;g=+g||s.grade;const W=window.SZ_WORLD||
 route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();
  return top('menu',{title:'Рейтинг'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Рейтинг игроков</div>
   <div style="font-size:18px">${ready?'Таблица топ-10 подгружается из облака.':'Рейтинг и облако сейчас выключены: сначала нужно решить, как хранить данные детей. Игра работает на этом устройстве, очки считаются локально.'}</div>
-  <div class="sub" style="margin-top:8px">Когда рейтинг включат, в него попадут только ники с согласием родителя. Классы 1 и 2 не участвуют.</div>
+  <div class="sub" style="margin-top:8px">В таблицу попадают только ники с согласием родителя.</div>
+  <div id="myplace" class="sub" style="margin-top:8px"></div>
   <div id="ratingbox" class="sub" style="margin-top:12px">Пока видно только ваше устройство. Запросов к облаку нет.</div>
   <div style="margin-top:12px"><a class="btn" href="#/menu">В меню</a></div></div>`},
- ()=>{const box=$('#ratingbox');if(box&&window.SZ_CLOUD&&SZ_CLOUD.ready()){SZ_CLOUD.top10().then(rows=>{if(!box)return;box.innerHTML=(rows&&rows.length)?'<table class="t">'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.grade} класс</td><td>${r.score}</td></tr>`).join('')+'</table>':'Пока нет опубликованных ников.';}).catch(()=>{box.textContent='Сейчас таблица недоступна, попробуйте позже.'})}});
+ ()=>{const box=$('#ratingbox');const placeEl=$('#myplace');
+  const fmt=d=>{if(!d)return '';const x=new Date(d);if(isNaN(x.getTime()))return '';const p=n=>String(n).padStart(2,'0');return p(x.getDate())+'.'+p(x.getMonth()+1)+'.'+x.getFullYear()};
+  const draw=(rows,me)=>{
+    if(placeEl){
+      if(me&&me.place)placeEl.textContent='Ваше место: '+me.place+(me.score!=null?' · '+me.score+' очков':'')+(me.updated_at?' · обновлено '+fmt(me.updated_at):'');
+      else placeEl.textContent='';
+    }
+    if(!box)return;
+    if(rows&&rows.length){
+      box.innerHTML='<table class="t"><tr><th></th><th>Ник</th><th>Класс</th><th>Очки</th><th>Дата</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.grade} класс</td><td>${r.score}</td><td>${esc(fmt(r.updated_at))}</td></tr>`).join('')+'</table>';
+    }else box.textContent='Пока нет опубликованных ников.';
+  };
+  if(box&&window.SZ_CLOUD&&SZ_CLOUD.ready()){
+    if(typeof navigator!=='undefined'&&navigator.onLine===false){box.textContent='Рейтинг сейчас недоступен, попробуйте позже.';return}
+    const load=async()=>{
+      try{
+        let rows=await SZ_CLOUD.top10();
+        let me=null;
+        if(window.SZ_AUTH&&SZ_AUTH.loggedIn&&SZ_AUTH.loggedIn()&&SZ_AUTH.myRating){
+          const r=await SZ_AUTH.myRating();
+          if(r&&r.ok&&r.data){
+            if(Array.isArray(r.data.rows)&&r.data.rows.length)rows=SZ_AUTH.sanitizeRating(r.data.rows);
+            me=r.data.me||null;
+          }
+        }
+        if((!rows||!rows.length)&&me&&me.nick)rows=[{nick:me.nick,grade:me.grade,score:me.score,updated_at:me.updated_at,place:me.place}];
+        draw(rows,me);
+      }catch(e){if(box)box.textContent='Рейтинг сейчас недоступен, попробуйте позже.'}
+    };
+    load();
+  }
+ });
 
 route('wishes',true,()=>{const s=cur;return top('profile',{title:'Желания',back:'#/menu'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Желания</div><div>Напиши название и предлагаемую цену в кристаллах в профиле. Решение принимает родитель: одобрить, поправить цену и название или отказать.</div><div style="margin-top:12px"><a class="btn gold" href="#/profile">К форме в профиле</a></div></div>`});
 
@@ -394,7 +426,7 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const open=S.gradeDone(cur,g);co
   const nx=$('#olnext');if(nx)nx.onclick=goNext;
   $$('[data-o]').forEach(b=>{if(OY.lock||OY.fb){b.disabled=true;return}b.onclick=()=>{if(OY.done||OY.lock)return;const it=pack.items[OY.i];const choice=String(it.opts[+b.dataset.o]);const ok=S.answersEqual(choice,it.a);
    OY.lock=true;if(ok)OY.ok++;OY.fb={ok,text:ok?('Верно. '+(it.why||'')):('Пока неверно. '+(it.why||''))};
-   render();OY._t=setTimeout(goNext,1600)}})});
+   render()}})});
 
 async function loadGame(){const names=['heroes','monsters','items','progression'];
  try{if(!/^https?:/.test(location.protocol))throw 0;const r=await Promise.all(names.map(n=>fetch('data/'+n+'.json',{cache:'no-cache'}).then(x=>{if(!x.ok)throw 0;return x.json()})));const o={};names.forEach((n,i)=>o[n]=r[i]);return o}

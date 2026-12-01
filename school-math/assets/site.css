@@ -512,9 +512,14 @@ h3.slot{margin:12px 0 4px;font-size:18px;color:var(--gold)}
 }
 /* этап 4г: средние экраны (ноутбук 1024): узкие боковые панели боя, шире окно вопроса */
 @media (min-width:1001px) and (max-width:1199px){
- body.infight .hud{grid-template-columns:170px minmax(0,1fr) 220px;gap:10px}
- body.infight .cmd li{font-size:17px}
+ body.infight .hud{grid-template-columns:minmax(210px,22vw) minmax(0,1fr) minmax(180px,220px);gap:10px}
+ body.infight .cmdwin{min-width:210px;max-width:100%}
+ body.infight .cmd li{font-size:16px;white-space:normal;overflow:visible;line-height:1.2;padding:7px 8px 7px 28px}
  body.infight .statwin .sub{font-size:13px}
+}
+@media (min-width:701px) and (max-height:760px){
+ body.infight .cmdwin{max-height:min(48vh,340px)}
+ body.infight #cmd{max-height:min(48vh,340px)}
 }
 @media (min-width:701px) and (max-height:760px){
  body.infight .hud .win{margin-top:8px}

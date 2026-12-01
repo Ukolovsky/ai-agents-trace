@@ -5,6 +5,23 @@ const route=UI.route;
 
 
 function cloudOff(){return !!window.SZ_CLOUD_OFF}
+function nickPickHtml(current){
+  const A=window.SZ_AUTH;
+  let val=String(current||'').trim();
+  if(!val||!(A&&A.nickOk&&A.nickOk(val))) val=(A&&A.generateNick&&A.generateNick())||'Герой-1000';
+  return `<label style="display:block;margin-top:8px">Публичный ник</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="pnick" maxlength="20" value="${esc(val)}" autocomplete="off" style="min-width:140px">
+      <button type="button" class="btn sm" id="nickroll">Другой ник</button>
+    </div>
+    <div class="sub" style="margin-top:6px">Не вводи настоящее имя и фамилию.</div>`;
+}
+function bindNickPick(){
+  const A=window.SZ_AUTH;if(!A)return;
+  const roll=$('#nickroll');
+  if(roll)roll.onclick=()=>{if($('#pnick')&&A.generateNick)$('#pnick').value=A.generateNick()};
+}
+
 function accountBox(s){
   const A=window.SZ_AUTH;const sess=A&&A.session();
   const nick=sess&&sess.nick||s.nick||'';
@@ -18,22 +35,22 @@ function accountBox(s){
   if(sess){
     return `<div class="win" id="accountbox" style="margin-top:12px"><div class="title-plate">Вход и публичный ник</div>
       <div>Вход на этом устройстве сохранён. Пароль вводить снова не нужно.</div>
-      <div class="sub" style="margin-top:6px">Логин для входа скрыт и нигде не показывается. Ник виден в рейтинге, его можно менять, он не обязан быть уникальным и для входа не нужен.</div>
-      <label for="pnick" style="display:block;margin-top:8px">Публичный ник</label>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="pnick" maxlength="16" value="${esc(nick)}" autocomplete="off" placeholder="Ник для рейтинга">
-      <button class="btn gold" id="savenick">Сменить ник</button><button class="btn" id="logoutbtn">Выйти</button></div>
-      <div class="sub" style="margin-top:6px">Не вводите настоящее имя. 3-16 знаков: буквы, цифры, дефис или подчёркивание.</div>
+      <div class="sub" style="margin-top:6px">Логин для входа скрыт и нигде не показывается. Ник виден в рейтинге, его можно менять, он должен быть уникальным и для входа не нужен.</div>
+      ${nickPickHtml(nick)}
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn gold" id="savenick">Сменить ник</button><button class="btn" id="logoutbtn">Выйти</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="delaccbtn">Удалить мой аккаунт</button></div>
       <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
   }
+  const hintNick=(A&&A.generateNick&&A.generateNick())||'Герой-1000';
   return `<div class="win" id="accountbox" style="margin-top:12px"><div class="title-plate">Вход на других устройствах</div>
     <div class="sub">Логин и пароль нужны только для входа. Логин приватный: его никто не увидит, в том числе в рейтинге. Ник публичный, его можно потом сменить.</div>
-    <div class="sub" style="margin-top:6px">Не используйте настоящее имя ни для логина, ни для ника.</div>
+    <div class="sub" style="margin-top:6px">Не используйте настоящее имя для логина. Публичный ник можно написать свой; не вводи настоящее имя и фамилию.</div>
     <label for="alogin" style="display:block;margin-top:8px">Логин (его не показывают)</label>
     <input id="alogin" maxlength="24" autocomplete="username" placeholder="Придумайте логин">
     <label for="apass" style="display:block;margin-top:8px">Пароль</label>
     <input id="apass" type="password" maxlength="72" autocomplete="new-password" placeholder="Не короче 8 знаков">
-    <label for="pnick" style="display:block;margin-top:8px">Публичный ник</label>
-    <input id="pnick" maxlength="16" autocomplete="off" placeholder="Как вас зовут в рейтинге" value="${esc((s.nick||s.name||'').slice(0,16))}">
+    ${nickPickHtml(hintNick)}
+    <label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input id="rateok" type="checkbox" style="margin-top:4px"> Рейтинг публичный, родитель в курсе</label>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" id="regbtn">Сохранить вход</button>
     <a class="btn" href="#/enter">У меня уже есть вход</a></div>
     <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
@@ -45,28 +62,53 @@ function bindAccount(){
     if(out)out.onclick=async()=>{try{await A.logout()}catch(e){}UI.toast('Локальная сессия сброшена.');UI.render();};
     return;
   }
+  bindNickPick();
   const msg=t=>{const e=$('#acctmsg');if(e)e.textContent=t||''};
   const snap=()=>A.localProgress();
   const reg=$('#regbtn');
   if(reg)reg.onclick=async()=>{
     const login=$('#alogin')&&$('#alogin').value,password=$('#apass')&&$('#apass').value,nick=$('#pnick')&&$('#pnick').value;
+    const consent=$('#rateok')&&$('#rateok').checked;
+    if(!consent){msg('Отметьте, что рейтинг публичный и родитель в курсе.');return}
     reg.disabled=true;msg('Сохраняем вход…');
-    const r=await A.register({login,password,nick,grade:UI.cur()&&UI.cur().grade,progress:snap()});
-    reg.disabled=false;
-    if(!r.ok){msg(r.msg||'Не получилось');return}
-    if($('#apass'))$('#apass').value='';
-    UI.toast('Вход сохранён. Пароль на этом устройстве больше не нужен.');UI.render();
+    try{
+      const r=await A.register({login,password,nick,grade:UI.cur()&&UI.cur().grade,progress:snap(),consent:true});
+      if(!r.ok){msg(r.msg||'Не получилось');return}
+      if($('#apass'))$('#apass').value='';
+      UI.toast('Вход сохранён. Пароль на этом устройстве больше не нужен.');UI.render();
+    }catch(e){msg('нет сети, попробуем позже')}
+    finally{reg.disabled=false}
   };
   const save=$('#savenick');
   if(save)save.onclick=async()=>{
     const nick=$('#pnick')&&$('#pnick').value;
-    save.disabled=true;const r=await A.setNick(nick);save.disabled=false;
-    if(!r.ok){msg(r.msg||'Не получилось сменить ник');return}
-    const s=UI.cur();if(s){s.nick=nick;S.saveStudent(s)}
-    UI.toast('Ник обновлён');UI.render();
+    save.disabled=true;
+    try{
+      const r=await A.setNick(nick);
+      if(!r.ok){msg(r.msg||'Не получилось сменить ник');return}
+      const s=UI.cur();if(s){s.nick=nick;S.saveStudent(s)}
+      UI.toast('Ник обновлён');UI.render();
+    }catch(e){msg('нет сети, попробуем позже')}
+    finally{save.disabled=false}
   };
   const out=$('#logoutbtn');
-  if(out)out.onclick=async()=>{await A.logout();UI.toast('Вы вышли. Чтобы войти с другого устройства, нужен логин и пароль.');UI.go('#/who')};
+  if(out)out.onclick=async()=>{
+    out.disabled=true;
+    try{await A.logout()}catch(e){}
+    out.disabled=false;
+    UI.toast('Вы вышли. Чтобы войти с другого устройства, нужен логин и пароль.');UI.go('#/who')
+  };
+  const del=$('#delaccbtn');
+  if(del)del.onclick=async()=>{
+    if(!confirm('Удалить аккаунт на сервере? Ник, рейтинг и сохранённый в облаке прогресс исчезнут. Прогресс в этом браузере останется.'))return;
+    del.disabled=true;msg('Удаляем аккаунт…');
+    try{
+      const r=await A.deleteAccount();
+      if(!r.ok){msg(r.msg||'Не получилось удалить аккаунт');return}
+      UI.toast('Аккаунт удалён на сервере.');UI.render();
+    }catch(e){msg('нет сети, попробуем позже')}
+    finally{del.disabled=false}
+  };
 }
 
 // ---------- профиль ----------
@@ -120,13 +162,16 @@ route('enter',false,()=>{
   btn.onclick=async()=>{
     const login=$('#elogin').value,password=$('#epass').value;
     const box=$('#entermsg');btn.disabled=true;if(box)box.textContent='Входим…';
-    const r=await A.login({login,password});
-    if($('#epass'))$('#epass').value='';
-    if(!r.ok){btn.disabled=false;if(box)box.textContent=r.msg||'Не удалось войти';return}
-    const ap=A.applyProgress(r.data||{});
-    if(ap&&ap.ok===false){if(box)box.textContent=ap.msg||'Вход есть, но прогресс не принят';btn.disabled=false;return}
-    UI.toast('Прогресс подтянут. Вход на этом устройстве сохранён.');
-    UI.go('#/menu');
+    try{
+      const r=await A.login({login,password});
+      if($('#epass'))$('#epass').value='';
+      if(!r.ok){if(box)box.textContent=r.msg||'Не удалось войти';return}
+      const ap=A.applyProgress(r.data||{});
+      if(ap&&ap.ok===false){if(box)box.textContent=ap.msg||'Вход есть, но прогресс не принят';return}
+      UI.toast('Прогресс подтянут. Вход на этом устройстве сохранён.');
+      UI.go('#/menu');
+    }catch(e){if(box)box.textContent='нет сети, попробуем позже'}
+    finally{btn.disabled=false}
   };
  });
 
@@ -148,7 +193,7 @@ route('hero',true,()=>{const s=UI.cur(),st=S.stageOf(s),n=S.passedCount(s),L=S.l
  <div class="win grow" style="min-width:280px"><div class="title-plate">Следующий облик</div>${nx?`<div>До облика <b>${esc(nx.name)}</b> осталось пройти ${nx.needTopics-n} тем (пройдено ${n} из ${nx.needTopics})</div><div class="bar xp" style="margin:8px 0"><b style="width:${100*n/nx.needTopics}%"></b></div>`:'<div>Все облики открыты!</div>'}
  <table class="t"><tr><td>Уровень</td><td>${L.level}</td><td>Сила магии</td><td>${X.power}</td></tr><tr><td>HP</td><td>${X.hp}</td><td>MP</td><td>${X.mp}</td></tr></table></div></div>
  <div class="win"><div class="title-plate">Отряд</div><div class="party big"><div class="sil open"><img src="${UI.heroImg(s)}" alt=""><b>${esc(UI.heroName(s))}</b><div class="sub">Математика</div></div>
-  ${S.COMPANIONS.map(c=>`<div class="sil" title="${esc(c.name)}"><img src="${esc(c.img)}" alt=""><b>?</b><div class="sub">скоро · ${esc(c.subject)}</div></div>`).join('')}</div>
+  ${S.COMPANIONS.filter(c=>!S.companionShown||S.companionShown(c,s.grade)).map(c=>`<div class="sil" title="${esc(c.name)}"><img src="${esc(c.img)}" alt=""><b>?</b><div class="sub">скоро · ${esc((S.companionSubject&&S.companionSubject(c,s.grade))||c.subject)}</div></div>`).join('')}</div>
   <div class="sub">Спутники присоединятся вместе с новыми предметами.</div></div>`},
  ()=>{$$('[data-rank]').forEach(b=>b.onclick=()=>{const e=S.buyRank(UI.cur(),b.dataset.rank);UI.toast(e||'Ранг изучен!');UI.render()})});
 
@@ -261,7 +306,7 @@ function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter
  <div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Сохранение и перенос прогресса</div>
   <div class="row" style="gap:10px"><button class="btn" id="expf">Скачать файл</button><label class="btn" style="margin:0;color:var(--txt)">Загрузить файл<input type="file" id="impf" accept=".json,application/json" hidden></label></div>
   <label for="codein">Код переноса (на другом устройстве)</label><textarea id="codein" placeholder="SZ1-..."></textarea><div class="row" style="gap:10px;margin-top:6px"><button class="btn sm" id="codego">Ввести код</button><button class="btn sm" id="codecopy">Копировать</button></div>
-  <div class="sub" style="margin-top:6px">Данные живут только в этом браузере. Если очистить историю браузера, прогресс пропадёт: скачивайте файл раз в неделю.</div></div>
+  <div class="sub" style="margin-top:6px">Если очистить историю браузера, локальный прогресс на этом устройстве пропадёт: скачивайте файл раз в неделю. При сохранённом входе прогресс можно открыть на другом устройстве.</div></div>
  <div class="win grow" style="min-width:280px"><div class="title-plate">Настройки</div>
   <label><input type="checkbox" id="free" ${a.settings.freeOrder?'checked':''}> Свободный порядок тем (иначе темы открываются по порядку)</label>
   <label><input type="checkbox" id="snd" ${a.settings.sound!==false?'checked':''}> Звуки боя и меню</label>

@@ -80,7 +80,7 @@ function normalize(s){if(!s)return s;
  s.story=s.story&&typeof s.story==='object'?s.story:{};s.story.seen=s.story.seen&&typeof s.story.seen==='object'?s.story.seen:{};s.story.queue=Array.isArray(s.story.queue)?s.story.queue:[];
  return s}
 const loadStudent=id=>normalize(LS.get(K.stu(id),null));
-function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}}
+function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}try{window.SZ_AUTH&&SZ_AUTH.scheduleSync&&SZ_AUTH.scheduleSync('save')}catch(e){}}
 function deleteStudent(id){LS.del(K.stu(id));LS.set(K.students,students().filter(x=>x.id!==id));LS.set(K.req,requests().filter(r=>r.studentId!==id));const a=app();if(a.activeStudentId===id){a.activeStudentId=null;saveApp(a)}}
 
 // ---------- расчёты героя ----------
@@ -117,6 +117,7 @@ function mathLandMons(g){if(X.LAND_MON&&X.LAND_MON[g]&&X.LAND_MON[g].length)retu
 function mathMinis(g){if(X.MINI&&X.MINI[g]&&X.MINI[g].length)return X.MINI[g];const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];return ((mp&&mp.minis)||[]).map(m=>Object.assign({grade:+g,subject:'math'},m))}
 function monInfo(id){if(!id)return null;if(X.MON&&X.MON[id])return X.MON[id];const W=window.SZ_WORLD;return (W&&W.monsters&&W.monsters[id])||null}
 function companionSubject(c,g){if(!c)return '';if(+g===5&&c.id==='kira')return 'Литература и история';if(+g===5&&c.id==='shustrik')return 'География и биология';return c.subject||''}
+function companionShown(c,g){if(!c)return false;if(+g===5&&c.id==='elya')return false;return true}
 const reserved=s=>requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);
 const available=s=>Math.max(0,s.crystals.balance-reserved(s));
 function topicAvailable(s,t){if(app().settings.freeOrder)return true;const list=topicsOf(t.grade,t.subject||'math').filter(x=>!x.bonus&&topicReady(x)||x.id===t.id);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(topicReady(p)&&!isPassed(s,p.id))return false}return true}
@@ -312,7 +313,7 @@ function checkStudent(s){
  for(const k in s.inventory.bag)if(!isInt(s.inventory.bag[k],0,999))return 'неверное число предметов';
  if(s.streak!=null&&(!isObj(s.streak)||!isInt(s.streak.days,0,1e5)))return 'неверная серия дней';
  if(s.boss!=null){if(!isObj(s.boss))return 'неверные данные боссов';
-  for(const g in s.boss){const b=s.boss[g];if(g!=='3'&&g!=='4')return 'неверный класс босса';if(!isObj(b))return 'неверные данные босса';
+  for(const g in s.boss){const b=s.boss[g];if(g!=='3'&&g!=='4'&&g!=='5')return 'неверный класс босса';if(!isObj(b))return 'неверные данные босса';
    if(b.lastLoss!=null&&!isNum(b.lastLoss,BOSS_T0,now()+5*60000))return 'неверное время поражения босса';
    if(b.defeated!=null&&typeof b.defeated!=='boolean')return 'неверная отметка победы над боссом';
    if(b.attempts!=null&&!isInt(b.attempts,0,1e5))return 'неверное число попыток босса';
@@ -331,7 +332,7 @@ function importAll(obj){if(!isObj(obj)||obj.format!=='shkola-znaniy'||!Array.isA
  if(Array.isArray(obj.requests)){const r=requests();for(const x of obj.requests)if(isObj(x)&&typeof x.id==='string'&&isInt(x.price,0,1e5)&&['pending','approved','declined'].includes(x.status)&&!r.find(y=>y.id===x.id))r.push(x);LS.set(K.req,r)}
  return good.length}
 function importStudent(s){const e=checkStudent(s);if(e)throw new Error('Сохранение повреждено: '+e);s=normalize(JSON.parse(JSON.stringify(s)));
- const old=loadStudent(s.id);if(old&&old.boss)for(const g of ['3','4']){const a=old.boss[g],b=s.boss[g]||(s.boss[g]={});if(a&&!b.defeated){const t=Math.max(a.lastLoss||0,(a.inFight&&a.inFight.at)||0,b.lastLoss||0);if(t)b.lastLoss=t}}
+ const old=loadStudent(s.id);if(old&&old.boss)for(const g of ['3','4','5']){const a=old.boss[g],b=s.boss[g]||(s.boss[g]={});if(a&&!b.defeated){const t=Math.max(a.lastLoss||0,(a.inFight&&a.inFight.at)||0,b.lastLoss||0);if(t)b.lastLoss=t}}
  for(const g in s.boss){const b=s.boss[g];if(b&&b.inFight){b.lastLoss=Math.max(b.lastLoss||0,b.inFight.at);delete b.inFight}}
  const l=students();if(!l.find(x=>x.id===s.id)){l.push({id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt});LS.set(K.students,l)}saveStudent(s)}
 const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -366,7 +367,7 @@ function combatRefHp(kind,grade){const r=(combatCfg().refHp||{})[combatKind(kind
 function playerUnit(monHP,kind,power){const C=hitsToKill(kind),ref=combatCfg().refPower||16,share=(X.P.battle&&X.P.battle.powerDamageShare)||60;return (monHP/Math.max(1,C))*(0.85+(power||0)/share)/(0.85+ref/share)}
 function enemyDamage(kind,grade,erred){const C=hitsToKill(kind),K=combatCfg().errorHitMult||1.5,th=combatThreat(kind),refH=combatRefHp(kind,grade);let e=refH*th/Math.max(1,2*C-1);if(erred)e*=K;return Math.max(1,Math.round(e))}
 window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
- isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,mathLandMons,mathMinis,monInfo,companionSubject,reserved,available,topicAvailable,nextTopic,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
+ isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,nodeState,buyRank,
  finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,buy,canBuyEquip,buyEquip,equip,
  sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};

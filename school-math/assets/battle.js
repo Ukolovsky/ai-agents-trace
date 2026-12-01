@@ -164,6 +164,8 @@ function dmgFor(act,ctx){const SP=P().spells,m=B.skill;let d=B.unit*(0.85+B.stat
 function hitMonster(d,label,magic){d=Math.round(d);d=Math.max(d,0);B.monHP-=d;if(B.monHP<0)B.monHP=0;
  try{window.SZSFX&&SZSFX[magic?'magic':'hit']()}catch(e){}
  flash($('#hero'),'lunge');later(()=>bolt(magic),180);if(B.tranceLeft>0&&magic)later(()=>bolt(true),360);later(()=>{flash($('#mon'),'flash');pop($('#mon'),(label?label+' ':'')+'−'+d)},650)}
+
+
 function answer(text){if(!B||B.answered)return;B.answered=true;clearInterval(B.tick);const q=B.qs[B.idx];
  const ok=q.input?(S.answersEqual(text,q.a)):text===q.a;
  $$('#opts .opt').forEach(b=>{b.disabled=true;if(ok&&b.textContent===q.a)b.classList.add('right');else if(b.textContent===text)b.classList.add('wrong')});
@@ -193,7 +195,7 @@ function answer(text){if(!B||B.answered)return;B.answered=true;clearInterval(B.t
   if(!sc)enemyStrike(true);
   $('#fb').innerHTML=`<div class="fb no">${text==null?'Время вышло.':'Не совсем.'}${sc?' Можно попробовать ещё раз, но в счёт верных пойдёт только первая попытка.':` Правильный ответ: <b>${esc(q.a)}</b><br>${esc(q.why)}`}</div><div style="margin-top:8px;text-align:right">${sc?`<button class="btn sm" id="retry">🪶 Второй шанс${B.scFree?'':' (перо)'}</button> `:''}<button class="btn sm gold" id="nextq">Дальше</button></div>`;B.menu='main';
   const nq=$('#nextq');if(nq){nq.onclick=next;UI.reveal&&UI.reveal(nq)};const rb=$('#retry');if(rb)rb.onclick=()=>secondTry(text)}
- B.log.push({q:q.q,ok});cmd();stat()}
+B.log.push({q:q.q,ok});cmd();stat()}
 function secondTry(wrong){const q=B.qs[B.idx];if(B.scFree)B.scFree=false;else{B.s.inventory.bag.feather--;S.saveStudent(B.s)}B.retry=true;
  $('#fb').innerHTML='<div class="fb">Второй шанс: выбери другой ответ.</div>';
  $$('#opts .opt').forEach(b=>{if(b.textContent!==wrong){b.disabled=false;b.onclick=()=>{$$('#opts .opt').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('right')});const ok=b.textContent===q.a;if(!ok)b.classList.add('wrong');
@@ -217,7 +219,7 @@ function end(won){const b=B;b.seconds=Math.round((Date.now()-b.t0)/1000);
  const asked=Math.max(1,b.asked+(b.answered?1:0));
  const extra={critXP:b.critXP,hinted:b.hinted,won,hpShare:b.heroMax?b.heroHP/b.heroMax:0};
  const res=b.kind==='test'?S.finishTest(b.s,b.topic,b.correct,asked,b.seconds,extra):b.kind==='mini'?S.finishMini(b.s,b.mb,won,b.correct):S.finishBoss(b.s,b.grade,won,b.correct,!!(b.fast||b.kind==='fast'));
- SZB.run('battleEnd',b,res);UI.reload();
+SZB.run('battleEnd',b,res);UI.reload();
  later(()=>{if(won)$('#mon').classList.add('gone-mon');later(()=>(b.kind==='test'?testOverlay:bossOverlay)(b,won,res),won?900:300)},700)}
 
 // ---------- экраны победы и поражения ----------
