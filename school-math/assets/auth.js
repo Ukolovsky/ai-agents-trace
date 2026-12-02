@@ -226,7 +226,6 @@ async function register({login,password,nick,grade,progress,consent}){
   if(!nick)nick=generateNick();
   const why=nickReason(nick);if(why)return {ok:false,error:'nick',msg:why};
   if(badWord(login))return {ok:false,error:'login',msg:'Этот логин нельзя использовать.'};
-  if(consent!==true)return {ok:false,error:'consent',msg:'Чтобы создать вход, отметьте, что рейтинг публичный и родитель в курсе.'};
   const res=await post('register',{login,password,nick,grade,progress:cleanProgress(progress),consent_rating:true},false);
   if(!res.ok){const er=res.data&&res.data.error,rs=res.data&&res.data.reason;return {ok:false,error:er,msg:res.offline?OFFLINE_MSG:res.status===429?(res.msg||'Слишком много попыток. Подождите немного.'):(er==='nick'&&rs)?rs:'Не удалось создать вход. Попробуйте другой логин или позже.',offline:res.offline};}
   saveSession(res.data);

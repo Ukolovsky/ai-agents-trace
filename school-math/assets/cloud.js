@@ -73,8 +73,6 @@ function slimEvent(ev){
 function pushEvent(){ /* журнал событий выключен, пока нет отдельной галочки согласия */ return; }
 
 function pushRating(s,payload){
-  const st=settings();
-  if(!st.consentRating && !(window.SZ_AUTH&&SZ_AUTH.loggedIn&&SZ_AUTH.loggedIn()))return;
   if(!hasSession())return;
   if(window.SZ_AUTH&&SZ_AUTH.scheduleSync){SZ_AUTH.scheduleSync('rating');return}
   const body={consent_rating:true};

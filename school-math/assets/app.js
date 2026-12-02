@@ -445,9 +445,10 @@ route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&
 route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();
  return top('menu',{title:'Рейтинг'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Рейтинг игроков</div>
   <div style="font-size:18px">${ready?'Таблица топ-10 подгружается из облака.':'Рейтинг и облако сейчас выключены: сначала нужно решить, как хранить данные детей. Игра работает на этом устройстве, очки считаются локально.'}</div>
-  <div class="sub" style="margin-top:8px">В таблицу попадают только ники с согласием родителя.</div>
+  <div class="sub" style="margin-top:8px">В таблицу попадает каждый игрок с ником и входом. Рейтинг виден всем.</div>
   <div id="myplace" class="sub" style="margin-top:8px"></div>
   <div id="ratingbox" class="sub" style="margin-top:12px">Пока видно только ваше устройство. Запросов к облаку нет.</div>
+  ${ready&&!(window.SZ_AUTH&&SZ_AUTH.loggedIn&&SZ_AUTH.loggedIn())?`<div class="win gold" id="ratejoin" style="margin-top:14px"><div class="title-plate">Войти и попасть в рейтинг</div><div>Сохраните вход с публичным ником, и вы появитесь в таблице. Логин останется скрытым.</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold" href="#/profile">Создать вход</a><a class="btn" href="#/enter">У меня уже есть вход</a></div></div>`:''}
   <div style="margin-top:12px"><a class="btn" href="#/menu">В меню</a></div></div>`},
  ()=>{const box=$('#ratingbox');const placeEl=$('#myplace');
   const fmt=d=>{if(!d)return '';const x=new Date(d);if(isNaN(x.getTime()))return '';const p=n=>String(n).padStart(2,'0');return p(x.getDate())+'.'+p(x.getMonth()+1)+'.'+x.getFullYear()};

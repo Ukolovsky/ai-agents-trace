@@ -50,7 +50,7 @@ function accountBox(s){
     <label for="apass" style="display:block;margin-top:8px">Пароль</label>
     <input id="apass" type="password" maxlength="72" autocomplete="new-password" placeholder="Не короче 8 знаков">
     ${nickPickHtml(hintNick)}
-    <label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input id="rateok" type="checkbox" style="margin-top:4px"> Рейтинг публичный, родитель в курсе</label>
+    <div class="sub" style="margin-top:10px">Ник виден всем в рейтинге, не вводи настоящее имя и фамилию</div>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn gold" id="regbtn">Сохранить вход</button>
     <a class="btn" href="#/enter">У меня уже есть вход</a></div>
     <div id="acctmsg" class="sub" style="margin-top:6px"></div></div>`;
@@ -68,11 +68,9 @@ function bindAccount(){
   const reg=$('#regbtn');
   if(reg)reg.onclick=async()=>{
     const login=$('#alogin')&&$('#alogin').value,password=$('#apass')&&$('#apass').value,nick=$('#pnick')&&$('#pnick').value;
-    const consent=$('#rateok')&&$('#rateok').checked;
-    if(!consent){msg('Отметьте, что рейтинг публичный и родитель в курсе.');return}
     reg.disabled=true;msg('Сохраняем вход…');
     try{
-      const r=await A.register({login,password,nick,grade:UI.cur()&&UI.cur().grade,progress:snap(),consent:true});
+      const r=await A.register({login,password,nick,grade:UI.cur()&&UI.cur().grade,progress:snap()});
       if(!r.ok){msg(r.msg||'Не получилось');return}
       if($('#apass'))$('#apass').value='';
       UI.toast('Вход сохранён. Пароль на этом устройстве больше не нужен.');UI.render();
