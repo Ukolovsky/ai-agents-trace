@@ -20,6 +20,7 @@
 <script src="assets/gen.js"></script>
 <script src="assets/lessons.js"></script>
 <script src="assets/banks.js"></script>
+<script src="data/shelves.js"></script>
 <script src="assets/gen-banks.js"></script>
 <script src="assets/olymp.js"></script>
 <script src="assets/story.js"></script>
@@ -31,5 +32,11 @@
 <script src="assets/battle.js"></script>
 <script src="assets/screens.js"></script>
 <script src="assets/story-ui.js"></script>
+<script src="assets/sprites.js"></script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+}
+</script>
 </body>
 </html>

@@ -1,220 +1,1130 @@
 {
- "version": 2,
- "_doc": "Математику ведёт Люмик. Спутники открываются сюжетом встречи. Рыжик (физкультура) в отряд не входит. Герой ИЗО: Аглая.",
- "heroes": [
-  {
-   "id": "lumik",
-   "name": "Люмик",
-   "desc": "чёрный маг в соломенной шляпе",
-   "subject": "Математика",
-   "trance": "Двойная магия",
-   "stages": [
+  "version": 2,
+  "_doc": "Математику ведёт Люмик. Спутники открываются сюжетом встречи. Рыжик (физкультура) в отряд не входит. Герой ИЗО: Аглая.",
+  "heroes": [
     {
-     "n": 1,
-     "img": "assets/characters/heroes/lumik-1.png"
-    },
-    {
-     "n": 2,
-     "img": "assets/characters/heroes/lumik-2.png"
-    },
-    {
-     "n": 3,
-     "img": "assets/characters/heroes/lumik-3.png"
-    },
-    {
-     "n": 4,
-     "img": "assets/characters/heroes/lumik-4.png"
+      "id": "lumik",
+      "name": "Люмик",
+      "desc": "чёрный маг в соломенной шляпе",
+      "subject": "Математика",
+      "trance": "Двойная магия",
+      "stages": [
+        {
+          "n": 1,
+          "id": "pupil",
+          "img": "assets/characters/heroes/lumik-1.png"
+        },
+        {
+          "n": 2,
+          "id": "apprentice",
+          "img": "assets/characters/heroes/lumik-2.png"
+        },
+        {
+          "n": 3,
+          "id": "mage",
+          "img": "assets/characters/heroes/lumik-3.png"
+        },
+        {
+          "n": 4,
+          "id": "herald",
+          "img": "assets/characters/heroes/lumik-herald.png"
+        },
+        {
+          "n": 5,
+          "id": "tracker",
+          "img": "assets/characters/heroes/lumik-tracker.png"
+        },
+        {
+          "n": 6,
+          "id": "senior-mage",
+          "img": "assets/characters/heroes/lumik-senior.png"
+        },
+        {
+          "n": 7,
+          "id": "year-keeper",
+          "img": "assets/characters/heroes/lumik-year.png"
+        },
+        {
+          "n": 8,
+          "id": "wanderer",
+          "img": "assets/characters/heroes/lumik-wanderer.png"
+        },
+        {
+          "n": 9,
+          "id": "star-archmage",
+          "img": "assets/characters/heroes/lumik-4.png"
+        },
+        {
+          "n": 10,
+          "id": "vault-explorer",
+          "img": "assets/characters/heroes/lumik-w2-10.png"
+        },
+        {
+          "n": 11,
+          "id": "mage-6",
+          "img": "assets/characters/heroes/lumik-w2-11.png"
+        },
+        {
+          "n": 12,
+          "id": "edge-seeker",
+          "img": "assets/characters/heroes/lumik-w2-12.png"
+        },
+        {
+          "n": 13,
+          "id": "mage-7",
+          "img": "assets/characters/heroes/lumik-w2-13.png"
+        },
+        {
+          "n": 14,
+          "id": "table-guard",
+          "img": "assets/characters/heroes/lumik-w2-14.png"
+        },
+        {
+          "n": 15,
+          "id": "mage-8",
+          "img": "assets/characters/heroes/lumik-w2-15.png"
+        },
+        {
+          "n": 16,
+          "id": "hall-wind",
+          "img": "assets/characters/heroes/lumik-w2-16.png"
+        },
+        {
+          "n": 17,
+          "id": "mage-9",
+          "img": "assets/characters/heroes/lumik-w2-17.png"
+        },
+        {
+          "n": 18,
+          "id": "night-scribe",
+          "img": "assets/characters/heroes/lumik-w2-18.png"
+        },
+        {
+          "n": 19,
+          "id": "mage-10",
+          "img": "assets/characters/heroes/lumik-w2-19.png"
+        },
+        {
+          "n": 20,
+          "id": "vault-keeper",
+          "img": "assets/characters/heroes/lumik-w2-20.png"
+        }
+      ]
     }
-   ]
+  ],
+  "companions": [
+    {
+      "id": "mira",
+      "name": "Мира",
+      "role": "принцесса-призывательница",
+      "subject": "Русский язык",
+      "img": "assets/characters/heroes/mira.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/mira.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/mira-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/mira-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/mira-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/mira-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/mira-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/mira-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/mira-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/mira-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "russian"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/mira-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "russian"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kira",
+      "name": "Кира",
+      "role": "драгун-копейщица",
+      "subject": "Литературное чтение",
+      "img": "assets/characters/heroes/kira.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/kira.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/kira-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "reading"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/kira-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "reading"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/kira-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/kira-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/kira-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/kira-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/kira-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/kira-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "literature"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/kira-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "literature"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shustrik",
+      "name": "Шустрик",
+      "role": "вор-акробат",
+      "subject": "Окружающий мир",
+      "img": "assets/characters/heroes/shustrik.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/shustrik.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/shustrik-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/shustrik-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/shustrik-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "geo"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/shustrik-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/shustrik-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/shustrik-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/shustrik-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/shustrik-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "world"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/shustrik-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "world"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bronek",
+      "name": "Сэр Бронек",
+      "role": "рыцарь-защитник",
+      "subject": "Английский язык",
+      "img": "assets/characters/heroes/bronek.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/bronek.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/bronek-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/bronek-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/bronek-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/bronek-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/bronek-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/bronek-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/bronek-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/bronek-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "english"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/bronek-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "english"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nyamka",
+      "name": "Нямка",
+      "role": "повар, учит приёмы монстров",
+      "subject": "Технология",
+      "img": "assets/characters/heroes/nyamka.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/nyamka.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/nyamka-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/nyamka-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/nyamka-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/nyamka-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/nyamka-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/nyamka-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/nyamka-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/nyamka-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "tech"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/nyamka-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "tech"
+          }
+        }
+      ]
+    },
+    {
+      "id": "elya",
+      "name": "Эля",
+      "role": "хранительница копилки, учит считать доходы и расходы",
+      "subject": "Финансовая грамотность",
+      "img": "assets/characters/heroes/elya.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/elya.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/elya-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "finance"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/elya-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "finance"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/elya-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/elya-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/elya-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/elya-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/elya-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/elya-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/elya-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "none"
+          },
+          "note": "предмет дальше 4 класса по решению"
+        }
+      ]
+    },
+    {
+      "id": "aglaya",
+      "name": "Аглая",
+      "role": "художница, хранит образы",
+      "subject": "Изобразительное искусство",
+      "img": "assets/characters/heroes/aglaya.png",
+      "looks": [
+        {
+          "n": 0,
+          "id": "base",
+          "name": "встреча",
+          "img": "assets/characters/heroes/aglaya.png",
+          "unlock": {
+            "type": "join"
+          }
+        },
+        {
+          "n": 3,
+          "id": "g3",
+          "name": "вид 3 класса",
+          "img": "assets/characters/heroes/aglaya-3.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 3,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 4,
+          "id": "g4",
+          "name": "вид 4 класса",
+          "img": "assets/characters/heroes/aglaya-4.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 4,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 5,
+          "id": "g5",
+          "name": "вид 5 класса",
+          "img": "assets/characters/heroes/aglaya-5.png",
+          "wave": 1,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 5,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 6,
+          "id": "g6",
+          "name": "вид 6 класса",
+          "img": "assets/characters/heroes/aglaya-6.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 6,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 7,
+          "id": "g7",
+          "name": "вид 7 класса",
+          "img": "assets/characters/heroes/aglaya-7.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 7,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 8,
+          "id": "g8",
+          "name": "вид 8 класса",
+          "img": "assets/characters/heroes/aglaya-8.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 8,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 9,
+          "id": "g9",
+          "name": "вид 9 класса",
+          "img": "assets/characters/heroes/aglaya-9.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 9,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 10,
+          "id": "g10",
+          "name": "вид 10 класса",
+          "img": "assets/characters/heroes/aglaya-10.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 10,
+            "subject": "art"
+          }
+        },
+        {
+          "n": 11,
+          "id": "g11",
+          "name": "вид 11 класса",
+          "img": "assets/characters/heroes/aglaya-11.png",
+          "wave": 2,
+          "unlock": {
+            "type": "subjectBoss",
+            "grade": 11,
+            "subject": "art"
+          }
+        }
+      ]
+    }
+  ],
+  "crests": [
+    "🛡️",
+    "🐉",
+    "🦉",
+    "🌟",
+    "🍀",
+    "🦊"
+  ],
+  "voices": {
+    "lumik": {
+      "guess": [
+        "Кажется, ${hint} будет эффективней!",
+        "Ну-ка, попробуем ${hint}!",
+        "У меня такое чувство, что тут лучше сработает ${hint}."
+      ],
+      "resist": [
+        "Надо бы попробовать ударить его ${alt}.",
+        "Он кажется неуязвим к ${what}!",
+        "Так не пойдёт: ${reason}."
+      ],
+      "miss": [
+        "Промах! Давай прицелимся иначе.",
+        "Не попал. Попробуем другой приём?"
+      ]
+    },
+    "mira": {
+      "guess": [
+        "Похоже, эффективнее будет ${hint}.",
+        "Стоит попробовать ${hint}.",
+        "Я бы начала с приёма: ${hint}."
+      ],
+      "resist": [
+        "Лучше ударить его ${alt}.",
+        "К ${what} он, кажется, устойчив.",
+        "Причина ясна: ${reason}."
+      ],
+      "miss": [
+        "Промах. Целимся спокойнее.",
+        "Не вышло. Сменим приём."
+      ]
+    },
+    "kira": {
+      "guess": [
+        "Мне чудится, что ${hint} тут уместнее.",
+        "Попробуем ${hint}, как в хорошей истории.",
+        "Кажется, этот страж слабее, если взять ${hint}."
+      ],
+      "resist": [
+        "Оружие иное: бери ${alt}.",
+        "Он будто закрыт от ${what}.",
+        "Вот почему удар слаб: ${reason}."
+      ],
+      "miss": [
+        "Промах. Прочитаем его стойку заново.",
+        "Мимо. Другой приём."
+      ]
+    },
+    "shustrik": {
+      "guess": [
+        "По наблюдениям, лучше сработает ${hint}!",
+        "Кажется, ${hint} тут самое то.",
+        "Проверим догадку: ${hint}."
+      ],
+      "resist": [
+        "Надо бы взять ${alt}.",
+        "К ${what} он нечувствителен!",
+        "Смотри: ${reason}."
+      ],
+      "miss": [
+        "Промах! Глаз сбился.",
+        "Не попал. Сменим способ."
+      ]
+    },
+    "bronek": {
+      "guess": [
+        "I say, кажется, ${hint} будет эффективней!",
+        "Попробуем ${hint}, старина!",
+        "Чую слабость: ${hint}."
+      ],
+      "resist": [
+        "Надо бы ударить его ${alt}.",
+        "He seems закрыт к ${what}!",
+        "Причина: ${reason}."
+      ],
+      "miss": [
+        "Miss! Ещё раз точнее.",
+        "Мимо. Другой приём, lively!"
+      ]
+    },
+    "nyamka": {
+      "guess": [
+        "О, кажется, ${hint} будет вкуснее бить!",
+        "Давай ${hint}, я подстрахую.",
+        "Чует нос: ${hint}."
+      ],
+      "resist": [
+        "Надо бы ударить его ${alt}.",
+        "К ${what} он как будто сыт.",
+        "Вот оно: ${reason}."
+      ],
+      "miss": [
+        "Промах! Ещё ложечку точности.",
+        "Мимо, пробуем иначе."
+      ]
+    },
+    "elya": {
+      "guess": [
+        "Кажется, ${hint} здесь бережнее и сильнее.",
+        "Давай не будем транжирить удар: попробуем ${hint}.",
+        "Чую, выгоднее взять ${hint}."
+      ],
+      "resist": [
+        "Надо бы ударить его ${alt}.",
+        "К ${what} он, кажется, не поддаётся.",
+        "Так мы зря тратим силу: ${reason}."
+      ],
+      "miss": [
+        "Промах. Не будем спешить с расходом приёма.",
+        "Мимо. Сменим способ, как в бюджете: другой путь."
+      ]
+    },
+    "aglaya": {
+      "guess": [
+        "Кажется, ${hint} ляжет верным мазком.",
+        "Попробуем ${hint}: другой цвет удара.",
+        "Глаз подсказывает: ${hint}."
+      ],
+      "resist": [
+        "Надо бы ударить его ${alt}.",
+        "К ${what} он будто грунтован.",
+        "Смотри слой: ${reason}."
+      ],
+      "miss": [
+        "Промах. Линия ушла.",
+        "Мимо. Другой штрих."
+      ]
+    }
   }
- ],
- "companions": [
-  {
-   "id": "mira",
-   "name": "Мира",
-   "role": "принцесса-призывательница",
-   "subject": "Русский язык",
-   "img": "assets/characters/heroes/mira.png"
-  },
-  {
-   "id": "kira",
-   "name": "Кира",
-   "role": "драгун-копейщица",
-   "subject": "Литературное чтение",
-   "img": "assets/characters/heroes/kira.png"
-  },
-  {
-   "id": "shustrik",
-   "name": "Шустрик",
-   "role": "вор-акробат",
-   "subject": "Окружающий мир",
-   "img": "assets/characters/heroes/shustrik.png"
-  },
-  {
-   "id": "bronek",
-   "name": "Сэр Бронек",
-   "role": "рыцарь-защитник",
-   "subject": "Английский язык",
-   "img": "assets/characters/heroes/bronek.png"
-  },
-  {
-   "id": "nyamka",
-   "name": "Нямка",
-   "role": "повар, учит приёмы монстров",
-   "subject": "Технология",
-   "img": "assets/characters/heroes/nyamka.png"
-  },
-  {
-   "id": "elya",
-   "name": "Эля",
-   "role": "хранительница копилки, учит считать доходы и расходы",
-   "subject": "Финансовая грамотность",
-   "img": "assets/characters/heroes/elya.png"
-  },
-  {
-   "id": "aglaya",
-   "name": "Аглая",
-   "role": "художница, хранит образы",
-   "subject": "Изобразительное искусство",
-   "img": "assets/characters/heroes/aglaya.png"
-  }
- ],
- "crests": [
-  "🛡️",
-  "🐉",
-  "🦉",
-  "🌟",
-  "🍀",
-  "🦊"
- ],
- "voices": {
-  "lumik": {
-   "guess": [
-    "Кажется, ${hint} будет эффективней!",
-    "Ну-ка, попробуем ${hint}!",
-    "У меня такое чувство, что тут лучше сработает ${hint}."
-   ],
-   "resist": [
-    "Надо бы попробовать ударить его ${alt}.",
-    "Он кажется неуязвим к ${what}!",
-    "Так не пойдёт: ${reason}."
-   ],
-   "miss": [
-    "Промах! Давай прицелимся иначе.",
-    "Не попал. Попробуем другой приём?"
-   ]
-  },
-  "mira": {
-   "guess": [
-    "Похоже, эффективнее будет ${hint}.",
-    "Стоит попробовать ${hint}.",
-    "Я бы начала с приёма: ${hint}."
-   ],
-   "resist": [
-    "Лучше ударить его ${alt}.",
-    "К ${what} он, кажется, устойчив.",
-    "Причина ясна: ${reason}."
-   ],
-   "miss": [
-    "Промах. Целимся спокойнее.",
-    "Не вышло. Сменим приём."
-   ]
-  },
-  "kira": {
-   "guess": [
-    "Мне чудится, что ${hint} тут уместнее.",
-    "Попробуем ${hint}, как в хорошей истории.",
-    "Кажется, этот страж слабее, если взять ${hint}."
-   ],
-   "resist": [
-    "Оружие иное: бери ${alt}.",
-    "Он будто закрыт от ${what}.",
-    "Вот почему удар слаб: ${reason}."
-   ],
-   "miss": [
-    "Промах. Прочитаем его стойку заново.",
-    "Мимо. Другой приём."
-   ]
-  },
-  "shustrik": {
-   "guess": [
-    "По наблюдениям, лучше сработает ${hint}!",
-    "Кажется, ${hint} тут самое то.",
-    "Проверим догадку: ${hint}."
-   ],
-   "resist": [
-    "Надо бы взять ${alt}.",
-    "К ${what} он нечувствителен!",
-    "Смотри: ${reason}."
-   ],
-   "miss": [
-    "Промах! Глаз сбился.",
-    "Не попал. Сменим способ."
-   ]
-  },
-  "bronek": {
-   "guess": [
-    "I say, кажется, ${hint} будет эффективней!",
-    "Попробуем ${hint}, старина!",
-    "Чую слабость: ${hint}."
-   ],
-   "resist": [
-    "Надо бы ударить его ${alt}.",
-    "He seems закрыт к ${what}!",
-    "Причина: ${reason}."
-   ],
-   "miss": [
-    "Miss! Ещё раз точнее.",
-    "Мимо. Другой приём, lively!"
-   ]
-  },
-  "nyamka": {
-   "guess": [
-    "О, кажется, ${hint} будет вкуснее бить!",
-    "Давай ${hint}, я подстрахую.",
-    "Чует нос: ${hint}."
-   ],
-   "resist": [
-    "Надо бы ударить его ${alt}.",
-    "К ${what} он как будто сыт.",
-    "Вот оно: ${reason}."
-   ],
-   "miss": [
-    "Промах! Ещё ложечку точности.",
-    "Мимо, пробуем иначе."
-   ]
-  },
-  "elya": {
-   "guess": [
-    "Кажется, ${hint} здесь бережнее и сильнее.",
-    "Давай не будем транжирить удар: попробуем ${hint}.",
-    "Чую, выгоднее взять ${hint}."
-   ],
-   "resist": [
-    "Надо бы ударить его ${alt}.",
-    "К ${what} он, кажется, не поддаётся.",
-    "Так мы зря тратим силу: ${reason}."
-   ],
-   "miss": [
-    "Промах. Не будем спешить с расходом приёма.",
-    "Мимо. Сменим способ, как в бюджете: другой путь."
-   ]
-  },
-  "aglaya": {
-   "guess": [
-    "Кажется, ${hint} ляжет верным мазком.",
-    "Попробуем ${hint}: другой цвет удара.",
-    "Глаз подсказывает: ${hint}."
-   ],
-   "resist": [
-    "Надо бы ударить его ${alt}.",
-    "К ${what} он будто грунтован.",
-    "Смотри слой: ${reason}."
-   ],
-   "miss": [
-    "Промах. Линия ушла.",
-    "Мимо. Другой штрих."
-   ]
-  }
- }
 }

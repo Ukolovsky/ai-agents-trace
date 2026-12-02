@@ -222,7 +222,7 @@
         "id": "klyaksa",
         "name": "Плясун Клякса",
         "img": "assets/characters/minibosses/klyaksa.png",
-        "hp": 400,
+        "hp": 700,
         "desc": "Первый из Трио Плясунов. Танцует в чернильных брызгах и пачкает таблицу умножения.",
         "key": "3-klyaksa",
         "grade": 3,
@@ -241,13 +241,15 @@
           "crystals": 30,
           "skillPoints": 2,
           "xp": 60
-        }
+        },
+        "def": 14,
+        "mdef": 14
       },
       {
         "id": "vikhr",
         "name": "Плясун Вихрь",
         "img": "assets/characters/minibosses/vikhr.png",
-        "hp": 500,
+        "hp": 850,
         "desc": "Второй из Трио Плясунов. Кружит вихрем и перемешивает числа, как карты.",
         "key": "3-vikhr",
         "grade": 3,
@@ -264,13 +266,15 @@
           "crystals": 30,
           "skillPoints": 2,
           "xp": 60
-        }
+        },
+        "def": 18,
+        "mdef": 18
       },
       {
         "id": "grom",
         "name": "Плясун Гром",
         "img": "assets/characters/minibosses/grom.png",
-        "hp": 600,
+        "hp": 1000,
         "desc": "Самый сильный из Трио Плясунов. Бьёт молниями, когда теряют разряд.",
         "key": "3-grom",
         "grade": 3,
@@ -287,7 +291,9 @@
           "crystals": 30,
           "skillPoints": 2,
           "xp": 60
-        }
+        },
+        "def": 22,
+        "mdef": 22
       }
     ],
     "4": [
@@ -375,7 +381,7 @@
       "title": "Победитель Путаника · 3 класс",
       "trophy": "cape",
       "desc": "Огромный клубок фиолетовых нитей с карандашами и вопросительными знаками. Путает ответы и задания.",
-      "hp": 1000,
+      "hp": 1800,
       "questions": 15,
       "needCorrect": 11,
       "timeSec": 30,
@@ -401,7 +407,9 @@
           "value": 5,
           "text": "На ответ на 5 секунд меньше."
         }
-      ]
+      ],
+      "def": 28,
+      "mdef": 22
     },
     "4": {
       "id": "gromadon",

@@ -59,6 +59,10 @@ function clearFightChrome(){
 function render(){
  const hash=location.hash||'';
  if(UI.battleEnded&&UI.battleHash&&hash===UI.battleHash)return;
+ const fightRoute=/^#\/(battle|w?mini|boss|wboss)\//.test(hash);
+ const liveFight=fightRoute&&document.body.classList.contains('infight')&&document.querySelector('#arena')&&!UI.battleEnded;
+ // Повторный render с тем же хешем не должен сбрасывать бой (стоп+новый beginTurn во время «Готовности» оставляет варианты disabled).
+ if(liveFight&&hash===shownHash)return;
  const leftFight=!!(UI.battleEnded&&UI.battleHash&&hash!==UI.battleHash);
  closeModal();$$('.overlay,.meteor,.whiteflash,.fly').forEach(x=>x.remove());if(UI.stopBattle)UI.stopBattle();
  clearFightChrome();
@@ -66,7 +70,7 @@ function render(){
  shownHash=hash;
  if(window.__skipStory&&S.storyFlush&&cur)S.storyFlush(cur);
  const h0=hash.replace(/^#\/?/,'').split('/');const nm0=h0[0]||'';
- if(cur&&S.storyPending&&!['story','new','who','parent'].includes(nm0)){const sid=S.storyPending(cur);if(sid){
+ if(cur&&S.storyPending&&!['story','new','who','parent'].includes(nm0)&&!liveFight){const sid=S.storyPending(cur);if(sid){
   S._storyRet=hash||'#/menu';
   UI.fleeing=true;
   try{if($('#app'))$('#app').innerHTML='';clearFightChrome()}catch(e){}
@@ -140,12 +144,13 @@ UI.importCode=async(code,done)=>{try{const s=await S.readCode(code);toast(`За�
 // ---------- главное меню ----------
 // «Начать»: только обязательные темы с заданиями; потом босс (если открыт и ждать не надо), иначе карта
 function startTarget(s){const g=s.grade;const cores=(S.coreSubjects&&S.coreSubjects(g))||['math'];
- for(const sub of cores){const list=S.topicsOf(g,sub)||[];if(!list.length)continue;
+ const openSub=sub=>!S.subjectOpen||S.subjectOpen(s,sub,g);
+ for(const sub of cores){if(!openSub(sub))continue;const list=S.topicsOf(g,sub)||[];if(!list.length)continue;
   const nt=list.find(t=>!t.bonus&&S.topicReady(t)&&!S.isPassed(s,t.id)&&S.topicAvailable(s,t));
   if(nt)return{nt,sub,href:'#/lesson/'+nt.id}}
  const bs=S.bossState(s,g);
  if(bs.open&&!bs.defeated&&!bs.wait)return{boss:true,href:'#/boss/'+g};
- for(const sub of cores){if(!S.subjectDone(s,g,sub))return{href:S.mapHref(g,sub),sub}}
+ for(const sub of cores){if(!openSub(sub))continue;if(!S.subjectDone(s,g,sub))return{href:S.mapHref(g,sub),sub}}
  return{href:S.mapHref(g,'math')}}
 route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.passedCount(s,s.grade),tot=S.reqTopicsOf(s.grade).length||0;
  const tiles=[['🗺','Карта мира',S.mapHref(s.grade)],['✨','Путь мага и дерево','#/hero'],['🎒','Сумка и лавка','#/items'],['🔮','Магия','#/spells'],['📖','Бестиарий','#/bestiary'],['🎁','Желания','#/wishes'],['🏆','Рейтинг','#/rating'],['🛡','Профиль','#/profile'],['🏫','Класс и предмет','#/home'],['👥','Сменить ученика','#/who'],['🔒','Кабинет родителя','#/parent']];
@@ -163,17 +168,22 @@ function worldSubjects(grade){const W=window.SZ_WORLD;if(!W||!W.subjects)return[
 function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length,bp=S.bonusPassed(s,g);
  const ic={math:'➗',russian:'📜',reading:'📖',literature:'📚',world:'🌿',english:'🔤',art:'🎨',music:'🎵',tech:'🔧',finance:'💰',history:'🏛',geo:'🌍',bio:'🌱'};
  return list.map(sub=>{
+  const open=!S.subjectOpen||S.subjectOpen(s,sub.id,g);
   if(sub.id==='math'){
     const href=g===5?`#/wmap/math/5`:`#/map/${g}`;
     const tot5=g===5?S.reqTopicsOf(5,'math').length:tot;
     const p5=g===5?S.topicsOf(5,'math').filter(tt=>S.isPassed(s,tt.id)&&!tt.bonus).length:p;
     const bar=tot5?`<div class="bar xp"><b style="width:${Math.round(100*(tot5?p5/tot5:0))}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${p5} из ${tot5} обязательных${g!==5&&bp?` · бонусных ${bp}`:''}</div>`:`<div class="sub" style="margin-top:6px">курс ещё наполняется</div>`;
-    return `<a href="${href}" class="win gold center" style="text-decoration:none;color:inherit;margin:0"><div style="font-size:46px">${ic.math}</div><h3>Математика</h3>${bar}</a>`;
+    return `<a href="${href}" class="win gold center" style="text-decoration:none;color:inherit;margin:0" data-sub="math"><div style="font-size:46px">${ic.math}</div><h3>Математика</h3>${bar}</a>`;
+  }
+  const hint=S.subjectOpenHint?S.subjectOpenHint(s,sub.id,g):'Этот предмет откроется по сюжету.';
+  if(!open){
+    return `<div class="win center locked-sub" data-sub="${esc(sub.id)}" data-locked="1" style="margin:0;opacity:.72"><div style="font-size:46px">🔒</div><h3>${esc(sub.name)}</h3><div class="sub" style="margin-top:6px">${esc(hint)}</div></div>`;
   }
   const map=`#/wmap/${sub.id}/${g}`;
   const totS=S.reqTopicsOf(g,sub.id).length,pS=S.topicsOf(g,sub.id).filter(tt=>S.isPassed(s,tt.id)&&!tt.bonus).length;
   const bar=totS?`<div class="bar xp"><b style="width:${Math.round(100*pS/totS)}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${pS} из ${totS} обязательных</div>`:'<div class="sub" style="margin-top:6px">курс ещё наполняется</div>';
-  return `<a href="${map}" class="win center" style="text-decoration:none;color:inherit;margin:0"><div style="font-size:46px">${ic[sub.id]||'📘'}</div><h3>${esc(sub.name)}</h3>${bar}</a>`;
+  return `<a href="${map}" class="win center" style="text-decoration:none;color:inherit;margin:0" data-sub="${esc(sub.id)}"><div style="font-size:46px">${ic[sub.id]||'📘'}</div><h3>${esc(sub.name)}</h3>${bar}</a>`;
  }).join('')}
 // ---------- класс и предмет ----------
 route('home',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;
@@ -195,7 +205,7 @@ const MINIOFF={3:[[-70,40],[62,-44],[-74,40]],4:[[66,40],[60,-48],[-74,40]]};
 let mapSel=null,ZOOM=null;
 const mapZoom=()=>ZOOM!=null?ZOOM:(innerWidth<=700?2:1);
 // карточка земли: темы и кнопка «Начать урок»
-function landModal(g,l){const s=cur;if(!S.D.lands||!S.D.lands[g]||!S.D.lands[g][l]){if(S.mapHref) UI.go(S.mapHref(g,'math'));return}if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();S._storyRet=(S.mapHref&&S.mapHref(g))||('#/map/'+g);UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lp=S.landProgress?S.landProgress(s,g,l):null;const lt=(lp&&lp.req)?S.landTopics(g,l):S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=(lp?lp.done:req.filter(t=>S.isPassed(s,t.id)).length);
+function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math',g,l)){const sid=S.storyPending&&S.storyPending(s);if(sid){closeModal();S._storyRet=(S.mapHref&&S.mapHref(g))||('#/map/'+g);UI.go('#/story/'+sid);return}}const L=S.D.lands[g][l];const lp=S.landProgress?S.landProgress(s,g,l):null;const lt=S.landTopics(g,l);const req=lt.filter(t=>!t.bonus);const done=(lp?lp.done:req.filter(t=>S.isPassed(s,t.id)).length);
  const nx=(lp&&lp.nx)||null;const first=(lp&&lp.first)||lt.find(t=>S.topicReady(t)&&S.topicAvailable(s,t));
  const allDone=lp?lp.allDone:(req.length>0&&req.every(t=>S.isPassed(s,t.id)));
  const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${!av&&!ok?'off':''}" data-mtopic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
@@ -214,17 +224,37 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
  const st=lands.map((L,i)=>{const req=S.landTopics(g,i).filter(t=>!t.bonus);const done=req.filter(t=>S.isPassed(s,t.id)).length;return{...L,count:req.length,done,state:S.landDone(s,g,i)?'done':(nt&&nt.land===i)||done>0?'cur':'todo'}});
  if(mapSel==null||mapSel.g!==g)mapSel={g,l:nt?nt.land:0};
  const sel=mapSel.l;const P=([x,y])=>`left:${x/10.24}%;top:${y/5.76}%`;
- const path='M'+POS.map(p=>p.join(',')).join(' L');
  const bs=S.bossState(s,g),mathDone=S.gradeDone(s,g),allDone=mathDone;
+ const graph=S.mapGraph(s,g,'math');
+ const coords={};POS.forEach((pt,i)=>{if(pt)coords['land:'+i]=pt});
+ coords.cboss=CLASSPOS;coords.sboss=SUBBOSSPOS;coords.tower=TOWER;
+ const miniPos={};
+ const minis=(S.MINI[g]||[]).map((mb,k)=>{const ms=S.miniState(s,mb);const last=POS[mb.lands[mb.lands.length-1]]||POS[0];const off=((MINIOFF[g]||MINIOFF[3]||[])[k]||[70,40]);const pos=[last[0]+off[0],last[1]+off[1]];miniPos['mini:'+mb.key]=pos;coords['mini:'+mb.key]=pos;return `<button class="mnode mini ${ms.defeated?'done':ms.open?'open':'locked'}" style="${P(pos)}" data-mini="${mb.key}" aria-label="${esc(mb.name)}" title="${esc(mb.name)}"><img src="${mb.img}" alt=""></button>`}).join('');
+ const ptOf=id=>coords[id];
+ const dJoin=(a,b)=>{const A=ptOf(a),B=ptOf(b);if(!A||!B)return '';return 'M'+A.join(',')+' L'+B.join(',')};
+ const drawn=new Set();
+ const mainParts=[];
+ graph.edges.filter(e=>e.kind==='main').forEach(e=>{const d=dJoin(e.from,e.to);if(d)mainParts.push(d)});
+ const sideParts=[];
+ graph.edges.filter(e=>e.kind==='side').forEach(e=>{
+   const key=[e.from,e.to].sort().join('|');
+   if(drawn.has(key))return;drawn.add(key);
+   const d=dJoin(e.from,e.to);if(d)sideParts.push(d);
+ });
+ const mid=(a,b)=>{const A=ptOf(a),B=ptOf(b);if(!A||!B)return null;return [(A[0]+B[0])/2,(A[1]+B[1])/2]};
+ const gates=graph.edges.filter(e=>e.kind==='main'&&e.gate&&!e.gate.open).map(e=>{
+   const m=mid(e.from,e.to);if(!m)return '';
+   return `<div class="map-gate" style="${P(m)}" title="${esc(e.gate.label||'ещё закрыто')}" aria-label="${esc(e.gate.label||'шлюз закрыт')}"><span class="lock" style="width:14px;height:16px"></span></div>`;
+ }).join('');
+ const routeSvg=`<svg class="route" viewBox="0 0 1024 576" preserveAspectRatio="none">${sideParts.map(d=>`<path class="route-side" d="${d}" fill="none"></path>`).join('')}${mainParts.map(d=>`<path class="route-main" d="${d}" fill="none"></path>`).join('')}</svg>`;
  const nodes=st.map((L,i)=>`<button class="mnode ${L.state} ${i===sel?'sel':''}" style="${P(POS[i])}" data-land="${i}" aria-label="${esc(L.name)}">${L.state==='done'?'✓':i+1}</button><div class="plaque ${L.state}" style="left:${POS[i][0]/10.24}%;top:calc(${POS[i][1]/5.76}% + ${i===8?-48:20}px)">${esc(L.name)} · ${L.done}/${L.count}</div>`).join('');
  const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length;
- const minis=(S.MINI[g]||[]).map((mb,k)=>{const ms=S.miniState(s,mb);const last=POS[mb.lands[mb.lands.length-1]]||POS[0];const off=((MINIOFF[g]||MINIOFF[3]||[])[k]||[70,40]);const pos=[last[0]+off[0],last[1]+off[1]];return `<button class="mnode mini ${ms.defeated?'done':ms.open?'open':'locked'}" style="${P(pos)}" data-mini="${mb.key}" aria-label="${esc(mb.name)}" title="${esc(mb.name)}"><img src="${mb.img}" alt=""></button>`}).join('');
  const L=st[sel];const lt=S.landTopics(g,sel);
  const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''} ${t.bonus?'bonus':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
  const mons=[...new Set(S.LAND_MON[g])];
  return top('map')+`<div class="mapwrap"><div class="a-map">
  <div class="zoom"><button class="btn sm" id="zout" aria-label="Уменьшить карту">−</button><button class="btn sm" id="zin" aria-label="Увеличить карту">+</button></div>
- <div class="mapscroll" id="mapscroll"><div class="map" id="map" style="--z:${mapZoom()}"><svg class="route" viewBox="0 0 1024 576" preserveAspectRatio="none"><path d="${path} L${BOSSPOS.join(',')}" stroke="#7a4b0c" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round" fill="none"/></svg>
+ <div class="mapscroll" id="mapscroll"><div class="map" id="map" style="--z:${mapZoom()}">${routeSvg}${gates}
   <div class="fog f1"></div><div class="fog f2"></div><div class="fog f3"></div><img class="airship" src="img/airship.png" style="left:53%;top:7%" alt="">
   ${nodes}${minis}
   <button class="mnode boss" style="${P(SUBBOSSPOS)}" data-sboss="1" aria-label="Босс предмета">☠</button><div class="plaque bossp" style="left:${SUBBOSSPOS[0]/10.24}%;top:calc(${SUBBOSSPOS[1]/5.76}% + 30px)">${esc((S.subjectBoss("math",g)||S.BOSS[g]||{}).home||"Босс предмета")} · босс предмета</div>
@@ -239,7 +269,10 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
   <div class="sub">Раздел: ${esc(lt[0].section)}</div>
   <ul class="menu topics" style="margin-top:6px">${items}</ul>
   <div class="sub" style="margin-top:6px">✦ доступна · ✓ пройдена · 📖 тема ещё наполняется, её отмечает родитель · 🔒 сначала предыдущие темы · ★ бонус: дополнительная тема, необязательная</div></div>
- <div class="win dark" style="font-size:14px"><div><span class="lg" style="background:#1f8a4b"></span> земля пройдена</div><div><span class="lg" style="background:#e0961e"></span> идём сейчас</div><div><span class="lg" style="background:#4a5170"></span> впереди</div><div><span class="lg" style="background:#7b2fbf"></span> мини-босс: в конце раздела</div><div><span class="lg" style="background:#5a1fa8"></span> босс класса: после всех обязательных тем</div><div><span class="lock" style="width:14px;height:16px"></span> олимпиада: после всех обязательных тем</div></div>
+ <div class="win dark" style="font-size:14px"><div><span class="lg" style="background:#1f8a4b"></span> земля пройдена</div><div><span class="lg" style="background:#e0961e"></span> идём сейчас</div><div><span class="lg" style="background:#4a5170"></span> впереди</div><div><span class="lg" style="background:#7b2fbf"></span> мини-босс: в конце раздела</div><div><span class="lg" style="background:#e0b139"></span> главный путь к боссу класса, всегда нарисован</div>
+<div><span class="lg" style="background:#7b4aa8"></span> боковая ветка: мини, босс предмета, башня</div>
+<div><span class="lock" style="width:14px;height:16px"></span> шлюз на пути: условие ещё не выполнено</div>
+<div><span class="lg" style="background:#5a1fa8"></span> босс класса: после всех обязательных тем четырёх предметов</div><div><span class="lock" style="width:14px;height:16px"></span> олимпиада: после всех обязательных тем</div></div>
  </div></div>`},
  (g)=>{g=+g||cur.grade;if(!S.hasIllustratedMap(g))return;$$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}landModal(g,l)});
   const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
@@ -269,16 +302,23 @@ let LS_={};
 window.__LS=LS_;
 window.addEventListener('hashchange',()=>{if(LS_.id&&location.hash!=='#/lesson/'+LS_.id){LS_={};window.__LS=LS_}});
 function uniqMake(gen,n,avoid){const out=[],seen=new Set(avoid||[]);if(!gen||!window.SZ_GEN)return out;
- for(let i=0;i<100&&out.length<n;i++){const it=GEN.make(gen);if(!it)break;const k=String(it.q)+'|'+String(it.a);if(seen.has(k))continue;seen.add(k);out.push(it)}return out}
+ for(let i=0;i<100&&out.length<n;i++){const it=GEN.make(gen);if(!it)break;const k=(S.qKey&&S.qKey(it))||(String(it.q)+'|'+String(it.a));if(seen.has(k))continue;seen.add(k);out.push(it)}return out}
 function startLessonState(t){const spec=S.lessonSpec(t)||{liveGen:t.gen,exampleCount:3,checkCount:3,examples:[],checks:[],explain:''};
- const avoid=[];const examples=(spec.examples&&spec.examples.length?spec.examples.slice(0,3):uniqMake(spec.liveGen||t.gen,spec.exampleCount||3,avoid)).map(x=>Object.assign({},x));
- examples.forEach(e=>avoid.push(String(e.q)+'|'+String(e.a)));
- const checks=(spec.checks&&spec.checks.length?spec.checks.slice(0,spec.checkCount||3):uniqMake(spec.liveGen||t.gen,spec.checkCount||3,avoid)).map(x=>Object.assign({},x));
+ const s=cur;const avoid=[];
+ const examples=(spec.examples&&spec.examples.length?spec.examples.slice(0,3):uniqMake(spec.liveGen||t.gen,spec.exampleCount||3,avoid)).map(x=>Object.assign({},x));
+ examples.forEach(e=>avoid.push((S.qKey&&S.qKey(e))||(String(e.q)+'|'+String(e.a))));
+ let checks;
+ if(spec.checks&&spec.checks.length)checks=spec.checks.slice(0,spec.checkCount||3).map(x=>Object.assign({},x));
+ else if(S.takeQuestion){checks=[];for(let i=0;i<(spec.checkCount||3);i++){const it=S.takeQuestion(s,t,avoid);if(!it)break;checks.push(it);avoid.push(S.qKey(it))}}
+ else checks=uniqMake(spec.liveGen||t.gen,spec.checkCount||3,avoid);
  LS_={id:t.id,phase:'explain',exI:0,chI:0,examples,checks,spec,miss:0,fb:null,done:false};window.__LS=LS_}
-function nextCheckLive(t){const spec=LS_.spec||{};if(spec.checks&&spec.checks.length)return;const avoid=LS_.checks.map(e=>String(e.q)+'|'+String(e.a));const n=uniqMake(spec.liveGen||t.gen,1,avoid)[0];if(n)LS_.checks[LS_.chI]=n}
+function nextCheckLive(t){const spec=LS_.spec||{};if(spec.checks&&spec.checks.length)return;const avoid=LS_.checks.map(e=>(S.qKey&&S.qKey(e))||(String(e.q)+'|'+String(e.a)));
+ const n=(S.takeQuestion&&S.takeQuestion(cur,t,avoid))||uniqMake(spec.liveGen||t.gen,1,avoid)[0];if(n)LS_.checks[LS_.chI]=n}
 
 route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Тема не найдена</div>';
  const s=cur,spec=S.lessonSpec(t),back=S.lessonBack(t),has=!!(spec||t.gen);
+ const subj=t.subject||t.subj||'math';
+ if(S.subjectOpen&&!S.subjectOpen(s,subj,t.grade)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,t.grade):'Этот предмет откроется по сюжету.';return top('lesson',{back:'#/home'})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no" data-locked-sub="${esc(subj)}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
  if(!S.topicReady(t))return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no">Эта тема ещё наполняется по программе. На карте она скрыта и не входит в счёт прохождения и в ворота босса класса.</div><p><a class="btn" href="${back}">На карту</a></p></div>`;
  if(!has)return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div>${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Материал для этой темы пока не подготовлен, поэтому урока и испытания в игре нет. Пройди тему в классе, родитель отметит её в кабинете.</div>${srcHtml(t)}<div style="margin-top:12px"><a class="btn" href="${back}">К карте</a></div></div>`;
  if(!S.topicAvailable(s,t))return top('lesson',{back})+`<div class="win">${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Эта тема откроется после предыдущих тем.</div><a class="btn" href="${back}" style="margin-top:10px">К карте</a></div>`;
@@ -343,7 +383,8 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
 
 
 route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash='#/wmap/'+subj+'/'+s.grade;return ''}
- g=s.grade;const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
+ g=s.grade;if(S.subjectOpen&&subj&&subj!=='math'&&!S.subjectOpen(s,subj,g)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,g):'Этот предмет откроется по сюжету.';const sub=(window.SZ_WORLD&&SZ_WORLD.subjects||[]).find(x=>x.id===subj);return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+`<div class="win"><div class="fb no" data-locked-sub="${esc(subj||'')}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
+ const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
  const sub=(W.subjects||[]).find(x=>x.id===subj);
  if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Карта этого курса ещё собирается.</div>';
  const lands=mp.lands||[];const topics=S.topicsOf(g,subj).filter(tt=>S.topicReady(tt));
@@ -367,9 +408,26 @@ route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&
  if(S.openLandStory){for(let i=0;i<lands.length;i++){const open=i===0||landDone(i-1);if(open&&!S.storySeen(s,'land:'+subj+':'+g+':'+i)){if(S.openLandStory(s,subj,g,i)){const sid=S.storyPending&&S.storyPending(s);if(sid){S._storyRet='#/wmap/'+subj+'/'+g;location.hash='#/story/'+sid;return ''}}break}}}
  const boss=mp.boss||{};const all=lands.every((_,i)=>landDone(i)||!topics.some(tt=>tt.land===i&&!tt.bonus));
  const bdef=!!(s.mini['sboss-'+subj+'-'+g]&&s.mini['sboss-'+subj+'-'+g].defeated);
+ const wg=S.mapGraph(s,g,subj);
+  const wpos=(mp.positions&&mp.positions.length>=lands.length)?mp.positions:lands.map((_,i)=>[80+((920/(Math.max(lands.length,1)))*i), 110]);
+  const wcoords={};wpos.forEach((pt,i)=>wcoords['land:'+i]=pt);
+  wcoords.cboss=[960,220];wcoords.sboss=[820,220];
+  (mp.minis||[]).forEach(m=>{const last=(m.lands&&m.lands[m.lands.length-1])||0;const base=wcoords['land:'+last]||[200,110];wcoords['mini:'+(m.key||m.id)]=[base[0],base[1]+80]});
+  const wJoin=(a,b)=>{const A=wcoords[a],B=wcoords[b];if(!A||!B)return '';return 'M'+A.join(',')+' L'+B.join(',')};
+  const wDrawn=new Set();
+  const wMain=wg.edges.filter(e=>e.kind==='main').map(e=>wJoin(e.from,e.to)).filter(Boolean);
+  const wSide=wg.edges.filter(e=>e.kind==='side').map(e=>{const k=[e.from,e.to].sort().join('|');if(wDrawn.has(k))return '';wDrawn.add(k);return wJoin(e.from,e.to)}).filter(Boolean);
+  const wMid=(a,b)=>{const A=wcoords[a],B=wcoords[b];if(!A||!B)return null;return [(A[0]+B[0])/2,(A[1]+B[1])/2]};
+  const wGates=wg.edges.filter(e=>e.kind==='main'&&e.gate&&!e.gate.open).map(e=>{const m=wMid(e.from,e.to);if(!m)return '';return `<div class="map-gate" style="left:${m[0]/10.24}%;top:${m[1]/2.8}%" title="${esc(e.gate.label||'ещё закрыто')}"><span class="lock" style="width:14px;height:16px"></span></div>`}).join('');
+  const wDots=Object.entries(wcoords).map(([id,pt])=>{
+    const lab=id==='cboss'?'♛':id==='sboss'?'☠':id.startsWith('mini')?'◆':(id.split(':')[1]*1+1);
+    return `<div class="wmap-dot" style="left:${pt[0]/10.24}%;top:${pt[1]/2.8}%">${lab}</div>`;
+  }).join('');
+  const wSvg=`<div class="wmap-path" aria-label="Путь от первой земли до босса класса"><svg class="route" viewBox="0 0 1024 280" preserveAspectRatio="none">${wSide.map(d=>`<path class="route-side" d="${d}" fill="none"></path>`).join('')}${wMain.map(d=>`<path class="route-main" d="${d}" fill="none"></path>`).join('')}</svg>${wGates}${wDots}<div class="sub">Сплошная линия: главный путь через земли к боссу класса. Пунктир: мини и босс предмета. Замок: шлюз ещё закрыт.</div></div>`;
  return top('map',{back:'#/home',title:(sub&&sub.name)||'Карта'})+`<div class="win" style="max-width:1100px;margin:20px auto">
   <div class="title-plate">${esc(sub?sub.name:'Курс')} · ${g} класс</div>
   <div class="sub">${topics.length?`Обязательных тем ${topics.filter(tt=>!tt.bonus&&S.isPassed(s,tt.id)).length} из ${topics.filter(tt=>!tt.bonus).length}.`:'Курс ещё наполняется. Готовые темы появятся здесь, неготовые скрыты.'}</div>
+  ${wSvg}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-top:12px">${cards}</div>
   <h3 style="margin-top:16px">Мини-боссы</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))">${minis||'<div class="sub">Нет</div>'}</div>
   <div class="win gold" style="margin-top:14px"><div class="title-plate">Босс предмета: ${esc(boss.name||boss.short||'')}</div>
@@ -432,7 +490,7 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const open=S.gradeDone(cur,g);co
  if(!packId){
   return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · Готовимся к олимпиаде · ${g} класс</div>
   ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. Здесь пачки задач в духе открытых олимпиадных архивов. В каждой пачке 8 задач, зачёт с 6 верными. Это наши формулировки после сверки типов.</div>
-   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${packs.map(pp=>{const rec=(cur.olymp||{})[pp.id]||{};return `<div class="win"><div class="title-plate">${esc(pp.title)}</div><div class="sub">По мотивам архива ${pp.yearHint}, группа ${pp.source.group}</div><div class="sub">${rec.passed?'пройдена · лучший результат '+(rec.best||0)+' из 8':'ещё не сдана'} · нужно ${pp.need} из 8</div><a class="btn gold" href="#/olymp/${g}/${pp.id}" style="margin-top:8px">${rec.passed?'Повторить':'Начать пачку'}</a></div>`}).join('')||'<div class="sub">Пачек для этого класса пока нет.</div>'}</div>`
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${packs.map(pp=>{const rec=(cur.olymp||{})[pp.id]||{};return `<div class="win"><div class="title-plate">${esc(pp.title)}</div><div class="sub">${rec.passed?'пройдена · лучший результат '+(rec.best||0)+' из 8':'ещё не сдана'} · нужно ${pp.need} из 8</div><a class="btn gold" href="#/olymp/${g}/${pp.id}" style="margin-top:8px">${rec.passed?'Повторить':'Начать пачку'}</a></div>`}).join('')||'<div class="sub">Пачек для этого класса пока нет.</div>'}</div>`
   :`<div style="font-size:18px"><span class="lock"></span> Башня откроется, когда будут пройдены все обязательные темы математики ${g} класса: сейчас ${S.passedCount(cur,g)} из ${S.reqTopicsOf(g).length}.</div>`}
   <div style="margin-top:14px"><a class="btn" href="${back}">Назад к карте</a></div></div>`}
  const pack=packs.find(pp=>pp.id===packId);if(!pack)return top('olymp',{back:'#/olymp/'+g})+'<div class="win">Пачка не найдена.</div>';

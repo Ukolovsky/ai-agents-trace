@@ -282,7 +282,7 @@
           ],
           "img": "assets/characters/minibosses/klyaksa.png",
           "keepArt": true,
-          "hp": 400,
+          "hp": 700,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
@@ -314,7 +314,9 @@
               "attack": "к обычному удару он почти нечувствителен"
             },
             "immuneLines": {}
-          }
+          },
+          "def": 14,
+          "mdef": 14
         },
         {
           "id": "vikhr",
@@ -328,7 +330,7 @@
           ],
           "img": "assets/characters/minibosses/vikhr.png",
           "keepArt": true,
-          "hp": 400,
+          "hp": 850,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
@@ -360,7 +362,9 @@
               "attack": "к обычному удару он почти нечувствителен"
             },
             "immuneLines": {}
-          }
+          },
+          "def": 18,
+          "mdef": 18
         },
         {
           "id": "grom",
@@ -374,7 +378,7 @@
           ],
           "img": "assets/characters/minibosses/grom.png",
           "keepArt": true,
-          "hp": 400,
+          "hp": 1000,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
@@ -406,7 +410,9 @@
               "attack": "к обычному удару он почти нечувствителен"
             },
             "immuneLines": {}
-          }
+          },
+          "def": 22,
+          "mdef": 22
         }
       ],
       "boss": {
@@ -416,7 +422,7 @@
         "home": "Топь Путаника",
         "img": "assets/characters/bosses/putanik.png",
         "keepArt": true,
-        "hp": 1000,
+        "hp": 1800,
         "questions": 15,
         "needCorrect": 11,
         "timeSec": 30,
@@ -444,7 +450,9 @@
             "attack": "к обычному удару он почти нечувствителен"
           },
           "immuneLines": {}
-        }
+        },
+        "def": 28,
+        "mdef": 22
       },
       "positions": null,
       "keepLayout": true,
@@ -950,42 +958,50 @@
         {
           "name": "Бухта Букв",
           "mon": "chernilnik",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Сад Слогов",
           "mon": "slogun",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Мост Корней",
           "mon": "korneship",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Двор Падежей",
           "mon": "padezhik",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         },
         {
           "name": "Роща Родов",
           "mon": "rodunya",
-          "i": 4
+          "i": 4,
+          "keepArt": true
         },
         {
           "name": "Гавань Глаголов",
           "mon": "glagolsh",
-          "i": 5
+          "i": 5,
+          "keepArt": true
         },
         {
           "name": "Улица Предложений",
           "mon": "tochkar",
-          "i": 6
+          "i": 6,
+          "keepArt": true
         },
         {
           "name": "Башня Изложения",
           "mon": "izlaga",
-          "i": 7
+          "i": 7,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -1000,6 +1016,7 @@
             2
           ],
           "img": "assets/characters/minibosses/bukvoed.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -1048,6 +1065,7 @@
             7
           ],
           "img": "assets/characters/minibosses/zapyatuk.png",
+          "keepArt": true,
           "hp": 430,
           "questions": 8,
           "needCorrect": 6,
@@ -1087,6 +1105,7 @@
         "short": "Скрижальник",
         "home": "Башня Изложения",
         "img": "assets/characters/bosses/kanakin.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -1664,32 +1683,38 @@
         {
           "name": "Поляна Сказок",
           "mon": "skazochnik",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Тропа Басен",
           "mon": "basnopis",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Река Рассказов",
           "mon": "rasskazik",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Сад Стихов",
           "mon": "rifmovik",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         },
         {
           "name": "Мост Жанров",
           "mon": "zhanrovik",
-          "i": 4
+          "i": 4,
+          "keepArt": true
         },
         {
           "name": "Дом Авторов",
           "mon": "avtorik",
-          "i": 5
+          "i": 5,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -1704,6 +1729,7 @@
             2
           ],
           "img": "assets/characters/minibosses/bayun.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -1750,6 +1776,7 @@
             5
           ],
           "img": "assets/characters/minibosses/strokar.png",
+          "keepArt": true,
           "hp": 430,
           "questions": 8,
           "needCorrect": 6,
@@ -1789,6 +1816,7 @@
         "short": "Книговей",
         "home": "Дом Авторов",
         "img": "assets/characters/bosses/klimar.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -2318,42 +2346,50 @@
         {
           "name": "Луг Природы",
           "mon": "travnik",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Пруд Живых",
           "mon": "prudik",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Поле Почвы",
           "mon": "pochvun",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Город Человека",
           "mon": "semeyka",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         },
         {
           "name": "Мастерская Дела",
           "mon": "masterok",
-          "i": 4
+          "i": 4,
+          "keepArt": true
         },
         {
           "name": "Рынок Обмена",
           "mon": "torgik",
-          "i": 5
+          "i": 5,
+          "keepArt": true
         },
         {
           "name": "Дом Здоровья",
           "mon": "zdorovik",
-          "i": 6
+          "i": 6,
+          "keepArt": true
         },
         {
           "name": "Карта Края",
           "mon": "kraeved",
-          "i": 7
+          "i": 7,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -2368,6 +2404,7 @@
             2
           ],
           "img": "assets/characters/minibosses/listun.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -2416,6 +2453,7 @@
             7
           ],
           "img": "assets/characters/minibosses/bytovik.png",
+          "keepArt": true,
           "hp": 430,
           "questions": 8,
           "needCorrect": 6,
@@ -2455,6 +2493,7 @@
         "short": "Крайник",
         "home": "Карта Края",
         "img": "assets/characters/bosses/pleshak.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -2794,27 +2833,32 @@
         {
           "name": "Бухта Hello",
           "mon": "hellion",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Сад Цветов-Слов",
           "mon": "colorik",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Двор Семьи",
           "mon": "familyx",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Школа Toys",
           "mon": "toyman",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         },
         {
           "name": "Площадь Food",
           "mon": "yummyx",
-          "i": 4
+          "i": 4,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -2831,6 +2875,7 @@
             4
           ],
           "img": "assets/characters/minibosses/repeatik.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -2873,6 +2918,7 @@
         "short": "Буквофон",
         "home": "Площадь Food",
         "img": "assets/characters/bosses/spotly.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -3298,22 +3344,26 @@
         {
           "name": "Мастерская Пятна",
           "mon": "pyatnik",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Сад Линий",
           "mon": "linijka",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Двор Узора",
           "mon": "uzorik",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Галерея Жанров",
           "mon": "zhanrosh",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -3329,6 +3379,7 @@
             3
           ],
           "img": "assets/characters/minibosses/akvarel.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -3371,6 +3422,7 @@
         "short": "Красочник",
         "home": "Галерея Жанров",
         "img": "assets/characters/bosses/nemen.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -3772,22 +3824,26 @@
         {
           "name": "Двор Мены",
           "mon": "menatik",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Мастерская Чекана",
           "mon": "chekanik",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Порт Номиналов",
           "mon": "nominal",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Дом Копилки",
           "mon": "kopilkin",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -3803,6 +3859,7 @@
             3
           ],
           "img": "assets/characters/minibosses/schetovod.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -3845,6 +3902,7 @@
         "short": "Копильник",
         "home": "Дом Копилки",
         "img": "assets/characters/bosses/fedinor.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -4088,22 +4146,26 @@
         {
           "name": "Мастерская Бумаги",
           "mon": "bumazhka",
-          "i": 0
+          "i": 0,
+          "keepArt": true
         },
         {
           "name": "Стол Ткани",
           "mon": "tkachik",
-          "i": 1
+          "i": 1,
+          "keepArt": true
         },
         {
           "name": "Двор Природы-Дела",
           "mon": "prirodell",
-          "i": 2
+          "i": 2,
+          "keepArt": true
         },
         {
           "name": "Уголок Конструктора",
           "mon": "vintik",
-          "i": 3
+          "i": 3,
+          "keepArt": true
         }
       ],
       "minis": [
@@ -4119,6 +4181,7 @@
             3
           ],
           "img": "assets/characters/minibosses/sborik.png",
+          "keepArt": true,
           "hp": 350,
           "questions": 8,
           "needCorrect": 6,
@@ -4161,6 +4224,7 @@
         "short": "Конструстраж",
         "home": "Уголок Конструктора",
         "img": "assets/characters/bosses/luttsa.png",
+        "keepArt": true,
         "hp": 1000,
         "questions": 15,
         "needCorrect": 11,
@@ -11019,6 +11083,7 @@
         "world"
       ],
       "img": "assets/characters/bosses/smotritel.png",
+      "keepArt": true,
       "hp": 3600,
       "questions": 16,
       "needCorrect": 12,
@@ -11044,7 +11109,55 @@
         "resistLines": {},
         "immuneLines": {}
       },
-      "desc": "Босс класса. В бой идут до четырёх героев основных предметов."
+      "desc": "Босс класса. В бой идут до четырёх героев основных предметов.",
+      "phases": [
+        {
+          "name": "Взор математики",
+          "below": 1,
+          "effect": "none",
+          "weakTo": [
+            "lightning"
+          ],
+          "resist": [],
+          "text": "Слаб к молнии математики Люмика."
+        },
+        {
+          "name": "Свет правила",
+          "below": 0.66,
+          "effect": "shuffle",
+          "weakTo": [
+            "light"
+          ],
+          "resist": [
+            "lightning"
+          ],
+          "text": "Слаб к свету русского языка Миры, к прежней слабости уже устойчив."
+        },
+        {
+          "name": "Ветер сюжета",
+          "below": 0.33,
+          "effect": "time_minus",
+          "value": 5,
+          "weakTo": [
+            "wind"
+          ],
+          "resist": [
+            "light"
+          ],
+          "text": "Слаб к ветру Киры, к прежней слабости уже устойчив."
+        }
+      ],
+      "riteNeedStage": 3,
+      "crystals": 150,
+      "skillPoints": 6,
+      "xp": 300,
+      "trophy": "smotritel_mat",
+      "title": "Класс собран · 3",
+      "def": 32,
+      "mdef": 28,
+      "riteNeed": {
+        "stageId": "mage"
+      }
     },
     "4": {
       "id": "krugovert",
@@ -11085,7 +11198,49 @@
         },
         "immuneLines": {}
       },
-      "desc": "Босс класса. В бой идут до четырёх героев основных предметов."
+      "desc": "Босс класса. В бой идут до четырёх героев основных предметов.",
+      "phases": [
+        {
+          "name": "Взор математики",
+          "below": 1,
+          "effect": "none",
+          "weakTo": [
+            "lightning"
+          ],
+          "resist": [],
+          "text": "Слаб к молнии математики Люмика."
+        },
+        {
+          "name": "Свет правила",
+          "below": 0.66,
+          "effect": "shuffle",
+          "weakTo": [
+            "light"
+          ],
+          "resist": [
+            "lightning"
+          ],
+          "text": "Слаб к свету русского языка Миры, к прежней слабости уже устойчив."
+        },
+        {
+          "name": "Ветер сюжета",
+          "below": 0.33,
+          "effect": "time_minus",
+          "value": 5,
+          "weakTo": [
+            "wind"
+          ],
+          "resist": [
+            "light"
+          ],
+          "text": "Слаб к ветру Киры, к прежней слабости уже устойчив."
+        }
+      ],
+      "riteNeedStage": 6,
+      "riteNeed": {
+        "stageId": "senior-mage"
+      },
+      "trophy": "pechat_goda"
     },
     "5": {
       "id": "stupeniar",
@@ -11126,7 +11281,51 @@
         },
         "immuneLines": {}
       },
-      "desc": "Босс класса. В бой идут до четырёх героев основных предметов."
+      "desc": "Босс класса. В бой идут до четырёх героев основных предметов.",
+      "phases": [
+        {
+          "name": "Взор математики",
+          "below": 1,
+          "effect": "none",
+          "weakTo": [
+            "lightning"
+          ],
+          "resist": [],
+          "text": "Слаб к молнии математики Люмика."
+        },
+        {
+          "name": "Свет правила",
+          "below": 0.66,
+          "effect": "shuffle",
+          "weakTo": [
+            "light"
+          ],
+          "resist": [
+            "lightning"
+          ],
+          "text": "Слаб к свету русского языка Миры, к прежней слабости уже устойчив."
+        },
+        {
+          "name": "Ветер сюжета",
+          "below": 0.33,
+          "effect": "time_minus",
+          "value": 5,
+          "weakTo": [
+            "wind"
+          ],
+          "resist": [
+            "light"
+          ],
+          "text": "Слаб к ветру Киры, к прежней слабости уже устойчив."
+        }
+      ],
+      "riteNeedStage": 8,
+      "riteNeed": {
+        "type": "subjectBoss",
+        "grade": 5,
+        "subject": "math"
+      },
+      "trophy": "stupeniar_mat"
     }
   },
   "rareGuest": {

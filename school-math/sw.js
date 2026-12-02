@@ -1,0 +1,51 @@
+/* Офлайн-кэш Школы знаний. После первой загрузки оболочка и ресурсы открываются без сети.
+   Прогресс остаётся в localStorage. Запросы к облаку этим кэшем не подменяются. */
+const CACHE='sz-offline-v2';
+const PRECACHE=["./", "./index.html", "./favicon.svg", "./assets/site.css", "./assets/data.js", "./data/game-data.js", "./assets/world.js", "./data/cloud-flag.js", "./data/supabase-config.js", "./assets/gen.js", "./assets/lessons.js", "./assets/banks.js", "./data/shelves.js", "./assets/gen-banks.js", "./assets/olymp.js", "./assets/story.js", "./assets/core.js", "./assets/cloud.js", "./assets/auth.js", "./assets/app.js", "./assets/sfx.js", "./assets/battle.js", "./assets/screens.js", "./assets/story-ui.js"];
+
+self.addEventListener('install', event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await cache.addAll(PRECACHE);
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+function sameOrigin(url){
+  try{return new URL(url, self.location.href).origin===self.location.origin}catch(e){return false}
+}
+function isCloud(url){
+  return /supabase\.co|supabase\.in|functions\/v1/i.test(url);
+}
+
+self.addEventListener('fetch', event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  if(!sameOrigin(req.url)||isCloud(req.url))return;
+  event.respondWith((async()=>{
+    try{
+      const net=await fetch(req);
+      if(net&&net.ok){
+        const cache=await caches.open(CACHE);
+        cache.put(req, net.clone());
+      }
+      return net;
+    }catch(err){
+      const hit=await caches.match(req,{ignoreSearch:true});
+      if(hit)return hit;
+      if(req.mode==='navigate'){
+        const shell=await caches.match('./index.html',{ignoreSearch:true})||await caches.match('./');
+        if(shell)return shell;
+      }
+      throw err;
+    }
+  })());
+});

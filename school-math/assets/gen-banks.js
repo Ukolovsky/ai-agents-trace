@@ -70,11 +70,13 @@ add('m5_dec_add','Десятичные дроби складывают и выч
   let x=a,y=b,r=Math.round((a+b)*10)/10,sign='+';
   if(sub){if(a<b){x=b;y=a}r=Math.round((x-y)*10)/10;sign='−'}
   const fx=String(x).replace('.',','),fy=String(y).replace('.',','),fr=String(r).replace('.',',');
+  const sameNum=(p,q)=>{const A=String(p).replace(',','.').replace(/ /g,''),B=String(q).replace(',','.').replace(/ /g,'');return A===B||(/^-?\d+(\.\d+)?$/.test(A)&&/^-?\d+(\.\d+)?$/.test(B)&&Number(A)===Number(B))};
   const noComma=String(Math.round(r*10));
-  const shift=fr.includes(',')?(fr.split(',')[0]+fr.split(',')[1]+'0'):(fr+',0');
-  const other=String(Math.round((x+y)*10)/10).replace('.',',');
-  const wrong=[noComma, fx===fr?fy:fx, other===fr?shift:other].filter((s,i,arr)=>s!==fr&&arr.indexOf(s)===i);
-  while(wrong.length<3){const z=String(Math.round((r+1+wrong.length)*10)/10).replace('.',',');if(!wrong.includes(z)&&z!==fr)wrong.push(z);else wrong.push('0,'+(wrong.length+1))}
+  const shift=fr.includes(',')?(fr.split(',')[0]+fr.split(',')[1]+'0'):(String(Math.round((r+1)*10)/10).replace('.',','));
+  const other=String(Math.round((sub?x+y:Math.abs(x-y))*10)/10).replace('.',',');
+  const wrong=[noComma, fx===fr?fy:fx, other].filter((s,i,arr)=>!sameNum(s,fr)&&arr.indexOf(s)===i);
+  let k=1;while(wrong.length<3&&k<30){const z=String(Math.round((r+k)*10)/10).replace('.',',');k++;if(!wrong.includes(z)&&!sameNum(z,fr))wrong.push(z)}
+  k=1;while(wrong.length<3){const z='0,'+k;k++;if(!wrong.includes(z)&&!sameNum(z,fr))wrong.push(z)}
   return mk(`${fx} ${sign} ${fy} = ?`,fr,wrong.slice(0,3),`Действие столбиком, запятая под запятой. Результат ${fr}.`);
 });
 add('m5_percent','Процент это сотая часть. 1% = 1/100. Чтобы найти p процентов от числа, число умножают на p и делят на 100.',()=>{

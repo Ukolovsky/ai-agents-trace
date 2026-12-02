@@ -81,7 +81,8 @@
         "acc": 8
       },
       "price": 0,
-      "cond": "выдан на старте"
+      "cond": "выдан на старте",
+      "shopTier": "start"
     },
     {
       "id": "staff2",
@@ -92,7 +93,9 @@
         "power": 9
       },
       "price": 50,
-      "ability": "doubleBeam"
+      "ability": "doubleBeam",
+      "retired": true,
+      "cond": "больше не продаётся; если уже куплен, остаётся"
     },
     {
       "id": "staff3",
@@ -104,8 +107,13 @@
       },
       "price": 120,
       "ability": "starfallPlus",
-      "cond": "после 3-й пройденной земли",
-      "needLands": 3
+      "cond": "лавка после первого мини математики 4 класса",
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      }
     },
     {
       "id": "hat1",
@@ -116,7 +124,8 @@
         "mp": 3
       },
       "price": 25,
-      "ability": "attention"
+      "ability": "attention",
+      "shopTier": "start"
     },
     {
       "id": "hat2",
@@ -127,7 +136,14 @@
         "mp": 6
       },
       "price": 60,
-      "ability": "clearMind"
+      "ability": "clearMind",
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса"
     },
     {
       "id": "band1",
@@ -138,7 +154,8 @@
         "time": 5
       },
       "price": 25,
-      "ability": "secondChance"
+      "ability": "secondChance",
+      "shopTier": "start"
     },
     {
       "id": "band2",
@@ -149,18 +166,26 @@
         "time": 10
       },
       "price": 60,
-      "ability": "hourglass"
+      "ability": "hourglass",
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса"
     },
     {
       "id": "robe1",
-      "name": "Мантия",
+      "name": "Мантия ученика",
       "ic": "🧥",
       "slot": "body",
       "stats": {
         "hp": 10
       },
       "price": 30,
-      "ability": "fortitude"
+      "ability": "fortitude",
+      "shopTier": "start"
     },
     {
       "id": "robe2",
@@ -171,7 +196,14 @@
         "hp": 20
       },
       "price": 70,
-      "ability": "errorShield"
+      "ability": "errorShield",
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса"
     },
     {
       "id": "book",
@@ -191,7 +223,14 @@
       "slot": "accessory",
       "stats": {},
       "price": 60,
-      "ability": "shield"
+      "ability": "shield",
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса"
     },
     {
       "id": "streakglass",
@@ -201,7 +240,8 @@
       "stats": {},
       "price": 30,
       "cond": "раз в неделю сохраняют серию дней, если один день пропущен",
-      "streakSave": true
+      "streakSave": true,
+      "shopTier": "start"
     },
     {
       "id": "cape",
@@ -214,7 +254,8 @@
       },
       "price": null,
       "cond": "трофей за победу над Путаником",
-      "trophy": true
+      "trophy": true,
+      "shopTier": "trophy"
     },
     {
       "id": "crown",
@@ -228,7 +269,8 @@
       "price": null,
       "ability": "shield",
       "cond": "трофей за победу над Громадоном",
-      "trophy": true
+      "trophy": true,
+      "shopTier": "trophy"
     },
     {
       "id": "staff_heat",
@@ -241,7 +283,8 @@
       },
       "price": null,
       "trophy": true,
-      "ability": null
+      "ability": null,
+      "shopTier": "trophy"
     },
     {
       "id": "staff_frost",
@@ -254,7 +297,193 @@
       },
       "price": null,
       "trophy": true,
-      "ability": null
+      "ability": null,
+      "shopTier": "trophy"
+    },
+    {
+      "id": "staff_path",
+      "name": "Посох тропы",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 9,
+        "acc": 8
+      },
+      "price": 80,
+      "ability": "doubleBeam",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после Плясуна Кляксы"
+    },
+    {
+      "id": "hat_path",
+      "name": "Обруч тропы",
+      "ic": "🎗️",
+      "slot": "head",
+      "stats": {
+        "mp": 4
+      },
+      "price": 55,
+      "ability": "clearMind",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после Плясуна Кляксы"
+    },
+    {
+      "id": "band_path",
+      "name": "Браслет тропы",
+      "ic": "📿",
+      "slot": "hand",
+      "stats": {
+        "time": 7
+      },
+      "price": 50,
+      "ability": "hourglass",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после Плясуна Кляксы"
+    },
+    {
+      "id": "robe_path",
+      "name": "Плащ тропы",
+      "ic": "🧥",
+      "slot": "body",
+      "stats": {
+        "hp": 15
+      },
+      "price": 70,
+      "ability": "fortitude",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после Плясуна Кляксы"
+    },
+    {
+      "id": "pendant_path",
+      "name": "Кулон тропы",
+      "ic": "🧿",
+      "slot": "accessory",
+      "stats": {},
+      "price": 60,
+      "ability": "shield",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после Плясуна Кляксы"
+    },
+    {
+      "id": "staff_year5",
+      "name": "Посох пятой ступени",
+      "ic": "🌟",
+      "slot": "weapon",
+      "stats": {
+        "power": 16,
+        "acc": 10
+      },
+      "price": 140,
+      "ability": "starfallPlus",
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса"
+    },
+    {
+      "id": "hat_year5",
+      "name": "Обруч пятой ступени",
+      "ic": "⭐",
+      "slot": "head",
+      "stats": {
+        "mp": 8
+      },
+      "price": 100,
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      }
+    },
+    {
+      "id": "band_year5",
+      "name": "Браслет пятой ступени",
+      "ic": "⌚",
+      "slot": "hand",
+      "stats": {
+        "time": 12
+      },
+      "price": 100,
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      }
+    },
+    {
+      "id": "robe_year5",
+      "name": "Мантия пятой ступени",
+      "ic": "🌌",
+      "slot": "body",
+      "stats": {
+        "hp": 24
+      },
+      "price": 110,
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      }
+    },
+    {
+      "id": "pendant_year5",
+      "name": "Кулон пятой ступени",
+      "ic": "🔮",
+      "slot": "accessory",
+      "stats": {
+        "mp": 6
+      },
+      "price": 100,
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      }
+    },
+    {
+      "id": "staff_w2",
+      "name": "Посох старших залов",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 18
+      },
+      "price": 200,
+      "wave": 2,
+      "shopTier": "wave2",
+      "cond": "задел волны 2, в игре не продаётся"
     }
   ],
   "shop": [
@@ -267,6 +496,11 @@
       "effect": {
         "type": "heal",
         "value": 50
+      },
+      "priceByGrade": {
+        "3": 5,
+        "4": 6,
+        "5": 7
       }
     },
     {
@@ -278,7 +512,9 @@
       "effect": {
         "type": "heal",
         "value": 90
-      }
+      },
+      "needMiniOwnGrade": true,
+      "cond": "после первого мини математики своего класса"
     },
     {
       "id": "ether",
@@ -309,7 +545,9 @@
       "desc": "После ошибки можно ответить ещё раз; в счёт верных идёт только первая попытка",
       "effect": {
         "type": "second"
-      }
+      },
+      "needMiniOwnGrade": true,
+      "cond": "после первого мини математики своего класса"
     }
   ],
   "starter": {
@@ -328,8 +566,9 @@
   },
   "timeCap": 15,
   "powerStones": {
-    "start": 3,
-    "everyLevels": 5
+    "start": 1,
+    "everyLevels": null,
+    "_doc": "1 камень на старте, плюс 1 за босса класса и редко за босса предмета. Старые сохранения не теряют уже занятые камни (stoneExtra)."
   },
   "wishesDefault": [
     {
@@ -379,6 +618,24 @@
       "id": "dust",
       "name": "Кристальная пыль",
       "from": "босс 4 класса"
+    },
+    {
+      "id": "smotritel_mat",
+      "name": "Осколок Смотрителя",
+      "ic": "👁",
+      "desc": "Трофей за победу над боссом класса 3. Материал для синтеза. Имя в ТЗ не задано, рабочее."
+    },
+    {
+      "id": "pechat_goda",
+      "name": "Печать года",
+      "ic": "🏛",
+      "desc": "Трофей за победу над боссом класса 4. Материал для синтеза ступени 5. Рабочее имя."
+    },
+    {
+      "id": "stupeniar_mat",
+      "name": "Осколок Ступениара",
+      "ic": "🌪",
+      "desc": "Трофей за победу над боссом класса 5. Материал. Рабочее имя."
     }
   ],
   "synth": [
