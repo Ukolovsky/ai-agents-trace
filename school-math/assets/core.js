@@ -64,7 +64,7 @@ function newStudent({name,crest,character,grade}){
 // приводит старые и импортированные сохранения к текущей схеме
 function normalize(s){if(!s)return s;
  if(!X.HEROES.find(h=>h.id===s.character))s.character=X.HEROES[0].id;
- if(!s.crystals||typeof s.crystals!=='object')s.crystals={balance:0,earned:0,history:[]};if(!Number.isFinite(s.crystals.balance)||s.crystals.balance<0)s.crystals.balance=0;if(!Array.isArray(s.crystals.history))s.crystals.history=[];
+ if(!s.crystals||typeof s.crystals!=='object')s.crystals={balance:0,earned:0,history:[]};if(!Number.isFinite(s.crystals.balance)||s.crystals.balance<0)s.crystals.balance=0;if(!Array.isArray(s.crystals.history))s.crystals.history=[];if(!Number.isFinite(s.crystals.peak)||s.crystals.peak<s.crystals.balance)s.crystals.peak=s.crystals.balance;s.workshop=s.workshop&&typeof s.workshop==='object'?s.workshop:{};
  s.mini=s.mini||{};s.boss=s.boss||{};s.stats=s.stats||{tests:0,perfect:0,threeStars:0};s.log=Array.isArray(s.log)?s.log:[];
  s.hero.aura=s.hero.aura||{};s.hero.titles=Array.isArray(s.hero.titles)?s.hero.titles:[];
  const sk=s.skills||{};s.skills={points:Number.isFinite(sk.points)?sk.points:0,ranks:sk.ranks&&typeof sk.ranks==='object'?sk.ranks:{}};s.spells=s.spells&&typeof s.spells==='object'?s.spells:{};s.spells.circle2=s.spells.circle2&&typeof s.spells.circle2==='object'?s.spells.circle2:{};
@@ -83,6 +83,7 @@ function normalize(s){if(!s)return s;
  migrateSubjectChain(s);
  migrateLooks(s);
  migrateStones(s);
+ if(window.SZW&&SZW.tick)SZW.tick(s);
  return s}
 const loadStudent=id=>normalize(LS.get(K.stu(id),null));
 function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}try{window.SZ_AUTH&&SZ_AUTH.scheduleSync&&SZ_AUTH.scheduleSync('save')}catch(e){}}
@@ -140,7 +141,7 @@ function monInfo(id){if(!id)return null;if(X.MON&&X.MON[id])return X.MON[id];con
 function companionSubject(c,g){if(!c)return '';if(+g===5&&c.id==='kira')return 'Литература и история';if(+g===5&&c.id==='shustrik')return 'География и биология';return c.subject||''}
 function companionShown(c,g){if(!c)return false;if(+g===5&&c.id==='elya')return false;return true}
 function companionLook(s,c){const looks=(c&&c.looks)||[{n:0,id:'base',img:c&&c.img,unlock:{type:'join'}}];let best=looks[0]||{img:c&&c.img};for(const L of looks){if(L.wave===2)continue;const u=L.unlock||{};if(u.type==='join'||u.type==='none'||!u.type){if(heroOpen(s,c.id))best=L;continue}if(u.type==='subjectBoss'&&subjectBossDefeated(s,u.subject,u.grade))best=L}return best}
-const reserved=s=>requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);
+const reserved=s=>{const wish=requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);const pig=(s.workshop&&s.workshop.piggy&&s.workshop.piggy.held)?Math.max(0,+s.workshop.piggy.amount||0):0;return wish+pig};
 const available=s=>Math.max(0,s.crystals.balance-reserved(s));
 function topicAvailable(s,t){if(app().settings.freeOrder)return true;const list=topicsOf(t.grade,t.subject||'math').filter(x=>!x.bonus&&topicReady(x)||x.id===t.id);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(topicReady(p)&&!isPassed(s,p.id))return false}return true}
 function nextTopic(s,g,subj){const c=topicsOf(g,subj).filter(t=>!isPassed(s,t.id)&&topicReady(t)&&topicAvailable(s,t));return c.find(t=>!t.bonus)||c[0]||null}
@@ -174,7 +175,7 @@ function touchStreak(s,ev){const t=today();if(s.streak.lastDay===t)return;const 
  s.streak.days=cont?s.streak.days+1:1;s.streak.lastDay=t;if(s.streak.days>1){const v=X.P.xp.streakDay;s.hero.xp+=v;ev.push({type:'streak',xp:v,days:s.streak.days})}
  const SP=X.P.skillPoints;if(s.streak.days%SP.streakEvery===0){s.skills.points+=SP.streakPoints;ev.push({type:'sp',n:SP.streakPoints,why:`${s.streak.days} дней подряд`})}}
 // баланс никогда не уходит в минус: трата больше баланса не проходит
-function addCrystals(s,n,reason){n=Math.round(+n||0);if(!Number.isFinite(s.crystals.balance)||s.crystals.balance<0)s.crystals.balance=0;if(n<0&&s.crystals.balance+n<0)return false;s.crystals.balance+=n;s.crystals.history.push({at:new Date().toISOString(),delta:n,reason});if(s.crystals.history.length>200)s.crystals.history=s.crystals.history.slice(-200);return true}
+function addCrystals(s,n,reason){n=Math.round(+n||0);if(!Number.isFinite(s.crystals.balance)||s.crystals.balance<0)s.crystals.balance=0;if(n<0&&s.crystals.balance+n<0)return false;s.crystals.balance+=n;if(!Number.isFinite(s.crystals.peak)||s.crystals.peak<s.crystals.balance)s.crystals.peak=s.crystals.balance;s.crystals.history.push({at:new Date().toISOString(),delta:n,reason});if(s.crystals.history.length>200)s.crystals.history=s.crystals.history.slice(-200);return true}
 function addSP(s,n,why,ev){if(!n)return;s.skills.points+=n;ev.push({type:'sp',n,why})}
 function grantItem(s,id,ev){if(s.inventory.owned.includes(id))return;const it=X.ITEMS.find(i=>i.id===id);if(!it)return;s.inventory.owned.push(id);if(!s.inventory.equipped[it.slot])s.inventory.equipped[it.slot]=id;ev.push({type:'item',item:it})}
 function grantTrophy(s,id,ev){if(!id)return;if(isMat(id)){s.inventory.mat=s.inventory.mat||{};s.inventory.mat[id]=(s.inventory.mat[id]||0)+1;const mat=(G.items.materials||[]).find(m=>m.id===id);ev.push({type:'mat',id,name:(mat&&mat.name)||id});return}grantItem(s,id,ev)}
@@ -510,6 +511,6 @@ function mapGraphAudit(graph,mode){
 window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
  isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,circle2Done,mapGraph,mapGraphAudit,circle2Ready,upgradeCircle2,grantTrophy,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,landProgress,nextStep,healLessonPass,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,nodeState,buyRank,
- finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,buy,canBuyEquip,buyEquip,equip,
+ finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
  sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
 })();

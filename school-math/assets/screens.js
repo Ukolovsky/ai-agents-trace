@@ -304,6 +304,14 @@ function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter
  <div class="win"><div class="title-plate">Бонусные темы</div><div class="sub">Это дополнительные темы. В игре они необязательные: босс, мини-боссы, следующие темы и олимпиада открываются без них, счётчики считают только обязательные темы. За бонусную тему ребёнок получает опыт и кристаллы как обычно.</div><ul class="menu">${S.D.topics.filter(t=>t.bonus).map(t=>`<li>★ ${t.grade} класс, тема ${t.n}: ${esc(t.topic)}<span class="r">${list.map(s=>esc(s.name)+(S.isPassed(s,t.id)?' ✓':' ·')).join(' ')}</span></li>`).join('')}</ul></div>
  <div class="win"><div class="title-plate">Темы без материала в игре</div><div class="sub">Для этих тем в игре нет урока и испытания: мы не выдумываем материал. Если ребёнок прошёл тему в классе, отметьте её, иначе босс класса не откроется. Темы с меткой ★ бонус необязательны.</div>
   <div style="overflow-x:auto"><table class="t"><tr><th>Тема</th>${list.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr>${nomat.map(t=>`<tr><td>${t.grade} класс, тема ${t.n}: ${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</td>${list.map(s=>`<td><input type="checkbox" data-man="${s.id}|${t.id}" ${S.isPassed(s,t.id)?'checked':''} aria-label="отметить"></td>`).join('')}</tr>`).join('')}</table></div></div>
+ <div class="win"><div class="title-plate">Мастерская Люмика</div>
+  <div class="sub">Короткие игры про примеры, дело и кристаллы. Родитель может выключить любую игру. Ф-2 «Копилка цели» трогает живой счёт только как временный резерв. Списания и резервы с пометкой «мастерская» видны в истории кристаллов ученика.</div>
+  ${list.map(s=>{const hist=(s.crystals.history||[]).filter(h=>String(h.reason||'').indexOf('мастерская')>=0).slice(-8).reverse();const pig=s.workshop&&s.workshop.piggy;const games=(window.SZW&&SZW.GAMES)||[];
+    return `<div style="margin-top:10px"><b>${esc(s.crest)} ${esc(s.name)}</b> · баланс ${s.crystals.balance}${s.crystals.peak!=null?`, максимум был ${s.crystals.peak}`:''}${pig&&pig.held?` · копилка ${pig.amount} кр. до ${esc(pig.until)}`:''}
+    <div class="sub">Игры:</div>
+    ${games.map(g=>`<label class="ws-opt"><input type="checkbox" data-wsoff="${s.id}|${g.id}" ${((window.SZW&&SZW.parentOff(g.id))?'checked':'')}> выключить ${esc(g.code)} · ${esc(g.name)}</label>`).join('')}
+    <div class="sub" style="margin-top:6px">История «мастерская»:</div>
+    ${hist.map(h=>`<div class="sub">${esc((h.at||'').slice(0,10))} · ${h.delta>0?'+':''}${h.delta} · ${esc(h.reason)}</div>`).join('')||'<div class="sub">Пока записей нет</div>'}</div>`}).join('')||'<div class="sub">Пока нет учеников</div>'}</div>
  <div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Сохранение и перенос прогресса</div>
   <div class="row" style="gap:10px"><button class="btn" id="expf">Скачать файл</button><label class="btn" style="margin:0;color:var(--txt)">Загрузить файл<input type="file" id="impf" accept=".json,application/json" hidden></label></div>
   <label for="codein">Код переноса (на другом устройстве)</label><textarea id="codein" placeholder="SZ1-..."></textarea><div class="row" style="gap:10px;margin-top:6px"><button class="btn sm" id="codego">Ввести код</button><button class="btn sm" id="codecopy">Копировать</button></div>
@@ -328,6 +336,7 @@ function mountParent(){const R=()=>UI.render();
  $('#codego').onclick=()=>UI.importCode($('#codein').value,R);
  $('#expf').onclick=()=>{dl(`shkola-znaniy-${S.today()}.json`,JSON.stringify(S.exportAll(),null,1));UI.toast('Файл сохранён')};
  $('#impf').onchange=e=>UI.importFile(e.target.files[0],R);
+ $$('[data-wsoff]').forEach(c=>c.onchange=()=>{const id=c.dataset.wsoff.split('|')[1];if(window.SZW&&SZW.setParentOff)SZW.setParentOff(id,c.checked);UI.toast(c.checked?'Игра выключена':'Игра снова доступна')});
  $('#free').onchange=e=>{const a=S.app();a.settings.freeOrder=e.target.checked;S.saveApp(a)};
  $('#snd').onchange=e=>{const a=S.app();a.settings.sound=e.target.checked;S.saveApp(a)};
  $('#chpin').onclick=()=>{const a=S.app();a.parentPinHash=null;S.saveApp(a);open=false;pin='';pin1=null;R()};

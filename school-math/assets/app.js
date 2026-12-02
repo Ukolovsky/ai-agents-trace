@@ -21,10 +21,10 @@ function stars(){const sky=document.createElement('div');sky.className='sky';for
 UI.go=h=>{if(location.hash===h)render();else location.hash=h};
 
 // куда ведёт «Назад» с каждого экрана
-const BACK={map:'#/menu',hero:'#/menu',items:'#/menu',spells:'#/menu',bestiary:'#/menu',profile:'#/menu',home:'#/menu'};
-const TITLES={menu:'Главное меню',map:'Карта мира',hero:'Путь мага',items:'Сумка и лавка',spells:'Магия',bestiary:'Бестиарий',profile:'Профиль',home:'Класс и предмет',lesson:'Урок',olymp:'Башня Мудрецов',boss:'Босс класса',mini:'Мини-босс',battle:'Бой'};
+const BACK={map:'#/menu',hero:'#/menu',items:'#/menu',spells:'#/menu',bestiary:'#/menu',profile:'#/menu',home:'#/menu',workshop:'#/menu'};
+const TITLES={menu:'Главное меню',map:'Карта мира',hero:'Путь мага',items:'Сумка и лавка',spells:'Магия',bestiary:'Бестиарий',profile:'Профиль',home:'Класс и предмет',lesson:'Урок',olymp:'Башня Мудрецов',boss:'Босс класса',mini:'Мини-босс',battle:'Бой',workshop:'Мастерская Люмика'};
 function top(active,o={}){const s=cur,L=S.levelOf(s).level,st=S.stageOf(s);
- const nav=[['menu','Меню','#/menu'],['map','Карта',S.mapHref(s.grade)],['hero','Путь мага','#/hero'],['items','Сумка и лавка','#/items'],['spells','Магия','#/spells'],['bestiary','Бестиарий','#/bestiary'],['wishes','Желания','#/wishes'],['rating','Рейтинг','#/rating'],['profile','Профиль','#/profile'],['home','Класс и предмет','#/home'],['who','Сменить ученика','#/who'],['parent','Кабинет родителя','#/parent']];
+ const nav=[['menu','Меню','#/menu'],['map','Карта',S.mapHref(s.grade)],['hero','Путь мага','#/hero'],['items','Сумка и лавка','#/items'],['spells','Магия','#/spells'],['bestiary','Бестиарий','#/bestiary'],['workshop','Мастерская','#/workshop'],['wishes','Желания','#/wishes'],['rating','Рейтинг','#/rating'],['profile','Профиль','#/profile'],['home','Класс и предмет','#/home'],['who','Сменить ученика','#/who'],['parent','Кабинет родителя','#/parent']];
  const back=o.back||BACK[active]||'#/menu';const title=o.title||TITLES[active]||'';
  return `<header class="topbar ${o.flee?'fighting':''}">${o.flee?`<button class="btn back flee" id="flee" data-to="${o.fleeTo||S.mapHref(s.grade)}" data-warn="${esc(o.warn||'')}">Сбежать</button>`:active==='menu'?`<a class="btn swap" id="swap" href="#/who">Сменить ученика</a>`:`<a class="btn back" id="back" href="${back}">Назад</a>`}
  <a class="logo" href="#/menu">Школа знаний</a><span class="ttl">${esc(title)}</span><span class="tag subj">Математика · ${s.grade} класс</span><span class="sp"></span>
@@ -153,7 +153,7 @@ function startTarget(s){const g=s.grade;const cores=(S.coreSubjects&&S.coreSubje
  for(const sub of cores){if(!openSub(sub))continue;if(!S.subjectDone(s,g,sub))return{href:S.mapHref(g,sub),sub}}
  return{href:S.mapHref(g,'math')}}
 route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.passedCount(s,s.grade),tot=S.reqTopicsOf(s.grade).length||0;
- const tiles=[['🗺','Карта мира',S.mapHref(s.grade)],['✨','Путь мага и дерево','#/hero'],['🎒','Сумка и лавка','#/items'],['🔮','Магия','#/spells'],['📖','Бестиарий','#/bestiary'],['🎁','Желания','#/wishes'],['🏆','Рейтинг','#/rating'],['🛡','Профиль','#/profile'],['🏫','Класс и предмет','#/home'],['👥','Сменить ученика','#/who'],['🔒','Кабинет родителя','#/parent']];
+ const tiles=[['🗺','Карта мира',S.mapHref(s.grade)],['✨','Путь мага и дерево','#/hero'],['🎒','Сумка и лавка','#/items'],['🔮','Магия','#/spells'],['📖','Бестиарий','#/bestiary'],['🔧','Мастерская Люмика','#/workshop'],['🎁','Желания','#/wishes'],['🏆','Рейтинг','#/rating'],['🛡','Профиль','#/profile'],['🏫','Класс и предмет','#/home'],['👥','Сменить ученика','#/who'],['🔒','Кабинет родителя','#/parent']];
  return top('menu')+`<div class="win menuhero"><img class="sprite idle" src="${heroImg(s)}" style="${heroCss(s)}" alt="">
   <div class="grow"><div class="title-plate">${esc(s.crest)} ${esc(s.name)} · ${s.grade} класс</div>
   <div class="say"><b>${heroName(s)}:</b> ${nt?`следующий урок: <i>${esc(nt.topic)}</i> (${esc(S.landName(nt))}${T.sub&&T.sub!=='math'?', следующий основной предмет':''}).`:T.boss?'четыре основных предмета пройдены. Пора к боссу класса.':'загляни на карту следующего предмета или к боссу класса.'}</div>
@@ -200,7 +200,7 @@ route('home',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;
 
 // ---------- карта мира ----------
 const POS=[[292,232],[232,150],[420,165],[565,238],[500,452],[880,380],[690,262],[745,345],[735,58],[752,462],[345,62]];
-const BOSSPOS=[150,400],SUBBOSSPOS=[150,400],CLASSPOS=[48,300],TOWER=[762,128];
+const BOSSPOS=[150,400],SUBBOSSPOS=[150,400],CLASSPOS=[48,300],TOWER=[762,128],WORKSHOP=[48,80];
 const MINIOFF={3:[[-70,40],[62,-44],[-74,40]],4:[[66,40],[60,-48],[-74,40]]};
 let mapSel=null,ZOOM=null;
 const mapZoom=()=>ZOOM!=null?ZOOM:(innerWidth<=700?2:1);
@@ -260,6 +260,7 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
   <button class="mnode boss" style="${P(SUBBOSSPOS)}" data-sboss="1" aria-label="Босс предмета">☠</button><div class="plaque bossp" style="left:${SUBBOSSPOS[0]/10.24}%;top:calc(${SUBBOSSPOS[1]/5.76}% + 30px)">${esc((S.subjectBoss("math",g)||S.BOSS[g]||{}).home||"Босс предмета")} · босс предмета</div>
   <button class="mnode boss classboss ${bs.open?'open':'locked'}" style="${P(CLASSPOS)}" data-boss="1" aria-label="Босс класса">♛</button><div class="plaque bossp" style="left:${CLASSPOS[0]/10.24}%;top:calc(${CLASSPOS[1]/5.76}% + 30px)">${esc(S.classBoss(g).home)} · босс класса</div>
   <button class="mnode tower ${allDone?'open':'locked'}" style="${P(TOWER)}" data-tower="1" aria-label="Башня Мудрецов">${allDone?'★':'<span class="lock" style="width:16px;height:20px"></span>'}</button><div class="plaque" style="left:${TOWER[0]/10.24}%;top:calc(${TOWER[1]/5.76}% + 22px)">Башня Мудрецов · олимпиада</div>
+  <button class="mnode workshop ${(window.SZW&&SZW.workshopOpen(s))?'open':'locked'}" style="${P(WORKSHOP)}" data-workshop="1" aria-label="Мастерская Люмика">⚒</button><div class="plaque" style="left:${WORKSHOP[0]/10.24}%;top:calc(${WORKSHOP[1]/5.76}% + 22px)">Мастерская Люмика</div>
  </div></div></div>
  <div class="win a-guards"><div class="title-plate">Стражи земель</div><div class="row" style="gap:14px;align-items:flex-end">${mons.map(m=>`<div style="display:flex;align-items:flex-end;gap:6px;font-size:13px"><img src="${S.MON[m].img}" style="height:64px" alt="">${S.MON[m].name}</div>`).join('')}
  <a class="btn sm" href="#/bestiary" style="margin-left:auto">Бестиарий</a></div></div>
@@ -278,7 +279,7 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
   const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
   if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}
   $$('[data-topic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.topic));
-  const db=$('[data-boss]');if(db)db.onclick=()=>UI.go('#/boss/'+g);const sb=$('[data-sboss]');if(sb)sb.onclick=()=>UI.go('#/wboss/math/'+g);$$('[data-mini]').forEach(b=>b.onclick=()=>UI.go('#/mini/'+b.dataset.mini));const tw=$('[data-tower]');if(tw)tw.onclick=()=>UI.go('#/olymp/'+g)});
+  const db=$('[data-boss]');if(db)db.onclick=()=>UI.go('#/boss/'+g);const sb=$('[data-sboss]');if(sb)sb.onclick=()=>UI.go('#/wboss/math/'+g);$$('[data-mini]').forEach(b=>b.onclick=()=>UI.go('#/mini/'+b.dataset.mini));const tw=$('[data-tower]');if(tw)tw.onclick=()=>UI.go('#/olymp/'+g);const ws=$('[data-workshop]');if(ws)ws.onclick=()=>{const st=cur;if(window.SZW&&SZW.workshopOpen(st))UI.go('#/workshop');else toast((window.SZW&&SZW.packHint(st,'ai'))||'Мастерская откроется после 5 обязательных тем математики.')};});
 function srcHtml(){return ''} // источники хранятся в данных, в интерфейсе не показываются
 UI.srcHtml=srcHtml;
 function topicModal(id){const s=cur,t=S.topic(id);const rec=s.topics[id]||{};const av=S.topicAvailable(s,t);
