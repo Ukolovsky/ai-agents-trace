@@ -150,7 +150,8 @@
       ],
       "weak": "письменное сложение, вычитание и умножение столбиком",
       "attack": 16,
-      "img": "assets/characters/monsters/tihonya.png"
+      "img": "assets/characters/monsters/tihonya.png",
+      "inflict": "slow"
     },
     "cheshuyka": {
       "name": "Дракончик Чешуйка",
@@ -179,7 +180,8 @@
       ],
       "weak": "умножение и деление на многозначное число",
       "attack": 18,
-      "img": "assets/characters/monsters/zvon.png"
+      "img": "assets/characters/monsters/zvon.png",
+      "inflict": "silence"
     }
   },
   "landGuards": {
@@ -268,7 +270,8 @@
           "xp": 60
         },
         "def": 18,
-        "mdef": 18
+        "mdef": 18,
+        "inflict": "confuse"
       },
       {
         "id": "grom",
@@ -293,7 +296,8 @@
           "xp": 60
         },
         "def": 22,
-        "mdef": 22
+        "mdef": 22,
+        "inflict": "silence"
       }
     ],
     "4": [
@@ -342,7 +346,8 @@
           "crystals": 30,
           "skillPoints": 2,
           "xp": 60
-        }
+        },
+        "inflict": "confuse"
       },
       {
         "id": "grom",
@@ -366,7 +371,8 @@
           "crystals": 30,
           "skillPoints": 2,
           "xp": 60
-        }
+        },
+        "inflict": "silence"
       }
     ]
   },

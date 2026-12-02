@@ -84,6 +84,7 @@ function normalize(s){if(!s)return s;
  migrateLooks(s);
  migrateStones(s);
  if(window.SZW&&SZW.tick)SZW.tick(s);
+ towerState(s);
  return s}
 const loadStudent=id=>normalize(LS.get(K.stu(id),null));
 function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}try{window.SZ_AUTH&&SZ_AUTH.scheduleSync&&SZ_AUTH.scheduleSync('save')}catch(e){}}
@@ -106,10 +107,10 @@ function stageOf(s){const got=earnedLookIds(s);let best=(X.STAGES&&X.STAGES[0])|
 function visibleStages(){return (X.STAGES||[]).filter(x=>x.wave!==2)}
 const xpNeed=L=>X.P.level.xpBase+X.P.level.xpPerLevel*L;
 function levelOf(s){let L=1,x=s.hero.xp;while(x>=xpNeed(L)){x-=xpNeed(L);L++}return{level:L,into:x,need:xpNeed(L)}}
-function itemStats(s){const r={power:0,mp:0,hp:0,time:0};for(const id of Object.values(s.inventory.equipped)){const it=X.ITEMS.find(i=>i.id===id);if(it)for(const k in it.stats)r[k]=(r[k]||0)+it.stats[k]}return r}
+function itemStats(s){const r={power:0,mp:0,hp:0,time:0,speed:0};for(const id of Object.values(s.inventory.equipped)){const it=X.ITEMS.find(i=>i.id===id);if(it&&it.stats)for(const k in it.stats)r[k]=(r[k]||0)+it.stats[k]}return r}
 // эффекты дерева профессий
 function skillMods(s){const r={};if(!X.TREE||!X.TREE.enabled)return r;for(const n of X.TREE.nodes){const k=(s.skills.ranks||{})[n.id]||0;for(let i=0;i<k&&i<n.ranks.length;i++){const e=n.ranks[i].effect;for(const t in e)r[t]=(r[t]||0)+e[t]}}return r}
-function stats(s){const L=levelOf(s).level,b=itemStats(s),B=X.P.baseStats,m=skillMods(s);return{level:L,hp:B.hp+B.hpPerLevel*L+b.hp+(m.hpBonus||0),mp:B.mp+B.mpPerLevel*L+b.mp+(m.mpBonus||0),power:B.power+B.powerPerLevel*L+b.power,time:Math.min(G.items.timeCap||15,b.time)}}
+function stats(s){const L=levelOf(s).level,b=itemStats(s),B=X.P.baseStats,m=skillMods(s);return{level:L,hp:B.hp+B.hpPerLevel*L+b.hp+(m.hpBonus||0),mp:B.mp+B.mpPerLevel*L+b.mp+(m.mpBonus||0),power:B.power+B.powerPerLevel*L+b.power,time:Math.min(G.items.timeCap||15,b.time),speed:b.speed||0}}
 const landDone=(s,g,l,subj)=>{const req=landTopics(g,l,subj).filter(t=>!t.bonus);return req.length>0&&req.every(t=>isPassed(s,t.id))};
 const gradeDone=(s,g)=>{const t=reqTopicsOf(g);return t.length>0&&t.every(x=>isPassed(s,x.id))};
 const readyTopicsOf=(g,subj)=>reqTopicsOf(g,subj).filter(t=>topicReady(t));
@@ -163,6 +164,12 @@ function activeAbilities(s){return new Set([...wornAbilities(s),...s.abilities.a
 function toggleAbility(s,id){const A=s.abilities;if(!A.learned.includes(id))return 'Способность ещё не выучена';const i=A.active.indexOf(id);if(i>=0){A.active.splice(i,1)}else{if(stonesUsed(s)+X.ABIL[id].stones>stonesOf(s))return 'Не хватает камней силы';A.active.push(id)}saveStudent(s);return null}
 // искры: 1 за верный ответ (2 за суперкрит) каждой способности надетых предметов
 function addSparks(s,n){const out=[];for(const id of wornAbilities(s)){const a=X.ABIL[id];if(!a||s.abilities.learned.includes(id))continue;s.abilities.sparks[id]=(s.abilities.sparks[id]||0)+n;if(s.abilities.sparks[id]>=a.sparks){s.abilities.learned.push(id);out.push(id)}}return out}
+const STATUS_GUARD={confuse:'secondChance',yawn:'frostCalm',silence:'coralVoice',slow:'hourglass'};
+const SPEED_SLOW_RESIST=4;
+function heroSpeed(s){return (itemStats(s).speed||0)}
+function statusProtected(s,st){const ab=STATUS_GUARD[st];if(ab&&activeAbilities(s).has(ab))return true;if(st==='slow'&&heroSpeed(s)>=SPEED_SLOW_RESIST)return true;return false}
+function statusProtectName(s,st){const ab=STATUS_GUARD[st];if(ab&&activeAbilities(s).has(ab)){const worn=X.ITEMS.find(i=>i.ability===ab&&s.inventory.equipped[i.slot]===i.id);if(worn)return worn.name;const a=X.ABIL[ab];if(a&&a.name)return a.name}if(st==='slow'&&heroSpeed(s)>=SPEED_SLOW_RESIST)return 'Высокая Скорость';return ''}
+
 // дерево профессий
 function nodeState(s,n){const r=(s.skills.ranks[n.id]||0);const L=levelOf(s).level;const reqOk=n.requires.every(([id,k])=>(s.skills.ranks[id]||0)>=k);const next=n.ranks[r];return{rank:r,max:n.ranks.length,next,reqOk,levelOk:L>=n.minLevel,can:!!next&&reqOk&&L>=n.minLevel&&s.skills.points>=next.cost}}
 function buyRank(s,id){const n=X.TREE.nodes.find(x=>x.id===id);if(!n)return 'Нет такого узла';const st=nodeState(s,n);if(!st.next)return 'Узел уже изучен полностью';if(!st.levelOk)return `Нужен ${n.minLevel} уровень`;if(!st.reqOk)return 'Сначала изучи предыдущие узлы';if(s.skills.points<st.next.cost)return 'Не хватает очков навыков';
@@ -251,13 +258,88 @@ function proposeWish(s,title,price,icon){
  const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:null,title,icon:icon||'🎁',price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null,proposed:true});LS.set(K.req,r);return null}
 function editRequest(id,title,price){const r=requests(),q=r.find(x=>x.id===id);if(!q||q.status!=='pending')return 'Запрос уже обработан';if(title!=null&&String(title).trim())q.title=String(title).trim().slice(0,60);if(price!=null&&price!==''){price=Math.round(+price);if(!isInt(price,1,9999))return 'Цена от 1 до 9999';q.price=price}LS.set(K.req,r);return null}
 function telegramNick(){const u=((app().settings||{}).parentTelegram||'').replace(/^@/,'').trim();return/^[A-Za-z0-9_]{5,32}$/.test(u)?u:''}
-function finishOlymp(s,pack,correct){
- s.olymp=s.olymp||{};const rec=s.olymp[pack.id]||(s.olymp[pack.id]={});rec.attempts=(rec.attempts||0)+1;
- const need=pack.need||6;const passed=correct>=need;const first=passed&&!rec.passed;
- let xp=0,cr=0;if(passed){rec.passed=true;rec.at=today();rec.best=Math.max(rec.best||0,correct);
-  xp=first?80:Math.max(1,Math.round(80*(X.P.xp.repeatShare||0.3)));cr=first?25:5}
- else{rec.best=Math.max(rec.best||0,correct);xp=Math.max(0,correct*4)}
- s.hero.xp+=xp;if(cr)addCrystals(s,cr,'olymp:'+pack.id);saveStudent(s);return{passed,xp,crystals:cr,correct,need}}
+function olympWeekKey(d){
+ const x=d?new Date(d):new Date();
+ const day=(x.getDay()+6)%7;
+ const m=new Date(x.getFullYear(),x.getMonth(),x.getDate()-day);
+ const mm=String(m.getMonth()+1).padStart(2,'0'), dd=String(m.getDate()).padStart(2,'0');
+ return m.getFullYear()+'-'+mm+'-'+dd;
+}
+function towerState(s){
+ if(!s)return {};
+ s.tower=s.tower&&typeof s.tower==='object'?s.tower:{};
+ const k=olympWeekKey();
+ if(s.tower.weekKey!==k){s.tower.weekKey=k;s.tower.weekEntries=0}
+ if(!Number.isFinite(s.tower.weekEntries))s.tower.weekEntries=0;
+ return s.tower;
+}
+const OLYMP_HALLS=[
+ {id:'olymp',name:'Олимпиада',why:'Курс «Готовимся к олимпиаде» по математике класса.'},
+ {id:'horizon',name:'Кругозор',why:'Общие знания. Это не замена урока «Окружающий мир».'},
+ {id:'encyclo',name:'Энциклопедия',why:'Короткие факты и связи тем из согласованного издания.'}
+];
+function olympHalls(){return OLYMP_HALLS}
+function olympHallOf(pack){return (pack&&pack.hall)||'olymp'}
+function hallOpen(s,g,hid){
+ g=+(g!=null?g:((s&&s.grade)||3));
+ if(hid==='olymp')return subjectBossDefeated(s,'math',g);
+ if(hid==='horizon')return firstMiniDefeated(s,g,'math');
+ if(hid==='encyclo')return riteDone(s,g);
+ return false;
+}
+function hallHint(s,g,hid){
+ g=+(g!=null?g:((s&&s.grade)||3));
+ if(hallOpen(s,g,hid))return '';
+ if(hid==='olymp')return g===3?'Откроется после победы над Путаником.':g===4?'Откроется после победы над Громадоном.':'Откроется после победы над боссом математики своего класса.';
+ if(hid==='horizon')return 'Откроется после первого мини-босса математики своего класса.';
+ if(hid==='encyclo')return 'Откроется после посвящения к боссу своего класса.';
+ return '';
+}
+function olympPacksOf(g,hid){
+ const all=(window.SZ_OLYMP&&SZ_OLYMP.packs)||[];
+ return all.filter(pp=>pp.grade===g&&olympHallOf(pp)===(hid||'olymp'));
+}
+function olympFailToday(s,packId){
+ const rec=s&&s.olymp&&s.olymp[packId];
+ return !!(rec&&rec.failedOn&&rec.failedOn===today());
+}
+function canStartOlymp(s,g,pack){
+ if(!s||!pack)return 'Пачка не найдена.';
+ if(!gradeDone(s,g))return 'Башня откроется, когда будут пройдены все обязательные темы математики '+g+' класса.';
+ const hid=olympHallOf(pack);
+ if(!hallOpen(s,g,hid))return hallHint(s,g,hid)||'Этот зал ещё закрыт.';
+ const tw=towerState(s);
+ if((tw.weekEntries||0)>=2)return 'На этой неделе уже зачтены две пачки Башни. Новые можно начать на следующей неделе.';
+ if(olympFailToday(s,pack.id))return 'Сегодня эта пачка не зачтена. Начать снова можно завтра.';
+ return null;
+}
+function finishOlymp(s,pack,correct,wrong){
+ s.olymp=s.olymp||{};
+ const rec=s.olymp[pack.id]||(s.olymp[pack.id]={});
+ rec.attempts=(rec.attempts||0)+1;
+ const need=pack.need||6;
+ const errs=Math.max(0,+(wrong!=null?wrong:0));
+ const failedByErrors=errs>=3;
+ const passed=!failedByErrors&&correct>=need;
+ const first=passed&&!rec.passed;
+ const ev=[];
+ let xp=0,cr=0,sp=0;
+ const tw=towerState(s);
+ tw.weekEntries=(tw.weekEntries||0)+1;
+ if(passed){
+  rec.passed=true;rec.at=today();rec.failedOn=null;rec.best=Math.max(rec.best||0,correct);
+  if(first){cr=15;sp=1;if(s.hero)s.hero.xp+=(xp=80)}
+  else {cr=2}
+  if(cr)addCrystals(s,cr,'башня:'+pack.id);
+  if(sp)addSP(s,sp,'башня:первая пачка',ev);
+ } else {
+  rec.best=Math.max(rec.best||0,correct);
+  rec.failedOn=today();
+ }
+ saveStudent(s);
+ return {passed,xp,crystals:cr,sp,correct,need,wrong:errs,weekEntries:tw.weekEntries,retryTomorrow:!passed};
+}
+
 
 function subjectHero(subj){return ({math:'lumik',russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',finance:'elya',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'})[subj]||null}
 function subjectStarted(s,subj){if(!s)return false;return [3,4,5].some(g=>(topicsOf(g,subj)||[]).some(t=>{const r=(s.topics||{})[t.id];return !!(r&&(r.lesson||r.passed||r.attempts))}))}
@@ -299,7 +381,7 @@ function canCraft(s,rec){if(!rec||available(s)<rec.cost)return false;for(const [
 function craft(s,recId){const rec=(G.items.synth||[]).find(x=>x.id===recId);if(!rec)return 'Рецепт не найден';if(!canCraft(s,rec))return 'Не хватает материалов или кристаллов';if(!addCrystals(s,-rec.cost,'synth:'+rec.id))return 'Не хватает кристаллов';for(const [id,n] of Object.entries(rec.need||{})){if(isMat(id))s.inventory.mat[id]=matCount(s,id)-n;else if(isShopItem(id))s.inventory.bag[id]=(s.inventory.bag[id]||0)-n}if(rec.bag)s.inventory.bag[rec.out]=(s.inventory.bag[rec.out]||0)+(rec.qty||1);else if(!s.inventory.owned.includes(rec.out))s.inventory.owned.push(rec.out);saveStudent(s);return null}
 function accOf(s){const st=itemStats(s);return st.acc||((X.P.miss&&X.P.miss.startAcc)||8)}
 function missChance(s,kind,topic){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||((topic.land||0)<=2)))L=M.ease.easy;const T=Math.min(40,accOf(s));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
-function battleTime(kind,grade,gearTime){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0):0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,gearTime||0);return base?base+extra:0}
+function battleTime(kind,grade,gearTime,speed){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;const spd=Math.floor((speed||0)/2);if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0)+spd:0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,(gearTime||0)+spd);return base?base+extra:0}
 function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
 function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
 function inputShare(kind,grade){const sh=X.P.input&&X.P.input.share&&X.P.input.share[String(grade)];if(!sh)return 0;return sh[kind==='fast'||kind==='class'?'boss':kind]||0}
@@ -510,7 +592,7 @@ function mapGraphAudit(graph,mode){
 
 window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
  isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,circle2Done,mapGraph,mapGraphAudit,circle2Ready,upgradeCircle2,grantTrophy,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,landProgress,nextStep,healLessonPass,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
- stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,nodeState,buyRank,
+ stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,heroSpeed,statusProtected,statusProtectName,STATUS_GUARD,SPEED_SLOW_RESIST,nodeState,buyRank,
  finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
- sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
+ sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,olympWeekKey,towerState,olympHalls,olympHallOf,hallOpen,hallHint,olympPacksOf,olympFailToday,canStartOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
 })();

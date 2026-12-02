@@ -485,32 +485,65 @@ route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready
 
 route('wishes',true,()=>{const s=cur;return top('profile',{title:'Желания',back:'#/menu'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Желания</div><div>Напиши название и предлагаемую цену в кристаллах в профиле. Решение принимает родитель: одобрить, поправить цену и название или отказать.</div><div style="margin-top:12px"><a class="btn gold" href="#/profile">К форме в профиле</a></div></div>`});
 
-let OY={};
-window.addEventListener('hashchange',()=>{if(OY.id&&location.hash.indexOf('#/olymp/')!==0)OY={}});
-route('olymp',true,(g,packId)=>{g=+g||cur.grade;const open=S.gradeDone(cur,g);const all=(window.SZ_OLYMP&&SZ_OLYMP.packs)||[];const packs=all.filter(pp=>pp.grade===g);
- const back='#/map/'+g;
+let OY={};window.resetOlympAttempt=()=>{OY={}};
+window.addEventListener('hashchange',()=>{const parts=location.hash.replace(/^#\/?/,'').split('/');if(!OY.id||parts[0]!=='olymp'||parts[2]!==OY.id)OY={}});
+route('olymp',true,(g,packId)=>{g=+g||cur.grade;const halls=S.olympHalls();const isHallId=halls.some(h=>h.id===packId);if(!packId||isHallId)OY={};const open=S.gradeDone(cur,g);const back='#/map/'+g;
+ const isHall=isHallId;
+ const allPacks=S.olympPacksOf?S.olympPacksOf(g):(window.SZ_OLYMP&&SZ_OLYMP.packs||[]).filter(pp=>pp.grade===g);
+ const tw=S.towerState(cur);
+ const weekLine=`На этой неделе использовано ${tw.weekEntries||0} из 2 пачек на все залы.`;
  if(!packId){
-  return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · Готовимся к олимпиаде · ${g} класс</div>
-  ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. Здесь пачки задач в духе открытых олимпиадных архивов. В каждой пачке 8 задач, зачёт с 6 верными. Это наши формулировки после сверки типов.</div>
-   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${packs.map(pp=>{const rec=(cur.olymp||{})[pp.id]||{};return `<div class="win"><div class="title-plate">${esc(pp.title)}</div><div class="sub">${rec.passed?'пройдена · лучший результат '+(rec.best||0)+' из 8':'ещё не сдана'} · нужно ${pp.need} из 8</div><a class="btn gold" href="#/olymp/${g}/${pp.id}" style="margin-top:8px">${rec.passed?'Повторить':'Начать пачку'}</a></div>`}).join('')||'<div class="sub">Пачек для этого класса пока нет.</div>'}</div>`
+  const cards=halls.map(h=>{
+    const ho=S.hallOpen(cur,g,h.id);
+    const hint=S.hallHint(cur,g,h.id);
+    const n=S.olympPacksOf(g,h.id).length;
+    const packsLine=ho?(n?`${n} пачек`:'Пока нет согласованных с родителем заданий. Сюда попадут только вопросы из издания, которое выберет родитель.'):hint;
+    return `<div class="win" data-hall="${h.id}"><div class="title-plate">${esc(h.name)}</div><div class="sub">${esc(h.why)}</div><div class="sub" style="margin-top:6px">${ho?'':'<span class="lock"></span> '}${esc(packsLine)}</div>${ho?`<a class="btn gold" href="#/olymp/${g}/${h.id}" style="margin-top:8px">В зал</a>`:''}</div>`;
+  }).join('');
+  return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · ${g} класс</div>
+  ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. В Башне три зала. В пачке 8 задач, для зачёта нужно 6 верных. Таймера нет, это испытание у пюпитра, без боя с монстром. Первая сданная пачка даёт 15 кристаллов и 1 очко умения, повтор той же пачки: 2 кристалла. ${esc(weekLine)}</div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${cards}</div>`
   :`<div style="font-size:18px"><span class="lock"></span> Башня откроется, когда будут пройдены все обязательные темы математики ${g} класса: сейчас ${S.passedCount(cur,g)} из ${S.reqTopicsOf(g).length}.</div>`}
   <div style="margin-top:14px"><a class="btn" href="${back}">Назад к карте</a></div></div>`}
- const pack=packs.find(pp=>pp.id===packId);if(!pack)return top('olymp',{back:'#/olymp/'+g})+'<div class="win">Пачка не найдена.</div>';
+ if(isHall){
+  const hall=halls.find(h=>h.id===packId);
+  const ho=S.hallOpen(cur,g,hall.id);
+  const packs=S.olympPacksOf(g,hall.id);
+  const head=`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">${esc(hall.name)} · Башня Мудрецов · ${g} класс</div>`;
+  if(!open){location.hash='#/olymp/'+g;return null}
+  if(!ho){
+    return top('olymp',{back:'#/olymp/'+g})+head+`<div style="font-size:18px"><span class="lock"></span> ${esc(S.hallHint(cur,g,hall.id))}</div><div style="margin-top:14px"><a class="btn" href="#/olymp/${g}">К залам</a></div></div>`;
+  }
+  const list=packs.map(pp=>{const rec=(cur.olymp||{})[pp.id]||{};const blocked=S.canStartOlymp(cur,g,pp);const label=rec.passed?'Повторить':'Начать пачку';
+    return `<div class="win"><div class="title-plate">${esc(pp.title)}</div><div class="sub">${rec.passed?'пройдена · лучший результат '+(rec.best||0)+' из 8':'ещё не сдана'} · нужно ${pp.need} из 8</div>${blocked?`<div class="sub" style="margin-top:6px">${esc(blocked)}</div>`:`<a class="btn gold" href="#/olymp/${g}/${pp.id}" style="margin-top:8px">${label}</a>`}</div>`;
+  }).join('')||'<div class="sub">В этом зале пока нет согласованных с родителем заданий. Сюда попадут только вопросы из издания, которое выберет родитель.</div>';
+  return top('olymp',{back:'#/olymp/'+g})+head+`<div class="sub">${esc(hall.why)} ${esc(weekLine)}</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${list}</div><div style="margin-top:14px"><a class="btn" href="#/olymp/${g}">К залам</a></div></div>`;
+ }
+ const pack=allPacks.find(pp=>pp.id===packId)||((window.SZ_OLYMP&&SZ_OLYMP.packs)||[]).find(pp=>pp.id===packId);
+ if(!pack)return top('olymp',{back:'#/olymp/'+g})+'<div class="win">Пачка не найдена.</div>';
  if(!open){location.hash='#/olymp/'+g;return null}
- if(OY.id!==pack.id)OY={id:pack.id,i:0,ok:0,fb:null,done:false};
- if(OY.done){const r=OY.res||{};return top('olymp',{back:'#/olymp/'+g})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">${esc(pack.title)}</div>
-  <h3>${r.passed?'Пачка зачтена':'Пока не зачтена'}</h3><div>Верных ответов ${r.correct} из 8, для зачёта нужно ${pack.need}. ${r.xp?('Опыт +'+r.xp):''}${r.crystals?(', кристаллы +'+r.crystals):''}.</div>
-  <div style="margin-top:12px"><a class="btn" href="#/olymp/${g}">К списку пачек</a> <a class="btn" href="${S.mapHref(g)}">К карте</a></div></div>`}
+ const hallId=S.olympHallOf(pack);
+ const blocked=(!OY.id||OY.id!==pack.id)?S.canStartOlymp(cur,g,pack):null;
+ if(blocked&&!(OY.id===pack.id&&(OY.fb||OY.done||OY.lock))){
+  return top('olymp',{back:'#/olymp/'+g+'/'+hallId})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">${esc(pack.title)}</div><div style="font-size:18px">${esc(blocked)}</div><div style="margin-top:12px"><a class="btn" href="#/olymp/${g}/${hallId}">К залу</a></div></div>`;
+ }
+ if(OY.id!==pack.id)OY={id:pack.id,i:0,ok:0,bad:0,fb:null,done:false};
+ if(OY.done){const r=OY.res||{};const hallBack='#/olymp/'+g+'/'+hallId;
+  return top('olymp',{back:hallBack})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">${esc(pack.title)}</div>
+  <h3>${r.passed?'Пачка зачтена':'Пока не зачтена'}</h3><div>Верных ответов ${r.correct} из 8, для зачёта нужно ${pack.need}. ${r.wrong?('Ошибок '+r.wrong+'. '):''}${r.xp?('Опыт +'+r.xp):''}${r.crystals?(', кристаллы +'+r.crystals):''}${r.sp?(', очки умения +'+r.sp):''}.${r.retryTomorrow?' Начать эту пачку снова можно завтра.':''}</div>
+  <div style="margin-top:12px"><a class="btn" href="${hallBack}">К залу</a> <a class="btn" href="${S.mapHref(g)}">К карте</a></div></div>`}
  const it=pack.items[OY.i];
  const opts=(it.opts||[]).map((o,i)=>`<button class="opt" data-o="${i}" ${(OY.lock||OY.fb)?'disabled':''}>${esc(String(o))}</button>`).join('');
  const fb=OY.fb?`<div class="fb ${OY.fb.ok?'ok':'no'}" style="margin-top:8px">${esc(OY.fb.text)}</div><div style="margin-top:8px;text-align:right"><button class="btn sm gold" id="olnext">Дальше</button></div>`:'';
- return top('olymp',{back:'#/olymp/'+g})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">${esc(pack.title)} · задача ${OY.i+1} из 8</div>
-  <div class="qtext">${esc(it.q)}</div><div class="opts">${opts}</div>${fb}<div class="sub" style="margin-top:10px">Верных пока ${OY.ok}. Для зачёта нужно ${pack.need}.</div></div>`},
- (g,packId)=>{if(!packId)return;const all=(window.SZ_OLYMP&&SZ_OLYMP.packs)||[];const pack=all.find(pp=>pp.id===packId);if(!pack)return;
-  const goNext=()=>{if(OY._t){clearTimeout(OY._t);OY._t=null}if(!OY.fb&&!OY.lock)return;OY.lock=false;OY.fb=null;OY.i++;if(OY.i>=pack.items.length){OY.done=true;OY.res=S.finishOlymp(cur,pack,OY.ok);toast(OY.res.passed?'Пачка зачтена':'Пока не хватило верных ответов')}render()};
+ return top('olymp',{back:'#/olymp/'+g+'/'+hallId})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">${esc(pack.title)} · задача ${OY.i+1} из 8</div>
+  <div class="qtext">${esc(it.q)}</div><div class="opts">${opts}</div>${fb}<div class="sub" style="margin-top:10px">Верных пока ${OY.ok}. Ошибок ${OY.bad||0}. Для зачёта нужно ${pack.need}. Таймера нет.</div></div>`},
+ (g,packId)=>{if(!packId)return;const halls=(S.olympHalls()||[]).map(h=>h.id);if(halls.indexOf(packId)>=0)return;
+  const all=(window.SZ_OLYMP&&SZ_OLYMP.packs)||[];const pack=all.find(pp=>pp.id===packId);if(!pack)return;
+  const finish=()=>{OY.done=true;OY.res=S.finishOlymp(cur,pack,OY.ok,OY.bad||0);toast(OY.res.passed?'Пачка зачтена':(OY.res.wrong>=3?'После трёх ошибок пачка не зачтена':'Пока не хватило верных ответов'))};
+  const goNext=()=>{if(OY._t){clearTimeout(OY._t);OY._t=null}if(!OY.fb&&!OY.lock)return;OY.lock=false;OY.fb=null;if((OY.bad||0)>=3){finish();render();return}OY.i++;if(OY.i>=pack.items.length){finish();render();return}render()};
   const nx=$('#olnext');if(nx)nx.onclick=goNext;
   $$('[data-o]').forEach(b=>{if(OY.lock||OY.fb){b.disabled=true;return}b.onclick=()=>{if(OY.done||OY.lock)return;const it=pack.items[OY.i];const choice=String(it.opts[+b.dataset.o]);const ok=S.answersEqual(choice,it.a);
-   OY.lock=true;if(ok)OY.ok++;OY.fb={ok,text:ok?('Верно. '+(it.why||'')):('Пока неверно. '+(it.why||''))};
+   OY.lock=true;if(ok)OY.ok++;else OY.bad=(OY.bad||0)+1;OY.fb={ok,text:ok?('Верно. '+(it.why||'')):('Пока неверно. '+(it.why||''))};
    render()}})});
 
 async function loadGame(){const names=['heroes','monsters','items','progression'];

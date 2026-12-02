@@ -75,7 +75,7 @@ function pushEvent(){ /* журнал событий выключен, пока 
 function pushRating(s,payload){
   if(!hasSession())return;
   if(window.SZ_AUTH&&SZ_AUTH.scheduleSync){SZ_AUTH.scheduleSync('rating');return}
-  const body={consent_rating:true};
+  const body={};
   if(!ready()||!navigator.onLine)enqueue('rating',body);
   else post('submitProgress',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline))enqueue('rating',body)}).catch(()=>enqueue('rating',body));
 }
@@ -102,7 +102,7 @@ async function top10(){
   const ac=typeof AbortController!=='undefined'?new AbortController():null;
   const timer=ac?setTimeout(()=>{try{ac.abort()}catch(e){}},12000):null;
   try{
-    const r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rating_top10?select=public_key,nick,grade,score,updated_at&order=score.desc',{headers:{'Content-Type':'application/json','apikey':c.anonKey},signal:ac?ac.signal:undefined});
+    const r=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/rating_top10?select=public_key,nick,grade,score,updated_at&order=score.desc',{cache:'no-store',headers:{'Content-Type':'application/json','apikey':c.anonKey},signal:ac?ac.signal:undefined});
     if(!r.ok)return [];
     const rows=await r.json();
     return sanitizeRating(rows);

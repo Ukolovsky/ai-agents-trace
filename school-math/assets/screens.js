@@ -310,6 +310,8 @@ function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter
     ${games.map(g=>`<label class="ws-opt"><input type="checkbox" data-wsoff="${s.id}|${g.id}" ${((window.SZW&&SZW.parentOff(g.id))?'checked':'')}> выключить ${esc(g.code)} · ${esc(g.name)}</label>`).join('')}
     <div class="sub" style="margin-top:6px">История «мастерская»:</div>
     ${hist.map(h=>`<div class="sub">${esc((h.at||'').slice(0,10))} · ${h.delta>0?'+':''}${h.delta} · ${esc(h.reason)}</div>`).join('')||'<div class="sub">Пока записей нет</div>'}</div>`}).join('')||'<div class="sub">Пока нет учеников</div>'}</div>
+ <div class="win"><div class="title-plate">Башня Мудрецов</div>
+  <div class="sub">Три зала: Олимпиада, Кругозор и Энциклопедия. Задания в зал попадают только из издания, которое вы согласовали. Пока согласия нет, кругозор и энциклопедия остаются без вопросов. Мы ничего не выдумываем. В зале олимпиады сейчас свои формулировки, официальные тексты в игру не копировались. Источник ребёнку не показываем.</div></div>
  <div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:280px"><div class="title-plate">Сохранение и перенос прогресса</div>
   <div class="row" style="gap:10px"><button class="btn" id="expf">Скачать файл</button><label class="btn" style="margin:0;color:var(--txt)">Загрузить файл<input type="file" id="impf" accept=".json,application/json" hidden></label></div>
   <label for="codein">Код переноса (на другом устройстве)</label><textarea id="codein" placeholder="SZ1-..."></textarea><div class="row" style="gap:10px;margin-top:6px"><button class="btn sm" id="codego">Ввести код</button><button class="btn sm" id="codecopy">Копировать</button></div>
@@ -317,8 +319,11 @@ function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter
  <div class="win grow" style="min-width:280px"><div class="title-plate">Настройки</div>
   <label><input type="checkbox" id="free" ${a.settings.freeOrder?'checked':''}> Свободный порядок тем (иначе темы открываются по порядку)</label>
   <label><input type="checkbox" id="snd" ${a.settings.sound!==false?'checked':''}> Звуки боя и меню</label>
+  <label for="ptg" style="display:block;margin-top:10px">Telegram родителя</label>
+  <input id="ptg" value="${esc((a.settings&&a.settings.parentTelegram)||'')}" placeholder="username без @" maxlength="32" autocomplete="off" aria-label="Telegram родителя">
+  <div class="sub">Латиница, цифры и подчёркивание, от 5 до 32 знаков, с @ или без. Если поле заполнено, кнопка «Поделиться прогрессом» откроет чат с вами и готовый текст. Игра сама ничего не отправляет.</div>
   <div style="margin-top:10px"><button class="btn sm" id="chpin">Сменить PIN</button></div>
-  <div class="sub" style="margin-top:10px">Telegram без сервера: кнопка открывает Telegram с готовым текстом, вы сами выбираете чат и отправляете. Автоматически ничего не отправляется.</div></div></div>`}
+  <div class="sub" style="margin-top:10px">Telegram без сервера: кнопка открывает черновик, отправку подтверждаете вы.</div></div></div>`}
 function dl(name,text){const b=new Blob([text],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function mountParent(){const R=()=>UI.render();
  $('#pclose').onclick=()=>{open=false};
@@ -337,6 +342,8 @@ function mountParent(){const R=()=>UI.render();
  $$('[data-wsoff]').forEach(c=>c.onchange=()=>{const id=c.dataset.wsoff.split('|')[1];if(window.SZW&&SZW.setParentOff)SZW.setParentOff(id,c.checked);UI.toast(c.checked?'Игра выключена':'Игра снова доступна')});
  $('#free').onchange=e=>{const a=S.app();a.settings.freeOrder=e.target.checked;S.saveApp(a)};
  $('#snd').onchange=e=>{const a=S.app();a.settings.sound=e.target.checked;S.saveApp(a)};
+ const ptg=$('#ptg');if(ptg){const saveTg=()=>{const a=S.app();a.settings=a.settings||{};let u=String(ptg.value||'').replace(/^@/,'').trim();if(u&&!/^[A-Za-z0-9_]{5,32}$/.test(u)){UI.toast('Username Telegram: латиница, цифры и подчёркивание, от 5 до 32 знаков');return}a.settings.parentTelegram=u;S.saveApp(a);ptg.value=u};ptg.addEventListener('change',saveTg);ptg.addEventListener('blur',saveTg)}
+
  $('#chpin').onclick=()=>{const a=S.app();a.parentPinHash=null;S.saveApp(a);open=false;pin='';pin1=null;R()};
 }
 })();
