@@ -160,7 +160,7 @@ route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.pass
   <div class="say"><b>${heroName(s)}:</b> ${nt?`следующий урок: <i>${esc(nt.topic)}</i> (${esc(S.landName(nt))}${T.sub&&T.sub!=='math'?', следующий основной предмет':''}).`:T.boss?'четыре основных предмета пройдены. Пора к боссу класса.':'загляни на карту следующего предмета или к боссу класса.'}</div>
   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><a class="btn gold big pulse" id="startbtn" href="${T.href}">Начать</a>
   <a class="btn" id="shareprog" href="${S.shareUrl(s)}" target="_blank" rel="noopener">Поделиться прогрессом</a></div>
-  <div class="bar xp" style="margin-top:10px"><b style="width:${tot?Math.round(100*p/tot):0}%"></b></div><div class="sub">${tot?`пройдено ${p} из ${tot} обязательных тем`:"темы этого класса ещё наполняются"}</div></div></div>
+  <div class="bar xp" style="margin-top:10px"><b style="width:${tot?Math.round(100*p/tot):0}%"></b></div><div class="sub">${tot?`пройдено ${p} из ${tot} обязательных тем`:""}</div></div></div>
  <div class="tiles">${tiles.map(([i,t,h])=>`<a class="tile" href="${h}"><span class="ti">${i}</span><b>${t}</b></a>`).join('')}</div>`});
 
 
@@ -174,7 +174,7 @@ function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedC
     const href=g===5?`#/wmap/math/5`:`#/map/${g}`;
     const tot5=g===5?S.reqTopicsOf(5,'math').length:tot;
     const p5=g===5?S.topicsOf(5,'math').filter(tt=>S.isPassed(s,tt.id)&&!tt.bonus).length:p;
-    const bar=tot5?`<div class="bar xp"><b style="width:${Math.round(100*(tot5?p5/tot5:0))}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${p5} из ${tot5} обязательных${g!==5&&bp?` · бонусных ${bp}`:''}</div>`:`<div class="sub" style="margin-top:6px">курс ещё наполняется</div>`;
+    const bar=tot5?`<div class="bar xp"><b style="width:${Math.round(100*(tot5?p5/tot5:0))}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${p5} из ${tot5} обязательных${g!==5&&bp?` · бонусных ${bp}`:''}</div>`:``;
     return `<a href="${href}" class="win gold center" style="text-decoration:none;color:inherit;margin:0" data-sub="math"><div style="font-size:46px">${ic.math}</div><h3>Математика</h3>${bar}</a>`;
   }
   const hint=S.subjectOpenHint?S.subjectOpenHint(s,sub.id,g):'Этот предмет откроется по сюжету.';
@@ -183,12 +183,12 @@ function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedC
   }
   const map=`#/wmap/${sub.id}/${g}`;
   const totS=S.reqTopicsOf(g,sub.id).length,pS=S.topicsOf(g,sub.id).filter(tt=>S.isPassed(s,tt.id)&&!tt.bonus).length;
-  const bar=totS?`<div class="bar xp"><b style="width:${Math.round(100*pS/totS)}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${pS} из ${totS} обязательных</div>`:'<div class="sub" style="margin-top:6px">курс ещё наполняется</div>';
+  const bar=totS?`<div class="bar xp"><b style="width:${Math.round(100*pS/totS)}%"></b></div><div class="sub" style="margin-top:6px">пройдено ${pS} из ${totS} обязательных</div>`: '';
   return `<a href="${map}" class="win center" style="text-decoration:none;color:inherit;margin:0" data-sub="${esc(sub.id)}"><div style="font-size:46px">${ic[sub.id]||'📘'}</div><h3>${esc(sub.name)}</h3>${bar}</a>`;
  }).join('')}
 // ---------- класс и предмет ----------
 route('home',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;
- const gl=[3,4,5].map(g=>{if(!S.gradeOpen(s,g))return `<li class="off" data-glock="${g}" title="${esc(S.gradeLockHint(g))}">🔒 ${g} класс <span class="r">закрыт</span><div class="sub" style="font-size:13px;margin-top:4px">${esc(S.gradeLockHint(g))}</div></li>`;const tot=S.reqTopicsOf(g).length;const p=S.passedCount(s,g);const more=tot?`${p} из ${tot}`:'курс наполняется';return `<li class="${s.grade===g?'sel':''}" data-g="${g}">${g} класс <span class="r">${more}</span></li>`}).join('');
+ const gl=[3,4,5].map(g=>{if(!S.gradeOpen(s,g))return `<li class="off" data-glock="${g}" title="${esc(S.gradeLockHint(g))}">🔒 ${g} класс <span class="r">закрыт</span><div class="sub" style="font-size:13px;margin-top:4px">${esc(S.gradeLockHint(g))}</div></li>`;const tot=S.reqTopicsOf(g).length;const p=S.passedCount(s,g);const more=tot?` <span class="r">${p} из ${tot}</span>`:'';return `<li class="${s.grade===g?'sel':''}" data-g="${g}">${g} класс${more}</li>`}).join('');
  const p=S.passedCount(s,s.grade),tot=S.reqTopicsOf(s.grade).length,bp=S.bonusPassed(s,s.grade);
  return top('home')+`<div class="row" style="align-items:flex-start">
  <div class="win" style="width:300px;max-width:100%"><div class="title-plate">Выбери класс</div><ul class="menu">${gl}</ul></div>
@@ -269,12 +269,7 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
  <div class="win" style="padding:10px 16px"><div class="sub">Пройдено обязательных тем ${p} из ${tot}${S.bonusPassed(s,g)?` · бонусных ${S.bonusPassed(s,g)}`:''}</div><div class="bar xp" style="margin-top:4px"><b style="width:${100*p/tot}%"></b></div></div>
  <div class="win"><div class="title-plate">${sel+1}. ${esc(L.name)}</div><div class="sub">Обязательных тем ${L.done} из ${L.count} · страж: ${S.monsterFor(g,sel).name}</div>
   <div class="sub">Раздел: ${esc(lt[0].section)}</div>
-  <ul class="menu topics" style="margin-top:6px">${items}</ul>
-  <div class="sub" style="margin-top:6px">✦ доступна · ✓ пройдена · 📖 тема ещё наполняется, её отмечает родитель · 🔒 сначала предыдущие темы · ★ бонус: дополнительная тема, необязательная</div></div>
- <div class="win dark" style="font-size:14px"><div><span class="lg" style="background:#1f8a4b"></span> земля пройдена</div><div><span class="lg" style="background:#e0961e"></span> идём сейчас</div><div><span class="lg" style="background:#4a5170"></span> впереди</div><div><span class="lg" style="background:#7b2fbf"></span> мини-босс: в конце раздела</div><div><span class="lg" style="background:#e0b139"></span> главный путь к боссу класса, всегда нарисован</div>
-<div><span class="lg" style="background:#7b4aa8"></span> боковая ветка: мини, босс предмета, башня</div>
-<div><span class="lock" style="width:14px;height:16px"></span> шлюз на пути: условие ещё не выполнено</div>
-<div><span class="lg" style="background:#5a1fa8"></span> босс класса: после всех обязательных тем четырёх предметов</div><div><span class="lock" style="width:14px;height:16px"></span> олимпиада: после всех обязательных тем</div></div>
+  <ul class="menu topics" style="margin-top:6px">${items}</ul></div>
  </div></div>`},
  (g)=>{g=+g||cur.grade;if(!S.hasIllustratedMap(g))return;$$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}landModal(g,l)});
   const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
@@ -286,7 +281,7 @@ UI.srcHtml=srcHtml;
 function topicModal(id){const s=cur,t=S.topic(id);const rec=s.topics[id]||{};const av=S.topicAvailable(s,t);
  const bonus=t.bonus?`<div class="fb bonusfb">★ Бонусная тема: она дополнительная, поэтому необязательная. Следующие темы, мини-боссы, босс и олимпиада открываются без неё; опыт и кристаллы за неё даются как обычно.</div>`:'';
  const hasL=!!S.lessonSpec(t)||!!t.gen;
- const body=bonus+(!hasL?`<div class="fb no">Для этой темы в игре пока нет проверенного материала. Пройди её в классе, а родитель отметит тему в своём кабинете.</div>`:
+ const body=bonus+(!hasL?`<div class="fb no">Эта тема скоро будет в игре. Пока выбери другую.</div>`:
   !av?`<div class="fb no">Сначала пройди предыдущие темы: в игре темы идут по порядку.</div>`:
   (function(){
     const rec=s.topics[id]||{};
@@ -313,7 +308,7 @@ function poemMemorizeCard(){const poems=window.SZ_POEMS_G3||[];if(!poems.length)
  return `<div class="poem-card" data-poem="${esc(p.id)}"><div class="title-plate">Учим наизусть</div>
   <div class="sub">${esc(p.author)} · «${esc(p.title)}»</div>
   <div class="poem-lines">${body}</div>
-  <p>Прочитай строфу вслух. Родитель отметит это в кабинете, и ты получишь 2 кристалла.</p></div>`}
+  <p>Прочитай строфу вслух. Когда чтение засчитают, ты получишь 2 кристалла.</p></div>`}
 
 function startLessonState(t){const spec=S.lessonSpec(t)||{liveGen:t.gen,exampleCount:3,checkCount:3,examples:[],checks:[],explain:''};
  const s=cur;const avoid=[];
@@ -331,8 +326,8 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
  const s=cur,spec=S.lessonSpec(t),back=S.lessonBack(t),has=!!(spec||t.gen);
  const subj=t.subject||t.subj||'math';
  if(S.subjectOpen&&!S.subjectOpen(s,subj,t.grade)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,t.grade):'Этот предмет откроется по сюжету.';return top('lesson',{back:'#/home'})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no" data-locked-sub="${esc(subj)}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
- if(!S.topicReady(t))return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no">Эта тема ещё наполняется по программе. На карте она скрыта и не входит в счёт прохождения и в ворота босса класса.</div><p><a class="btn" href="${back}">На карту</a></p></div>`;
- if(!has)return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div>${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Материал для этой темы пока не подготовлен, поэтому урока и испытания в игре нет. Пройди тему в классе, родитель отметит её в кабинете.</div>${srcHtml(t)}<div style="margin-top:12px"><a class="btn" href="${back}">К карте</a></div></div>`;
+ if(!S.topicReady(t))return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no">Этой темы на карте пока нет. Выбери другую.</div><p><a class="btn" href="${back}">На карту</a></p></div>`;
+ if(!has)return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div>${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Урока по этой теме пока нет. Выбери другую.</div>${srcHtml(t)}<div style="margin-top:12px"><a class="btn" href="${back}">К карте</a></div></div>`;
  if(!S.topicAvailable(s,t))return top('lesson',{back})+`<div class="win">${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Эта тема откроется после предыдущих тем.</div><a class="btn" href="${back}" style="margin-top:10px">К карте</a></div>`;
  if(LS_.id!==id)startLessonState(t);
  const vis=it=>it&&it.vis&&it.vis.grids?`<div class="figs">${it.vis.grids.map(([a,b,n])=>`<div><div class="cells" style="grid-template-columns:repeat(${a},24px)">${'<i></i>'.repeat(a*b)}</div>${n?`<b>Фигура ${n}</b>`:''}</div>`).join('')}</div>`:'';
@@ -407,25 +402,27 @@ function subjectLandModal(subj,g,l){const s=cur;const W=window.SZ_WORLD||{};cons
   allDone&&first?`<div style="margin:10px 0 4px">Все темы этой земли пройдены. Можно повторить.</div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
   first?`<div style="margin:10px 0 4px;font-size:17px">Следующая тема: <b>${esc(first.topic)}</b></div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
   `<div class="fb no">${(lp&&lp.reason)||'Эта земля откроется после предыдущих тем.'}</div>`}
- <ul class="menu topics" style="margin-top:10px">${items}</ul>`);
- $$('#m [data-mtopic]').forEach(li=>li.onclick=()=>{const t=S.topic(li.dataset.mtopic);if(t&&S.topicAvailable(s,t))UI.go('#/lesson/'+t.id)});
+ <ul class="menu topics" style="margin-top:10px">${items}</ul><div style="margin-top:10px"><button class="btn" id="mclose">Назад к карте</button></div>`);
+ const mcl=$('#mclose');if(mcl)mcl.onclick=closeModal;
+ $$('#m [data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic));
 }
 function renderIllustratedWmap(subj,g){const s=cur;const W=window.SZ_WORLD||{};const mp=W.maps[subj+'-'+g];const subjRec=(W.subjects||[]).find(x=>x.id===subj)||{name:'Предмет'};
  const lands=mp.lands||[];const topics=S.topicsOf(g,subj).filter(tt=>S.topicReady(tt));
  const nt=S.nextTopic(s,g,subj);
- const POS=mp.nodePos||mp.positions||[];
+ const POS=(mp.nodePos&&mp.nodePos.length>=lands.length)?mp.nodePos:(mp.positions&&mp.positions.length>=lands.length)?mp.positions:lands.map((_,i)=>[90+(844/Math.max(lands.length-1,1))*i,i%2?330:170]);
  const SUBBOSSPOS=mp.bossPos||[880,430];const CLASSPOS=mp.classPos||[80,430];
  const P=([x,y])=>`left:${x/10.24}%;top:${y/5.76}%`;
  const landDone=i=>{const req=topics.filter(tt=>tt.land===i&&!tt.bonus);return req.length&&req.every(tt=>S.isPassed(s,tt.id))};
  const st=lands.map((L,i)=>{const req=topics.filter(tt=>tt.land===i&&!tt.bonus);const done=req.filter(tt=>S.isPassed(s,tt.id)).length;const has=req.length>0;return{...L,count:req.length,done,state:!has?'todo':landDone(i)?'done':(nt&&nt.land===i)||done>0?'cur':'todo'}});
  if(mapSel==null||mapSel.g!==g||mapSel.subj!==subj)mapSel={g,l:(nt&&nt.land!=null)?nt.land:0,subj};
+ if(!topics.some(tt=>tt.land===mapSel.l))mapSel.l=(nt&&nt.land!=null)?nt.land:Math.max(0,lands.findIndex((_,i)=>topics.some(tt=>tt.land===i)));
  const sel=mapSel.l;
  const graph=S.mapGraph(s,g,subj);
  const coords={};POS.forEach((pt,i)=>{if(pt)coords['land:'+i]=pt});
  coords.cboss=CLASSPOS;coords.sboss=SUBBOSSPOS;
  const miniPosList=mp.miniPos||[];
  const minis=(mp.minis||[]).map((mb,k)=>{const key=mb.key||mb.id;const ms=S.miniState?S.miniState(s,mb):{defeated:!!(s.mini[key]&&s.mini[key].defeated),open:false};
-  const pos=miniPosList[k]||[(POS[0]||[200,200])[0]+70,(POS[0]||[200,200])[1]+40];
+  const lastL=POS[((mb.lands||[])[(mb.lands||[]).length-1])]||POS[0]||[200,200];const pos=miniPosList[k]||[lastL[0],Math.min(lastL[1]+70,520)];
   coords['mini:'+key]=pos;
   return `<button class="mnode mini ${ms.defeated?'done':ms.open?'open':'locked'}" style="${P(pos)}" data-mini="${esc(key)}" aria-label="${esc(mb.name)}">${mb.img?`<img src="${mb.img}" alt="">`:'◆'}</button><div class="plaque ${ms.defeated?'done':''}" style="left:${pos[0]/10.24}%;top:calc(${pos[1]/5.76}% + 22px)">${esc(mb.name)}</div>`}).join('');
  const ptOf=id=>coords[id];
@@ -441,21 +438,12 @@ function renderIllustratedWmap(subj,g){const s=cur;const W=window.SZ_WORLD||{};c
  const bossHome=((S.subjectBoss&&S.subjectBoss(subj,g))||mp.boss||{}).home||((mp.boss||{}).name)||'Босс предмета';
  const classHome=(S.classBoss(g)||{}).home||'Босс класса';
  const artStyle=art?`background-image:url('${art}');`:''
- const cards=lands.map((L,i)=>{
-  const lt=topics.filter(tt=>tt.land===i);const req=lt.filter(tt=>!tt.bonus);const done=req.filter(tt=>S.isPassed(s,tt.id)).length;
-  if(!req.length)return '';
-  const mon=(W.monsters&&W.monsters[L.mon])||{};
-  const nx=lt.find(tt=>S.topicReady(tt)&&!S.isPassed(s,tt.id)&&S.topicAvailable(s,tt));
-  const items=lt.map(tt=>{const ok=S.isPassed(s,tt.id),av=S.topicAvailable(s,tt),has=S.topicReady(tt);const icn=ok?'✓':!has?'📖':av?'✦':'🔒';
-   return `<li class="${!av&&!ok?'off':''}" data-topic="${tt.id}"><span class="ic">${icn}</span>${esc(tt.topic)}</li>`}).join('');
-  const links=lt.map(tt=>`<a href="#/lesson/${tt.id}" class="sr-only">${esc(tt.topic)}</a>`).join('')+(nx?`<div style="margin:8px 0"><a class="btn gold" href="#/lesson/${nx.id}">Начать урок</a></div>`:'');
-  /* visible lesson links for every ready available topic, needed for walkthrough */
-  const vis=lt.map(tt=>{const ok=S.isPassed(s,tt.id),av=S.topicAvailable(s,tt);if(!S.topicReady(tt))return '';return `<div><a class="btn sm ${(!av&&!ok)?'off':''}" href="#/lesson/${tt.id}">${esc(tt.topic)}</a></div>`}).join('');
-  return `<div class="win" style="margin:0"><div class="title-plate">${i+1}. ${esc(L.name)}</div>
-   <div class="sub">Обязательных тем ${done} из ${req.length}${mon.name?' · страж: '+esc(mon.name):''}</div>
-   ${vis}
-   <ul class="menu topics">${items||'<li class="sub">Темы этой земли ещё собираются.</li>'}</ul></div>`}).join('');
  const label=subjRec.name+' · '+g+' класс';
+ const reqAll=topics.filter(tt=>!tt.bonus);const p=reqAll.filter(tt=>S.isPassed(s,tt.id)).length,tot=reqAll.length||1;const bp=topics.filter(tt=>tt.bonus&&S.isPassed(s,tt.id)).length;
+ const mons=[];lands.forEach((L,i)=>{const m=(W.monsters&&W.monsters[L.mon])||null;if(m&&topics.some(tt=>tt.land===i)&&!mons.some(x=>x.id===L.mon))mons.push({id:L.mon,name:m.name||L.mon,img:m.img||('assets/characters/monsters/'+L.mon+'.png')})});
+ const lt=S.landTopics(g,sel,subj);const Ls=st[sel]||{name:subjRec.name,count:0,done:0};
+ const monSel=(W.monsters&&W.monsters[(lands[sel]||{}).mon])||{};
+ const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''} ${t.bonus?'bonus':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
  return top('map',{back:'#/home',title:subjRec.name,subjLabel:label})+`<div class="mapwrap"><div class="a-map">
  <div class="zoom"><button class="btn sm" id="zout" aria-label="Уменьшить карту">−</button><button class="btn sm" id="zin" aria-label="Увеличить карту">+</button></div>
  <div class="mapscroll" id="mapscroll"><div class="map subjmap" id="map" style="--z:${mapZoom()};${artStyle}">${routeSvg}${gates}
@@ -464,16 +452,19 @@ function renderIllustratedWmap(subj,g){const s=cur;const W=window.SZ_WORLD||{};c
   <button class="mnode boss" style="${P(SUBBOSSPOS)}" data-sboss="1" aria-label="Босс предмета">☠</button><div class="plaque bossp" style="left:${SUBBOSSPOS[0]/10.24}%;top:calc(${SUBBOSSPOS[1]/5.76}% + 30px)">${esc(bossHome)} · босс предмета</div>
   <button class="mnode boss classboss ${bs.open?'open':'locked'}" style="${P(CLASSPOS)}" data-boss="1" aria-label="Босс класса">♛</button><div class="plaque bossp" style="left:${CLASSPOS[0]/10.24}%;top:calc(${CLASSPOS[1]/5.76}% + 30px)">${esc(classHome)} · босс класса</div>
  </div></div></div>
- <div class="win a-side"><div class="title-plate">${esc(st[sel]?st[sel].name:subjRec.name)}</div>
-  <div class="sub">Обязательных тем ${(st[sel]&&st[sel].done)||0} из ${(st[sel]&&st[sel].count)||0}.</div>
-  <ul class="menu topics">${(S.landTopics(g,sel,subj).map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}</li>`})).join('')}</ul>
- </div></div>
- <div class="grid" style="margin-top:16px">${cards}</div>`}
+ <div class="win a-guards"><div class="title-plate">Стражи земель</div><div class="row" style="gap:14px;align-items:flex-end">${mons.map(m=>`<div style="display:flex;align-items:flex-end;gap:6px;font-size:13px"><img src="${esc(m.img)}" style="height:64px" alt="">${esc(m.name)}</div>`).join('')}
+ <a class="btn sm" href="#/bestiary" style="margin-left:auto">Бестиарий</a></div></div>
+ <div class="a-side">
+ <div class="win" style="padding:10px 16px"><div class="sub">Пройдено обязательных тем ${p} из ${reqAll.length}${bp?` · бонусных ${bp}`:''}</div><div class="bar xp" style="margin-top:4px"><b style="width:${100*p/tot}%"></b></div></div>
+ <div class="win"><div class="title-plate">${sel+1}. ${esc(Ls.name)}</div><div class="sub">Обязательных тем ${Ls.done} из ${Ls.count}${monSel.name?' · страж: '+esc(monSel.name):''}</div>
+  <div class="sub">Раздел: ${esc((lt[0]&&lt[0].section)||subjRec.name)}</div>
+  <ul class="menu topics" style="margin-top:6px">${items}</ul></div>
+ </div></div>`}
 function bindIllustratedWmap(subj,g){g=+g||cur.grade;
  $$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l,subj};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}subjectLandModal(subj,g,l)});
  const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
  if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}
- $$('[data-topic]').forEach(li=>li.onclick=()=>{const t=S.topic(li.dataset.topic);if(t){if(S.topicAvailable(cur,t)||S.isPassed(cur,t.id))UI.go('#/lesson/'+t.id)}});
+ $$('[data-topic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.topic));
  const db=$('[data-boss]');if(db)db.onclick=()=>UI.go('#/boss/'+g);
  const sb=$('[data-sboss]');if(sb)sb.onclick=()=>UI.go('#/wboss/'+subj+'/'+g);
  $$('[data-mini]').forEach(b=>b.onclick=()=>UI.go('#/mini/'+b.dataset.mini));
@@ -483,68 +474,17 @@ route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&
  g=s.grade;if(S.subjectOpen&&subj&&subj!=='math'&&!S.subjectOpen(s,subj,g)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,g):'Этот предмет откроется по сюжету.';const sub=(window.SZ_WORLD&&SZ_WORLD.subjects||[]).find(x=>x.id===subj);return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+`<div class="win"><div class="fb no" data-locked-sub="${esc(subj||'')}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
  const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
  const sub=(W.subjects||[]).find(x=>x.id===subj);
- if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Карта этого курса ещё собирается.</div>';
- if(mp.illustrated){const html=renderIllustratedWmap(subj,g); /* bind later via route hook */ window.__bindIllWmap=[subj,+g];return html;}
- const lands=mp.lands||[];const topics=S.topicsOf(g,subj).filter(tt=>S.topicReady(tt));
- const landDone=i=>{const req=topics.filter(tt=>tt.land===i&&!tt.bonus);return req.length&&req.every(tt=>S.isPassed(s,tt.id))};
- const cards=lands.map((L,i)=>{
-  const lt=topics.filter(tt=>tt.land===i);const req=lt.filter(tt=>!tt.bonus);const done=req.filter(tt=>S.isPassed(s,tt.id)).length;
-  if(!req.length)return '';
-  const mon=(W.monsters&&W.monsters[L.mon])||{};
-  const nx=lt.find(tt=>S.topicReady(tt)&&!S.isPassed(s,tt.id)&&S.topicAvailable(s,tt));
-  const items=lt.map(tt=>{const ok=S.isPassed(s,tt.id),av=S.topicAvailable(s,tt),has=S.topicReady(tt);const icn=ok?'✓':!has?'📖':av?'✦':'🔒';
-   return `<li class="${!av&&!ok?'off':''}" data-topic="${tt.id}"><span class="ic">${icn}</span>${esc(tt.topic)}</li>`}).join('');
-  return `<div class="win" style="margin:0"><div class="title-plate">${i+1}. ${esc(L.name)}</div>
-   <div class="sub">Обязательных тем ${done} из ${req.length} · страж: ${esc(mon.name||L.mon)}</div>
-   <div style="margin-top:8px"><img src="${esc(mon.img||('assets/characters/monsters/'+L.mon+'.png'))}" alt="" style="height:88px"></div>
-   ${nx?`<div style="margin:8px 0"><a class="btn gold" href="#/lesson/${nx.id}">Начать урок</a></div>`:''}
-   <ul class="menu topics">${items||'<li class="sub">Темы этой земли ещё собираются.</li>'}</ul></div>`}).join('');
- const minis=(mp.minis||[]).map(m=>{const need=(m.lands||[]).filter(i=>topics.some(tt=>tt.land===i&&!tt.bonus));if(!need.length)return '';const open=need.every(landDone);const def=!!(s.mini[m.id]&&s.mini[m.id].defeated);
-  return `<div class="win"><div class="title-plate">${esc(m.name)}</div><div class="sub">${esc(m.section||m.desc||'')}</div>
-   <img src="${esc(m.img)}" alt="" style="height:120px">
-   ${open?`<div style="margin-top:8px"><a class="btn ${def?'':'gold'}" href="#/wmini/${subj}/${g}/${m.id}">${def?'Повторить бой':'К мини-боссу'}</a></div>`:'<div class="fb no" style="margin-top:8px">Сначала пройди обязательные темы земель этого раздела.</div>'}</div>`}).join('');
- if(S.openLandStory){for(let i=0;i<lands.length;i++){const open=i===0||landDone(i-1);if(open&&!S.storySeen(s,'land:'+subj+':'+g+':'+i)){if(S.openLandStory(s,subj,g,i)){const sid=S.storyPending&&S.storyPending(s);if(sid){S._storyRet='#/wmap/'+subj+'/'+g;location.hash='#/story/'+sid;return ''}}break}}}
- const boss=mp.boss||{};const all=lands.every((_,i)=>landDone(i)||!topics.some(tt=>tt.land===i&&!tt.bonus));
- const bdef=!!(s.mini['sboss-'+subj+'-'+g]&&s.mini['sboss-'+subj+'-'+g].defeated);
- const wg=S.mapGraph(s,g,subj);
-  const wpos=(mp.positions&&mp.positions.length>=lands.length)?mp.positions:lands.map((_,i)=>[80+((920/(Math.max(lands.length,1)))*i), 110]);
-  const wcoords={};wpos.forEach((pt,i)=>wcoords['land:'+i]=pt);
-  wcoords.cboss=[960,220];wcoords.sboss=[820,220];
-  (mp.minis||[]).forEach(m=>{const last=(m.lands&&m.lands[m.lands.length-1])||0;const base=wcoords['land:'+last]||[200,110];wcoords['mini:'+(m.key||m.id)]=[base[0],base[1]+80]});
-  const wJoin=(a,b)=>{const A=wcoords[a],B=wcoords[b];if(!A||!B)return '';return 'M'+A.join(',')+' L'+B.join(',')};
-  const wDrawn=new Set();
-  const wMain=wg.edges.filter(e=>e.kind==='main').map(e=>wJoin(e.from,e.to)).filter(Boolean);
-  const wSide=wg.edges.filter(e=>e.kind==='side').map(e=>{const k=[e.from,e.to].sort().join('|');if(wDrawn.has(k))return '';wDrawn.add(k);return wJoin(e.from,e.to)}).filter(Boolean);
-  const wMid=(a,b)=>{const A=wcoords[a],B=wcoords[b];if(!A||!B)return null;return [(A[0]+B[0])/2,(A[1]+B[1])/2]};
-  const wGates=wg.edges.filter(e=>e.kind==='main'&&e.gate&&!e.gate.open).map(e=>{const m=wMid(e.from,e.to);if(!m)return '';return `<div class="map-gate" style="left:${m[0]/10.24}%;top:${m[1]/2.8}%" title="${esc(e.gate.label||'ещё закрыто')}"><span class="lock" style="width:14px;height:16px"></span></div>`}).join('');
-  const wDots=Object.entries(wcoords).map(([id,pt])=>{
-    const lab=id==='cboss'?'♛':id==='sboss'?'☠':id.startsWith('mini')?'◆':(id.split(':')[1]*1+1);
-    return `<div class="wmap-dot" style="left:${pt[0]/10.24}%;top:${pt[1]/2.8}%">${lab}</div>`;
-  }).join('');
-  const wSvg=`<div class="wmap-path" aria-label="Путь от первой земли до босса класса"><svg class="route" viewBox="0 0 1024 280" preserveAspectRatio="none">${wSide.map(d=>`<path class="route-side" d="${d}" fill="none"></path>`).join('')}${wMain.map(d=>`<path class="route-main" d="${d}" fill="none"></path>`).join('')}</svg>${wGates}${wDots}<div class="sub">Сплошная линия: главный путь через земли к боссу класса. Пунктир: мини и босс предмета. Замок: шлюз ещё закрыт.</div></div>`;
- return top('map',{back:'#/home',title:(sub&&sub.name)||'Карта'})+`<div class="win" style="max-width:1100px;margin:20px auto">
-  <div class="title-plate">${esc(sub?sub.name:'Курс')} · ${g} класс</div>
-  <div class="sub">${topics.length?`Обязательных тем ${topics.filter(tt=>!tt.bonus&&S.isPassed(s,tt.id)).length} из ${topics.filter(tt=>!tt.bonus).length}.`:'Курс ещё наполняется. Готовые темы появятся здесь, неготовые скрыты.'}</div>
-  ${wSvg}
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-top:12px">${cards}</div>
-  <h3 style="margin-top:16px">Мини-боссы</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))">${minis||'<div class="sub">Нет</div>'}</div>
-  <div class="win gold" style="margin-top:14px"><div class="title-plate">Босс предмета: ${esc(boss.name||boss.short||'')}</div>
-   <div class="sub">${esc(boss.home||boss.desc||'')}</div>
-   ${all&&topics.length?`<a class="btn gold" href="#/wboss/${subj}/${g}">${bdef?'Повторить бой':'К боссу предмета'}</a>`:'<div class="fb no">Босс откроется, когда будут пройдены обязательные темы всех земель этой карты.</div>'}
-  </div>
-  <div class="win purple" style="margin-top:14px"><div class="title-plate">Босс класса: ${esc(S.classBoss(g).name)}</div>
-   <div class="sub">${esc(S.classBoss(g).home)}</div>
-   ${S.bossState(s,g).open?`<a class="btn gold" href="#/boss/${g}" style="margin-top:8px">К боссу класса</a>`:'<div class="fb no">Босс класса откроется, когда будут пройдены четыре основных предмета этого класса.</div>'}
-  </div>
-  <div style="margin-top:12px"><a class="btn" href="#/home">К выбору предмета</a></div></div>`},
- ()=>{if(window.__bindIllWmap){const p=window.__bindIllWmap;window.__bindIllWmap=null;bindIllustratedWmap(p[0],p[1]);return}$$('[data-topic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.topic))});
+ if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>';
+ if(mp.lands&&mp.lands.length){const html=renderIllustratedWmap(subj,g);window.__bindIllWmap=[subj,+g];return html}
+ return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>'},
+ ()=>{if(window.__bindIllWmap){const p=window.__bindIllWmap;window.__bindIllWmap=null;bindIllustratedWmap(p[0],p[1]);return}});
 
 route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();
  return top('menu',{title:'Рейтинг'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Рейтинг игроков</div>
-  <div style="font-size:18px">${ready?'Таблица топ-10 подгружается из облака.':'Рейтинг и облако сейчас выключены: сначала нужно решить, как хранить данные детей. Игра работает на этом устройстве, очки считаются локально.'}</div>
+  <div style="font-size:18px">${ready?'Таблица лучших игроков загружается.':'Сейчас виден счёт этого устройства. Общую таблицу покажем, когда будет связь.'}</div>
   <div class="sub" style="margin-top:8px">В таблицу попадает каждый игрок с ником и входом. Рейтинг виден всем.</div>
   <div id="myplace" class="sub" style="margin-top:8px"></div>
-  <div id="ratingbox" class="sub" style="margin-top:12px">Пока видно только ваше устройство. Запросов к облаку нет.</div>
+  <div id="ratingbox" class="sub" style="margin-top:12px"></div>
   ${ready&&!(window.SZ_AUTH&&SZ_AUTH.loggedIn&&SZ_AUTH.loggedIn())?`<div class="win gold" id="ratejoin" style="margin-top:14px"><div class="title-plate">Войти и попасть в рейтинг</div><div>Сохраните вход с публичным ником, и вы появитесь в таблице. Логин останется скрытым.</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold" href="#/profile">Создать вход</a><a class="btn" href="#/enter">У меня уже есть вход</a></div></div>`:''}
   <div style="margin-top:12px"><a class="btn" href="#/menu">В меню</a></div></div>`},
  ()=>{const box=$('#ratingbox');const placeEl=$('#myplace');
@@ -557,7 +497,7 @@ route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready
     if(!box)return;
     if(rows&&rows.length){
       box.innerHTML='<table class="t"><tr><th></th><th>Ник</th><th>Класс</th><th>Очки</th><th>Дата</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.grade} класс</td><td>${r.score}</td><td>${esc(fmt(r.updated_at))}</td></tr>`).join('')+'</table>';
-    }else box.textContent='Пока нет опубликованных ников.';
+    }else box.textContent='В таблице пока никого нет.';
   };
   if(box&&window.SZ_CLOUD&&SZ_CLOUD.ready()){
     if(typeof navigator!=='undefined'&&navigator.onLine===false){box.textContent='Рейтинг сейчас недоступен, попробуйте позже.';return}
@@ -666,7 +606,7 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const halls=S.olympHalls();const
     const ho=S.hallOpen(cur,g,h.id);
     const hint=S.hallHint(cur,g,h.id);
     const n=S.olympPacksOf(g,h.id).length;const nl=(S.towerLessonsOf?S.towerLessonsOf(g,h.id):[]).length;
-    const packsLine=ho?((n||nl)?(nl?`${nl} уроков`:'')+(nl&&n?', ':'')+(n?`${n} пачек`:''):'Пока нет согласованных с родителем заданий.'):hint;
+    const packsLine=ho?((n||nl)?(nl?`${nl} уроков`:'')+(nl&&n?', ':'')+(n?`${n} пачек`:''):''):hint;
     return `<div class="win" data-hall="${h.id}"><div class="title-plate">${esc(h.name)}</div><div class="sub">${esc(h.why)}</div><div class="sub" style="margin-top:6px">${ho?'':'<span class="lock"></span> '}${esc(packsLine)}</div>${ho?`<a class="btn gold" href="#/olymp/${g}/${h.id}" style="margin-top:8px">В зал</a>`:''}</div>`;
   }).join('');
   return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · ${g} класс</div>
@@ -690,7 +630,7 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const halls=S.olympHalls();const
   const list=packs.map(pp=>{const rec=(cur.olymp||{})[pp.id]||{};const blocked=S.canStartOlymp(cur,g,pp);const label=rec.passed?'Повторить':'Начать пачку';
     return `<div class="win"><div class="title-plate">${esc(pp.title)}</div><div class="sub">${rec.passed?'пройдена · лучший результат '+(rec.best||0)+' из 8':'ещё не сдана'} · нужно ${pp.need} из 8</div>${blocked?`<div class="sub" style="margin-top:6px">${esc(blocked)}</div>`:`<a class="btn gold" href="#/olymp/${g}/${pp.id}" style="margin-top:8px">${label}</a>`}</div>`;
   }).join('');
-  const empty=!(lessList||list)?'<div class="sub">В этом зале пока нет согласованных с родителем заданий.</div>':'';
+  const empty='';
   return top('olymp',{back:'#/olymp/'+g})+head+`<div class="sub">${esc(hall.why)} ${esc(weekLine)}</div>${lessList?`<h3 style="margin-top:14px">Уроки</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:8px">${lessList}</div>`:''}${list?`<h3 style="margin-top:14px">Пачки</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:8px">${list}</div>`:''}${empty}<div style="margin-top:14px"><a class="btn" href="#/olymp/${g}">К залам</a></div></div>`;
  }
  const pack=allPacks.find(pp=>pp.id===packId)||((window.SZ_OLYMP&&SZ_OLYMP.packs)||[]).find(pp=>pp.id===packId);

@@ -286,7 +286,7 @@ function towerState(s){
 const OLYMP_HALLS=[
  {id:'olymp',name:'Олимпиада',why:'Курс «Готовимся к олимпиаде» по математике класса.'},
  {id:'horizon',name:'Кругозор',why:'Общие знания. Это не замена урока «Окружающий мир».'},
- {id:'encyclo',name:'Энциклопедия',why:'Короткие факты и связи тем из согласованного издания.'}
+ {id:'encyclo',name:'Энциклопедия',why:'Короткие факты и связи разных тем.'}
 ];
 function olympHalls(){return OLYMP_HALLS}
 function olympHallOf(pack){return (pack&&pack.hall)||'olymp'}
