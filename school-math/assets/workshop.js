@@ -174,7 +174,7 @@ function listHtml(){
       const rec=(s.workshop.games||{})[g.id]||{};
       const st=off?'выключена родителем':(!po?'ещё закрыта':(rec.firstWin?'пройдена':'можно играть'));
       const cls=off||!po?'locked':'open';
-      return `<a class="card ws-card ${cls}" href="#/workshop/${g.id}" data-gid="${g.id}"><b>${esc(g.code)} · ${esc(g.name)}</b><div class="sub">${esc(st)}</div><div class="sub">${esc(g.keep)}</div></a>`;
+      return `<a class="card ws-card ${cls}" href="#/workshop/${g.id}" data-gid="${g.id}"><b>${esc(g.name)}</b><div class="sub">${esc(st)}</div><div class="sub">${esc(g.keep)}</div></a>`;
     }).join('');
     return `<div class="win"><div class="title-plate">${esc(PACK_TITLE[pack])}</div>${po?'':'<div class="fb" style="margin-bottom:8px">'+esc(packHint(s,pack))+'</div>'}<div class="cards">${cards}</div></div>`;
   }).join('');
@@ -385,7 +385,7 @@ function playHtml(id){
     const st=startPlay(id);
     if(st.err)return playTop(g)+`<div class="win"><div class="title-plate">${esc(g.name)}</div><div class="fb no">${esc(st.err)}</div><div style="margin-top:10px"><a class="btn" href="#/workshop">В мастерскую</a></div></div>`;
   }
-  return playTop(g)+`<div class="win" id="wsplay"><div class="title-plate">${esc(g.code)} · ${esc(g.name)}</div><div class="sub">${esc(g.keep)}</div><div id="wsbody"></div></div>`;
+  return playTop(g)+`<div class="win" id="wsplay"><div class="title-plate">${esc(g.name)}</div><div class="sub">${esc(g.keep)}</div><div id="wsbody"></div></div>`;
 }
 
 function renderPlay(){
