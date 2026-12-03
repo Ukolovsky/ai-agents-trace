@@ -235,7 +235,7 @@ body:has(.overlay.victory) #flee,body:has(.overlay.victory) .topbar.fighting{poi
 .item .ic{font-size:34px}.item.off{opacity:.45}.item.eq{border-color:var(--gold);box-shadow:0 0 12px rgba(255,214,107,.5)}
 .pinpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
 .pindots{display:flex;gap:12px;justify-content:center;margin:8px 0 14px}.pindots span{width:22px;height:22px;border-radius:50%;border:2px solid #fff}.pindots span.on{background:radial-gradient(#fff,#7fe0ff);box-shadow:0 0 10px #7fe0ff}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#101a50;border:2px solid var(--frame);padding:10px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:90vw;pointer-events:none}
+.toast{position:fixed;left:50%;top:18px;bottom:auto;transform:translateX(-50%);z-index:120;background:#101a50;border:2px solid var(--frame);padding:10px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:90vw;pointer-events:none}
 body.infight .toast{bottom:auto;top:70px;z-index:20}
 @media (max-width:700px){body.infight .toast{top:auto;bottom:46%;z-index:25;max-width:82vw}}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,30,.7);display:flex;align-items:center;justify-content:center;padding:16px}

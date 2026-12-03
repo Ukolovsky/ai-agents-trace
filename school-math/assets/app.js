@@ -14,6 +14,25 @@ UI.heroCss=heroCss;
 UI.heroImg=heroImg;UI.heroName=heroName;
 const crystal=(cls='')=>`<span class="cwrap"><span class="crystal ${cls}"></span></span>`;UI.crystal=crystal;
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}UI.toast=toast;
+function clampPlaques(){
+  const map=$('#map');if(!map)return;
+  const mr=map.getBoundingClientRect();const pad=8;const maxW=Math.max(80,mr.width-pad*2);
+  $$('#map .plaque').forEach(el=>{
+    if(!el.dataset.ox){el.dataset.ox=el.style.left||'';el.dataset.oy=el.style.top||''}
+    el.style.left=el.dataset.ox;el.style.top=el.dataset.oy;
+    el.style.maxWidth=maxW+'px';el.style.whiteSpace='nowrap';el.style.transform='translateX(-50%)';
+    let r=el.getBoundingClientRect();
+    if(r.width>maxW){el.style.whiteSpace='normal';el.style.textAlign='center';r=el.getBoundingClientRect()}
+    let dx=0,dy=0;
+    if(r.left<mr.left+pad)dx=(mr.left+pad)-r.left;
+    if(r.right+dx>mr.right-pad)dx=(mr.right-pad)-r.right;
+    if(r.top<mr.top+pad)dy=(mr.top+pad)-r.top;
+    if(r.bottom+dy>mr.bottom-pad)dy=(mr.bottom-pad)-r.bottom;
+    if(dx||dy)el.style.transform=`translate(calc(-50% + ${dx}px), ${dy}px)`;
+  });
+}
+UI.clampPlaques=clampPlaques;
+
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="win">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.appendChild(m);return m}
 function closeModal(){const m=$('#modal');if(m)m.remove()}UI.modal=modal;UI.closeModal=closeModal;
 function setBg(c){document.body.classList.remove('bg-battle','bg-boss');if(c)document.body.classList.add(c)}UI.setBg=setBg;
@@ -272,8 +291,8 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
   <ul class="menu topics" style="margin-top:6px">${items}</ul></div>
  </div></div>`},
  (g)=>{g=+g||cur.grade;if(!S.hasIllustratedMap(g))return;$$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}landModal(g,l)});
-  const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
-  if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}
+  const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z);requestAnimationFrame(clampPlaques)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
+  if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}requestAnimationFrame(clampPlaques);
   $$('[data-topic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.topic));
   const db=$('[data-boss]');if(db)db.onclick=()=>UI.go('#/boss/'+g);const sb=$('[data-sboss]');if(sb)sb.onclick=()=>UI.go('#/wboss/math/'+g);$$('[data-mini]').forEach(b=>b.onclick=()=>UI.go('#/mini/'+b.dataset.mini));const tw=$('[data-tower]');if(tw)tw.onclick=()=>UI.go('#/olymp/'+g);const ws=$('[data-workshop]');if(ws)ws.onclick=()=>{const st=cur;if(window.SZW&&SZW.workshopOpen(st))UI.go('#/workshop');else toast((window.SZW&&SZW.packHint(st,'ai'))||'Мастерская откроется после 5 обязательных тем математики.')};});
 function srcHtml(){return ''} // источники хранятся в данных, в интерфейсе не показываются
@@ -462,8 +481,8 @@ function renderIllustratedWmap(subj,g){const s=cur;const W=window.SZ_WORLD||{};c
  </div></div>`}
 function bindIllustratedWmap(subj,g){g=+g||cur.grade;
  $$('[data-land]').forEach(b=>b.onclick=()=>{const l=+b.dataset.land;mapSel={g,l,subj};const sc=$('#mapscroll'),x=sc&&[sc.scrollLeft,sc.scrollTop];render();const sc2=$('#mapscroll');if(sc2&&x){sc2.scrollLeft=x[0];sc2.scrollTop=x[1]}subjectLandModal(subj,g,l)});
- const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
- if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}
+ const sc=$('#mapscroll'),mp=$('#map');const zoom=d=>{if(!mp)return;const z=Math.min(3,Math.max(1,mapZoom()+d));ZOOM=z;mp.style.setProperty('--z',z);requestAnimationFrame(clampPlaques)};const zin=$('#zin'),zout=$('#zout');if(zin)zin.onclick=()=>zoom(.5);if(zout)zout.onclick=()=>zoom(-.5);
+ if(sc){const n=$('.mnode.sel')||$('.mnode.cur');if(n){const r=n.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-q.width/2;sc.scrollTop+=r.top-q.top-q.height/2}}requestAnimationFrame(clampPlaques);
  $$('[data-topic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.topic));
  const db=$('[data-boss]');if(db)db.onclick=()=>UI.go('#/boss/'+g);
  const sb=$('[data-sboss]');if(sb)sb.onclick=()=>UI.go('#/wboss/'+subj+'/'+g);
