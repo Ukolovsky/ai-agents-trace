@@ -271,7 +271,7 @@ route('bestiary',true,()=>{const s=UI.cur(),g=s.grade;const ids=[...new Set((S.m
  ${(cb.phases||[]).map((p,i)=>`<div class="win dark" style="padding:8px 12px;margin-top:10px"><b>Фаза ${i+1}. ${esc(p.name)}</b>${i?` (${Math.round(p.below*100)}% HP и меньше)`:''}: ${esc(p.text)}</div>`).join('')}`:''}</div></div>`});
 
 // ---------- кабинет родителя ----------
-let open=false,pin='',pin1=null;
+let open=false,pin='',pin1=null,pinMsg=false;
 // кабинет закрывается при любом уходе со страницы родителя
 window.addEventListener('hashchange',()=>{if(!/^#\/parent/.test(location.hash)){open=false;pin='';pin1=null}});
 function pinpad(title,hint){return `<div class="win" style="max-width:380px;margin:30px auto"><div class="title-plate">${title}</div><div class="sub center">${hint}</div><div class="pindots">${[0,1,2,3].map(i=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}</div>
@@ -282,15 +282,16 @@ route('parent',false,()=>{const a=S.app();UI.setBg(null);
  if(!open)return `<div class="center logo" style="margin-top:20px">Кабинет родителя</div>`+pinpad('Введите PIN родителя','Кабинет открывается только по родительскому PIN');
  return parentHtml()},()=>{$$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
   const done=pin.length===4;
-  if(done){const a=S.app();if(!a.parentPinHash){if(!pin1){pin1=pin;pin=''}else if(pin1===pin){S.setPin(pin);open=true;pin='';pin1=null;UI.toast('PIN сохранён')}else{pin='';pin1=null;UI.toast('PIN не совпал, попробуйте снова')}}
+  if(done){const a=S.app();if(!a.parentPinHash){if(!pin1){pin1=pin;pin=''}else if(pin1===pin){S.setPin(pin);open=true;pin='';pin1=null;pinMsg=true}else{pin='';pin1=null;UI.toast('PIN не совпал, попробуйте снова')}}
    else{if(S.checkPin(pin)){open=true}else UI.toast('Неверный PIN');pin=''}}
   if(done)UI.render();
   else $$('.pindots span').forEach((el,i)=>el.classList.toggle('on',i<pin.length));
-  });if(open)mountParent()});
+  });if(open){if(pinMsg){pinMsg=false;setTimeout(()=>{const e=document.getElementById('pinsaved');if(e)e.remove()},4000)}mountParent()}});
 function parentHtml(){const list=S.students().map(x=>S.loadStudent(x.id)).filter(Boolean);const reqs=S.requests();const pend=reqs.filter(r=>r.status==='pending');const a=S.app();
  const name=id=>{const s=list.find(x=>x.id===id);return s?s.name:'?'};
  const nomat=S.D.topics.filter(t=>!t.gen&&!S.lessonSpec(t));
  return `<div class="topbar"><a class="btn back" id="back" href="${UI.cur()?'#/menu':'#/who'}">Назад</a><span class="logo">Кабинет родителя</span><span class="tag ok">открыт по родительскому PIN</span><span class="sp"></span><a class="btn sm" href="#/who" id="pclose">Закрыть кабинет</a></div>
+ ${pinMsg?'<div class="fb ok" id="pinsaved" role="status">PIN сохранён</div>':''}
  <div class="win"><div class="title-plate">Дети</div><div style="overflow-x:auto"><table class="t"><tr><th>Ученик</th><th>3 класс</th><th>4 класс</th><th>Уровень</th><th>Кристаллы</th><th></th></tr>
  ${list.map(s=>`<tr><td>${esc(s.crest)} <b>${esc(s.name)}</b><div class="sub">${esc(S.hero(s).name)} · ${S.stageOf(s).name}</div></td><td>${S.passedCount(s,3)} из ${S.reqTopicsOf(3).length}${S.bonusPassed(s,3)?`<div class="sub">+ бонусных ${S.bonusPassed(s,3)}</div>`:''}</td><td>${S.passedCount(s,4)} из ${S.reqTopicsOf(4).length}${S.bonusPassed(s,4)?`<div class="sub">+ бонусных ${S.bonusPassed(s,4)}</div>`:''}</td><td>${S.levelOf(s).level}</td><td>${s.crystals.balance}</td>
   <td><a class="btn sm" href="${S.shareUrl(s)}" target="_blank" rel="noopener">Поделиться прогрессом в Telegram</a> <button class="btn sm" data-code="${s.id}">Код переноса</button> <button class="btn sm" data-boss="${s.id}">Сбросить ожидание босса</button> <button class="btn sm red" data-del="${s.id}">Удалить</button></td></tr>`).join('')||'<tr><td colspan="6" class="sub">Пока нет учеников</td></tr>'}</table></div></div>

@@ -32,6 +32,9 @@ function clampPlaques(){
   });
 }
 UI.clampPlaques=clampPlaques;
+window.addEventListener('resize',()=>requestAnimationFrame(clampPlaques));
+window.addEventListener('hashchange',()=>{setTimeout(clampPlaques,250);setTimeout(clampPlaques,900)});
+window.addEventListener('load',()=>{setTimeout(clampPlaques,250)});
 
 function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="win">${html}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.appendChild(m);return m}
 function closeModal(){const m=$('#modal');if(m)m.remove()}UI.modal=modal;UI.closeModal=closeModal;
@@ -46,7 +49,7 @@ function top(active,o={}){const s=cur,L=S.levelOf(s).level,st=S.stageOf(s);
  const nav=[['menu','Меню','#/menu'],['map','Карта',S.mapHref(s.grade)],['hero','Путь мага','#/hero'],['items','Сумка и лавка','#/items'],['spells','Магия','#/spells'],['bestiary','Бестиарий','#/bestiary'],['workshop','Мастерская','#/workshop'],['wishes','Желания','#/wishes'],['rating','Рейтинг','#/rating'],['profile','Профиль','#/profile'],['home','Класс и предмет','#/home'],['who','Сменить ученика','#/who'],['parent','Кабинет родителя','#/parent']];
  const back=o.back||BACK[active]||'#/menu';const title=o.title||TITLES[active]||'';
  return `<header class="topbar ${o.flee?'fighting':''}">${o.flee?`<button class="btn back flee" id="flee" data-to="${o.fleeTo||S.mapHref(s.grade)}" data-warn="${esc(o.warn||'')}">Сбежать</button>`:active==='menu'?`<a class="btn swap" id="swap" href="#/who">Сменить ученика</a>`:`<a class="btn back" id="back" href="${back}">Назад</a>`}
- <a class="logo" href="#/menu">Школа знаний</a><span class="ttl">${esc(title)}</span><span class="tag subj">${esc(o.subjLabel||('Математика · '+s.grade+' класс'))}</span><span class="sp"></span>
+ <a class="logo" href="#/menu">Школа знаний</a><span class="ttl">${esc(title)}</span><span class="tag subj">${esc(o.subjLabel||(o.subj?(S.subjectName(o.subj)+' · '+s.grade+' класс'):(s.grade+' класс')))}</span><span class="sp"></span>
  <span class="tag gold lvl" id="lvl">Ур. ${L} · ${st.name}</span><span class="balance" title="Кристаллы знаний">${crystal()}<b id="bal">${s.crystals.balance}</b></span>
  <a class="me" href="#/profile"><span class="ava"><img src="${heroImg(s)}" alt=""><span class="crest">${esc(s.crest)}</span></span><span class="nm">${esc(s.name)}</span></a>
  ${o.flee?'':'<button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i><i></i></button>'}</header>
@@ -272,7 +275,7 @@ route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5
  const L=st[sel];const lt=S.landTopics(g,sel);
  const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${t.id===(nt&&nt.id)?'sel':''} ${!av&&!ok?'off':''} ${t.bonus?'bonus':''}" data-topic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
  const mons=[...new Set(S.LAND_MON[g])];
- return top('map')+`<div class="mapwrap"><div class="a-map">
+ return top('map',{subj:'math'})+`<div class="mapwrap"><div class="a-map">
  <div class="zoom"><button class="btn sm" id="zout" aria-label="Уменьшить карту">−</button><button class="btn sm" id="zin" aria-label="Увеличить карту">+</button></div>
  <div class="mapscroll" id="mapscroll"><div class="map" id="map" style="--z:${mapZoom()}">${routeSvg}${gates}
   <div class="fog f1"></div><div class="fog f2"></div><div class="fog f3"></div><img class="airship" src="img/airship.png" style="left:53%;top:7%" alt="">
@@ -344,10 +347,10 @@ function nextCheckLive(t){const spec=LS_.spec||{};if(spec.checks&&spec.checks.le
 route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Тема не найдена</div>';
  const s=cur,spec=S.lessonSpec(t),back=S.lessonBack(t),has=!!(spec||t.gen);
  const subj=t.subject||t.subj||'math';
- if(S.subjectOpen&&!S.subjectOpen(s,subj,t.grade)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,t.grade):'Этот предмет откроется по сюжету.';return top('lesson',{back:'#/home'})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no" data-locked-sub="${esc(subj)}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
- if(!S.topicReady(t))return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no">Этой темы на карте пока нет. Выбери другую.</div><p><a class="btn" href="${back}">На карту</a></p></div>`;
- if(!has)return top('lesson',{back})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div>${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Урока по этой теме пока нет. Выбери другую.</div>${srcHtml(t)}<div style="margin-top:12px"><a class="btn" href="${back}">К карте</a></div></div>`;
- if(!S.topicAvailable(s,t))return top('lesson',{back})+`<div class="win">${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Эта тема откроется после предыдущих тем.</div><a class="btn" href="${back}" style="margin-top:10px">К карте</a></div>`;
+ if(S.subjectOpen&&!S.subjectOpen(s,subj,t.grade)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,t.grade):'Этот предмет откроется по сюжету.';return top('lesson',{back:'#/home',subj})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no" data-locked-sub="${esc(subj)}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
+ if(!S.topicReady(t))return top('lesson',{back,subj})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no">Этой темы на карте пока нет. Выбери другую.</div><p><a class="btn" href="${back}">На карту</a></p></div>`;
+ if(!has)return top('lesson',{back,subj})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div>${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Урока по этой теме пока нет. Выбери другую.</div>${srcHtml(t)}<div style="margin-top:12px"><a class="btn" href="${back}">К карте</a></div></div>`;
+ if(!S.topicAvailable(s,t))return top('lesson',{back,subj})+`<div class="win">${t.bonus?'<div class="tag bonus" style="margin-bottom:8px">★ Бонусная тема, необязательная</div>':''}<div class="fb no">Эта тема откроется после предыдущих тем.</div><a class="btn" href="${back}" style="margin-top:10px">К карте</a></div>`;
  if(LS_.id!==id)startLessonState(t);
  const vis=it=>it&&it.vis&&it.vis.grids?`<div class="figs">${it.vis.grids.map(([a,b,n])=>`<div><div class="cells" style="grid-template-columns:repeat(${a},24px)">${'<i></i>'.repeat(a*b)}</div>${n?`<b>Фигура ${n}</b>`:''}</div>`).join('')}</div>`:'';
  const phase=LS_.phase,phN=phase==='explain'?0:phase==='examples'?1:2;
@@ -367,7 +370,7 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
   const p=LS_.checks[LS_.chI];const n=LS_.checks.length||1;
   if(LS_.done){
     const canB=t.gen&&S.canEnterBattle(s,t);
-    body=`<h3>Урок пройден</h3><div style="font-size:18px">${canB?heroName(s)+' готов к испытанию. Сначала выбери приём, затем ответь на задание. Страж бьёт каждый ход, побеждает тот, чьё здоровье первым упадёт до нуля.':'Проверка сдана. У этой темы нет боя со стражем: тема засчитывается после урока.'}</div>`;
+    body=`<h3>Урок пройден</h3><div style="font-size:18px">${canB?S.subjectHeroInfo(s,subj).name+' готов к испытанию. Сначала выбери приём, затем ответь на задание. Страж бьёт каждый ход, побеждает тот, чьё здоровье первым упадёт до нуля.':'Проверка сдана. У этой темы нет боя со стражем: тема засчитывается после урока.'}</div>`;
     nav=`<a class="btn" href="${back}">К карте</a><span class="grow"></span>${canB?`<a class="btn gold pulse" href="#/battle/${t.id}">К испытанию</a>`:''}`;
   }else{
     const opts=(p.opts||[]).map((o,i)=>`<button class="opt" data-o="${i}">${esc(String(o))}</button>`).join('');
@@ -377,10 +380,10 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
   }
  }
  const place=S.landName(t);
- return top('lesson',{back})+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:290px"><div class="title-plate">Урок · ${esc(t.topic)}</div>
+ return top('lesson',{back,subj})+`<div class="row" style="align-items:flex-start"><div class="win grow" style="min-width:290px"><div class="title-plate">Урок · ${esc(t.topic)}</div>
  <div class="sub">${phase==='explain'?'Шаг 1 из 3 · объяснение':phase==='examples'?'Шаг 2 из 3 · примеры':'Шаг 3 из 3 · проверка'}${place?' · '+esc(place):''}</div>${steps}${body}
  <div class="row" style="margin-top:16px;align-items:center;gap:10px">${nav}</div><div style="margin-top:14px">${srcHtml(t)}</div></div>
- <div class="win center" style="width:280px;max-width:100%"><img class="sprite idle" src="${heroImg(s)}" style="height:230px;margin:0 auto" alt=""><div class="sub" style="margin-top:8px">${esc(heroName(s))} рядом, можно перечитать шаг и не спешить.</div></div></div>`},
+ <div class="win center" style="width:280px;max-width:100%"><img class="sprite idle" src="${S.subjectHeroInfo(s,subj).img}" style="height:230px;margin:0 auto;${S.subjectHeroInfo(s,subj).css}" alt=""><div class="sub" style="margin-top:8px">${esc(S.subjectHeroInfo(s,subj).name)} рядом, можно перечитать шаг и не спешить.</div></div></div>`},
  (id)=>{const t=S.topic(id);if(!t)return;
   const nx=$('[data-next]');if(nx)nx.onclick=()=>{
     if(LS_.phase==='explain'){LS_.phase='examples';LS_.exI=0;LS_.fb=null}
@@ -490,12 +493,12 @@ function bindIllustratedWmap(subj,g){g=+g||cur.grade;
 }
 
 route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash='#/wmap/'+subj+'/'+s.grade;return ''}
- g=s.grade;if(S.subjectOpen&&subj&&subj!=='math'&&!S.subjectOpen(s,subj,g)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,g):'Этот предмет откроется по сюжету.';const sub=(window.SZ_WORLD&&SZ_WORLD.subjects||[]).find(x=>x.id===subj);return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+`<div class="win"><div class="fb no" data-locked-sub="${esc(subj||'')}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
+ g=s.grade;if(S.subjectOpen&&subj&&subj!=='math'&&!S.subjectOpen(s,subj,g)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,g):'Этот предмет откроется по сюжету.';const sub=(window.SZ_WORLD&&SZ_WORLD.subjects||[]).find(x=>x.id===subj);return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет',subj})+`<div class="win"><div class="fb no" data-locked-sub="${esc(subj||'')}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
  const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
  const sub=(W.subjects||[]).find(x=>x.id===subj);
- if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>';
+ if(!mp)return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет',subj})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>';
  if(mp.lands&&mp.lands.length){const html=renderIllustratedWmap(subj,g);window.__bindIllWmap=[subj,+g];return html}
- return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет'})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>'},
+ return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет',subj})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>'},
  ()=>{if(window.__bindIllWmap){const p=window.__bindIllWmap;window.__bindIllWmap=null;bindIllustratedWmap(p[0],p[1]);return}});
 
 route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();

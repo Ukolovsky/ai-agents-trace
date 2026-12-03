@@ -382,8 +382,11 @@ function playHtml(id){
   if(id==='fin2'&&pig&&pig.released&&pig.bonusGiven&&(!PLAY||PLAY.id!==id||PLAY.done)){
     PLAY={id,g,try:1,clean:true,data:buildData(id),msg:'Цель додержана 3 дня. Бонус 2 уже начислен, если ещё не был.',done:true,won:true,reward:0};
   }else if(!PLAY||PLAY.id!==id||PLAY.done){
-    const st=startPlay(id);
-    if(st.err)return playTop(g)+`<div class="win"><div class="title-plate">${esc(g.name)}</div><div class="fb no">${esc(st.err)}</div><div style="margin-top:10px"><a class="btn" href="#/workshop">В мастерскую</a></div></div>`;
+    // Заход списывается только за настоящий старт (кнопка «Начать игру»), не за открытие маршрута и не за перезагрузку.
+    const gate=canEnter(s0,id);
+    if(gate)return playTop(g)+`<div class="win"><div class="title-plate">${esc(g.name)}</div><div class="fb no">${esc(gate)}</div><div style="margin-top:10px"><a class="btn" href="#/workshop">В мастерскую</a></div></div>`;
+    ensure(s0);const left=Math.max(0,WEEK_LIMIT-(s0.workshop.weekEntries||0));
+    return playTop(g)+`<div class="win" id="wsintro"><div class="title-plate">${esc(g.name)}</div><div class="sub">${esc(g.keep)}</div><div style="margin-top:10px">Заходов на этой неделе осталось: ${left} из ${WEEK_LIMIT}. Заход списывается, когда ты нажмёшь «Начать игру».</div><div class="row" style="gap:10px;margin-top:12px"><button class="btn gold" id="wsstart" type="button">Начать игру</button><a class="btn" href="#/workshop">В мастерскую</a></div></div>`;
   }
   return playTop(g)+`<div class="win" id="wsplay"><div class="title-plate">${esc(g.name)}</div><div class="sub">${esc(g.keep)}</div><div id="wsbody"></div></div>`;
 }
@@ -631,6 +634,8 @@ function mountList(){
   });
 }
 function mountPlay(id){
+  const sb=document.getElementById('wsstart');
+  if(sb){sb.onclick=function(){const st=startPlay(id);if(st&&st.err){if(window.SZUI&&SZUI.toast)SZUI.toast(st.err);return}if(window.SZUI&&SZUI.render)SZUI.render()};return}
   if(!PLAY||PLAY.id!==id){
     // html() already tried startPlay; if gate failed, no PLAY
   }
