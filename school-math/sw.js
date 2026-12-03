@@ -1,12 +1,16 @@
 /* Офлайн-кэш Школы знаний. После первой загрузки оболочка и ресурсы открываются без сети.
    Прогресс остаётся в localStorage. Запросы к облаку этим кэшем не подменяются. */
-const CACHE='sz-offline-v5';
-const PRECACHE=["./", "./index.html", "./favicon.svg", "./assets/site.css", "./assets/data.js", "./data/game-data.js", "./assets/world.js", "./data/cloud-flag.js", "./data/supabase-config.js", "./assets/gen.js", "./assets/lessons.js", "./assets/banks.js", "./data/shelves.js", "./assets/gen-banks.js", "./assets/olymp.js", "./assets/story.js", "./assets/core.js", "./assets/cloud.js", "./assets/auth.js", "./assets/app.js", "./assets/sfx.js", "./assets/battle.js", "./assets/screens.js", "./assets/story-ui.js", "./assets/sprites.js", "./assets/workshop.js"];
+const CACHE='sz-offline-v9';
+const PRECACHE=["./", "./index.html", "./favicon.svg", "./assets/site.css", "./assets/data.js", "./data/game-data.js", "./assets/world.js", "./data/cloud-flag.js", "./data/supabase-config.js", "./assets/gen.js", "./assets/lessons.js", "./assets/banks.js", "./data/shelves.js", "./assets/gen-banks.js", "./assets/olymp.js", "./assets/tower-halls.js", "./assets/story.js", "./assets/core.js", "./assets/cloud.js", "./assets/auth.js", "./assets/app.js", "./assets/sfx.js", "./assets/battle.js", "./assets/screens.js", "./assets/story-ui.js", "./assets/sprites.js", "./assets/workshop.js"];
 
 self.addEventListener('install', event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
-    await cache.addAll(PRECACHE);
+    await Promise.all(PRECACHE.map(async u=>{
+      const res=await fetch(u,{cache:'reload'});
+      if(!res||!res.ok) throw new Error('precache failed: '+u);
+      await cache.put(u,res);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -32,7 +36,7 @@ self.addEventListener('fetch', event=>{
   if(!sameOrigin(req.url)||isCloud(req.url))return;
   event.respondWith((async()=>{
     try{
-      const net=await fetch(req);
+      const net=await fetch(req,{cache:'reload'});
       if(net&&net.ok){
         const cache=await caches.open(CACHE);
         cache.put(req, net.clone());

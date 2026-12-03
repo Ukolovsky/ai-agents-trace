@@ -121,6 +121,15 @@ window.SZ_WORLD={
       }
     },
     {
+      "id": "inf",
+      "name": "Информатика",
+      "hero": "nyamka",
+      "kind": "short",
+      "grades": [
+        3
+      ]
+    },
+    {
       "id": "tech",
       "name": "Технология",
       "hero": "nyamka",
@@ -953,7 +962,7 @@ window.SZ_WORLD={
       "subject": "russian",
       "grade": 3,
       "palette": "#8b3a4a",
-      "bg": null,
+      "bg": "img/maps/russian-3.jpg",
       "lands": [
         {
           "name": "Бухта Букв",
@@ -1196,7 +1205,61 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/russian-3.jpg",
+      "nodePos": [
+        [
+          150,
+          210
+        ],
+        [
+          290,
+          110
+        ],
+        [
+          500,
+          80
+        ],
+        [
+          710,
+          120
+        ],
+        [
+          860,
+          230
+        ],
+        [
+          820,
+          390
+        ],
+        [
+          540,
+          450
+        ],
+        [
+          280,
+          400
+        ]
+      ],
+      "miniPos": [
+        [
+          400,
+          200
+        ],
+        [
+          700,
+          330
+        ]
+      ],
+      "bossPos": [
+        900,
+        470
+      ],
+      "classPos": [
+        70,
+        470
+      ]
     },
     "russian-4": {
       "subject": "russian",
@@ -1678,7 +1741,7 @@ window.SZ_WORLD={
       "subject": "reading",
       "grade": 3,
       "palette": "#6b4a8b",
-      "bg": null,
+      "bg": "img/maps/reading-3.jpg",
       "lands": [
         {
           "name": "Поляна Сказок",
@@ -1899,7 +1962,53 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/reading-3.jpg",
+      "nodePos": [
+        [
+          180,
+          220
+        ],
+        [
+          360,
+          130
+        ],
+        [
+          560,
+          120
+        ],
+        [
+          760,
+          200
+        ],
+        [
+          700,
+          400
+        ],
+        [
+          420,
+          430
+        ]
+      ],
+      "miniPos": [
+        [
+          500,
+          250
+        ],
+        [
+          860,
+          360
+        ]
+      ],
+      "bossPos": [
+        180,
+        430
+      ],
+      "classPos": [
+        920,
+        80
+      ]
     },
     "reading-4": {
       "subject": "reading",
@@ -2341,7 +2450,7 @@ window.SZ_WORLD={
       "subject": "world",
       "grade": 3,
       "palette": "#2f7a4a",
-      "bg": null,
+      "bg": "img/maps/world-3.jpg",
       "lands": [
         {
           "name": "Луг Природы",
@@ -2584,7 +2693,61 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/world-3.jpg",
+      "nodePos": [
+        [
+          120,
+          160
+        ],
+        [
+          280,
+          250
+        ],
+        [
+          420,
+          140
+        ],
+        [
+          600,
+          200
+        ],
+        [
+          780,
+          140
+        ],
+        [
+          860,
+          300
+        ],
+        [
+          700,
+          430
+        ],
+        [
+          400,
+          400
+        ]
+      ],
+      "miniPos": [
+        [
+          200,
+          360
+        ],
+        [
+          520,
+          320
+        ]
+      ],
+      "bossPos": [
+        900,
+        460
+      ],
+      "classPos": [
+        80,
+        460
+      ]
     },
     "world-4": {
       "subject": "world",
@@ -2828,7 +2991,7 @@ window.SZ_WORLD={
       "subject": "english",
       "grade": 3,
       "palette": "#3a7a8b",
-      "bg": null,
+      "bg": "img/maps/english-3.jpg",
       "lands": [
         {
           "name": "Бухта Hello",
@@ -2997,7 +3160,45 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/english-3.jpg",
+      "nodePos": [
+        [
+          200,
+          180
+        ],
+        [
+          400,
+          120
+        ],
+        [
+          620,
+          160
+        ],
+        [
+          800,
+          280
+        ],
+        [
+          560,
+          400
+        ]
+      ],
+      "miniPos": [
+        [
+          300,
+          340
+        ]
+      ],
+      "bossPos": [
+        860,
+        450
+      ],
+      "classPos": [
+        80,
+        430
+      ]
     },
     "english-4": {
       "subject": "english",
@@ -3339,7 +3540,7 @@ window.SZ_WORLD={
       "subject": "art",
       "grade": 3,
       "palette": "#b85a2a",
-      "bg": null,
+      "bg": "img/maps/art-3.jpg",
       "lands": [
         {
           "name": "Мастерская Пятна",
@@ -3497,7 +3698,41 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/art-3.jpg",
+      "nodePos": [
+        [
+          220,
+          160
+        ],
+        [
+          480,
+          120
+        ],
+        [
+          740,
+          200
+        ],
+        [
+          560,
+          380
+        ]
+      ],
+      "miniPos": [
+        [
+          320,
+          340
+        ]
+      ],
+      "bossPos": [
+        860,
+        420
+      ],
+      "classPos": [
+        90,
+        430
+      ]
     },
     "art-4": {
       "subject": "art",
@@ -3819,7 +4054,7 @@ window.SZ_WORLD={
       "subject": "finance",
       "grade": 3,
       "palette": "#2a7a5a",
-      "bg": null,
+      "bg": "img/maps/finance-3.jpg",
       "lands": [
         {
           "name": "Двор Мены",
@@ -3977,7 +4212,41 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/finance-3.jpg",
+      "nodePos": [
+        [
+          180,
+          240
+        ],
+        [
+          400,
+          140
+        ],
+        [
+          680,
+          180
+        ],
+        [
+          760,
+          380
+        ]
+      ],
+      "miniPos": [
+        [
+          520,
+          320
+        ]
+      ],
+      "bossPos": [
+        900,
+        250
+      ],
+      "classPos": [
+        80,
+        430
+      ]
     },
     "finance-4": {
       "subject": "finance",
@@ -4141,7 +4410,7 @@ window.SZ_WORLD={
       "subject": "tech",
       "grade": 3,
       "palette": "#8a6a2a",
-      "bg": null,
+      "bg": "img/maps/tech-3.jpg",
       "lands": [
         {
           "name": "Мастерская Бумаги",
@@ -4299,7 +4568,41 @@ window.SZ_WORLD={
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true,
+      "art": "img/maps/tech-3.jpg",
+      "nodePos": [
+        [
+          200,
+          200
+        ],
+        [
+          400,
+          140
+        ],
+        [
+          640,
+          180
+        ],
+        [
+          800,
+          340
+        ]
+      ],
+      "miniPos": [
+        [
+          500,
+          360
+        ]
+      ],
+      "bossPos": [
+        880,
+        460
+      ],
+      "classPos": [
+        80,
+        440
+      ]
     },
     "tech-4": {
       "subject": "tech",
@@ -5267,6 +5570,159 @@ window.SZ_WORLD={
           420,
           240
         ]
+      ],
+      "keepLayout": false,
+      "classBoss": null
+    },
+    "inf-3": {
+      "subject": "inf",
+      "grade": 3,
+      "palette": "#2a6a8a",
+      "bg": "img/maps/inf-3.jpg",
+      "illustrated": true,
+      "art": "img/maps/inf-3.jpg",
+      "lands": [
+        {
+          "name": "Цифровая Долина",
+          "mon": "bitik",
+          "i": 0,
+          "keepArt": false
+        }
+      ],
+      "minis": [
+        {
+          "id": "papkin",
+          "name": "Папкин",
+          "key": "papkin",
+          "section": "Цифровая Долина",
+          "lands": [
+            0
+          ],
+          "img": "assets/characters/minibosses/papkin.png",
+          "keepArt": false,
+          "hp": 350,
+          "questions": 8,
+          "needCorrect": 6,
+          "attack": 12,
+          "desc": "Папки и файлы",
+          "reward": {
+            "crystals": 30,
+            "skillPoints": 2,
+            "xp": 60
+          },
+          "guard": {
+            "weakTo": [
+              "land"
+            ],
+            "resist": [
+              "attack"
+            ],
+            "immune": []
+          },
+          "tells": {
+            "guessHints": [
+              "заклинанием этой земли"
+            ],
+            "guessBest": "land",
+            "guess": [
+              "кажется, заклинанием этой земли будет эффективней!",
+              "попробуем заклинанием этой земли?",
+              "чую, тут лучше сработает заклинанием этой земли."
+            ],
+            "resistLines": {
+              "attack": "к обычному удару он почти нечувствителен"
+            },
+            "immuneLines": {}
+          }
+        }
+      ],
+      "boss": {
+        "id": "kodar",
+        "name": "Кодар",
+        "short": "Кодар",
+        "home": "Цифровая Долина",
+        "img": "assets/characters/bosses/kodar.png",
+        "keepArt": false,
+        "hp": 1000,
+        "questions": 15,
+        "needCorrect": 11,
+        "timeSec": 35,
+        "retryHours": 24,
+        "attack": 12,
+        "level": 12,
+        "title": "Победитель: Конструстраж",
+        "desc": "Уголок Конструктора",
+        "guard": {
+          "weakTo": [
+            "attack"
+          ],
+          "resist": [
+            "spell"
+          ],
+          "immune": []
+        },
+        "tells": {
+          "guessHints": [
+            "оружием"
+          ],
+          "guessBest": "attack",
+          "guess": [
+            "кажется, оружием будет эффективней!",
+            "попробуем оружием?",
+            "чую, тут лучше сработает оружием."
+          ],
+          "resistLines": {
+            "spell": "к простой магии он устойчив"
+          },
+          "immuneLines": {}
+        },
+        "phases": [
+          {
+            "name": "Первая стойка",
+            "below": 1,
+            "effect": "none",
+            "text": "Обычные атаки."
+          },
+          {
+            "name": "Укрытие",
+            "below": 0.6,
+            "effect": "shuffle",
+            "text": "Варианты ответов перемешиваются."
+          },
+          {
+            "name": "Последний рубеж",
+            "below": 0.25,
+            "effect": "time_minus",
+            "value": 5,
+            "text": "На ответ чуть меньше времени."
+          }
+        ]
+      },
+      "positions": [
+        [
+          480,
+          260
+        ]
+      ],
+      "nodePos": [
+        [
+          480,
+          260
+        ]
+      ],
+      "miniPos": [
+        [
+          680,
+          200
+        ]
+      ],
+      "bossPos": [
+        800,
+        400
+      ],
+      "classPos": [
+        140,
+        420
       ],
       "keepLayout": false,
       "classBoss": null
@@ -11067,6 +11523,47 @@ window.SZ_WORLD={
       },
       "attacks": [
         "Путает среду обитания и связь в природе."
+      ],
+      "weak": "тема земли"
+    },
+    "bitik": {
+      "id": "bitik",
+      "name": "Битик",
+      "level": 4,
+      "desc": "Путает знаки и торопится нажать не туда.",
+      "img": "assets/characters/monsters/bitik.png",
+      "guard": {
+        "weakTo": [
+          "spell"
+        ],
+        "resist": [
+          "attack"
+        ],
+        "immune": []
+      },
+      "tells": {
+        "guessHints": [
+          "магией"
+        ],
+        "guessBest": "spell",
+        "guess": [
+          "кажется, магией будет эффективней!",
+          "попробуем магией?",
+          "чую, тут лучше сработает магией."
+        ],
+        "resistLines": {
+          "attack": "к обычному удару он почти нечувствителен"
+        },
+        "immuneLines": {}
+      },
+      "attack": 9,
+      "hp": {
+        "3": 60,
+        "4": 90,
+        "5": 120
+      },
+      "attacks": [
+        "Путает знаки и торопится нажать не туда."
       ],
       "weak": "тема земли"
     }

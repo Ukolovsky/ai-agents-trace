@@ -62,12 +62,12 @@ const scenes=[
   unlock:'bronek',
   actions:[{id:'join',label:'В отряд'},{id:'map',label:'К карте английского',href:'#/wmap/english'}]},
  {id:'meet-nyamka',title:'Встреча с Нямкой',place:'После первого стража окружающего мира',
-  lines:[L('nyamka','Нямка я! Технология это когда руками и головой вместе: материал, чертёж, аккуратность.'),
+  lines:[L('nyamka','Нямка я! В третьем классе я веду информатику: информацию, компьютер и аккуратный порядок. Позже будет и работа руками.'),
          L('nyamka','Курс короткий. Зато после боя я могу подсказать, чем страж слабее, если мы его уже встречали.'),
          L('shustrik','Только зелья без спроса не ешь.'),
          L('nyamka','Ладно, ладно. Я в отряде. Если проголодаетесь по делу, я рядом.')],
   unlock:'nyamka',
-  actions:[{id:'join',label:'В отряд'},{id:'map',label:'К карте технологии',href:'#/wmap/tech'}]},
+  actions:[{id:'join',label:'В отряд'},{id:'map',label:'К предметам',href:'#/home'}]},
  {id:'meet-elya',title:'Встреча с Элей',place:'После первой земли английского',
   lines:[L('elya','Я Эля. Я учу считать доходы, расходы и не тратить всё сразу. Музыки в нашей школе нет, я как раз про копилку.'),
          L('elya','Курс финансовой грамотности короткий. Зато желания в профиле будут с понятной ценой, а решает родитель.'),
@@ -141,7 +141,7 @@ window.SZ_STORY={
    let line;
    if(subj==='math'&&g===3&&landMath3[idx]!=null)line=landMath3[idx];
    else line='Земля «'+mathName+'». Здесь свои правила и свой страж. Сначала короткий урок, потом испытание.';
-   const hero=subj==='math'?'lumik':({russian:'mira',reading:'kira',literature:'kira',world:'shustrik',history:'shustrik',geo:'shustrik',bio:'shustrik',english:'bronek',tech:'nyamka',finance:'elya',art:'aglaya'}[subj]||'lumik');
+   const hero=subj==='math'?'lumik':({russian:'mira',reading:'kira',literature:'kira',world:'shustrik',history:'shustrik',geo:'shustrik',bio:'shustrik',english:'bronek',tech:'nyamka',inf:'nyamka',finance:'elya',art:'aglaya'}[subj]||'lumik');
    return {id,title:mathName,place:'Новая земля',dynamic:true,
     lines:[L(hero,line),L('lumik','Я рядом. Если правило забудется, земля зарастёт. Лучше идти по порядку.')],
     actions:[{id:'ok',label:'Дальше'}]};

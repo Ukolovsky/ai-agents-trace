@@ -638,3 +638,7 @@ path.route-side{stroke:#7b4aa8;stroke-width:3;stroke-dasharray:7 8;stroke-lineca
 .ws-opt{display:block;margin:6px 0;font-size:16px}
 .ws-slot{margin:8px 0}
 .mnode.workshop{background:#3a5a8c;color:#fff}
+
+.map.subjmap{background-color:#d5cbb6;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+.poem-card{margin-top:14px;padding:12px 14px;border:2px solid #7a4b0c;border-radius:10px;background:linear-gradient(#fff8e6,#f3e0b8)}
+.poem-card .poem-lines{font-size:18px;line-height:1.5;margin:8px 0;white-space:pre-wrap}

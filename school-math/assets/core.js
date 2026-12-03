@@ -52,7 +52,7 @@ const wishes=()=>LS.get(K.wishes,null)||(LS.set(K.wishes,G.items.wishesDefault),
 const requests=()=>LS.get(K.req,[]);
 function newStudent({name,crest,character,grade}){
  const id=uid('s');
- const s={version:2,id,name,crest,character:X.HEROES[0].id,grade,createdAt:new Date().toISOString(),
+ const s={version:2,id,name,crest,character:X.HEROES[0].id,grade:3,createdAt:new Date().toISOString(),
   hero:{xp:0,aura:{},titles:[]},topics:{},boss:{},mini:{},crystals:{balance:0,history:[]},
   inventory:JSON.parse(JSON.stringify(G.items.starter)),skills:{points:0,ranks:{}},abilities:{sparks:{},learned:[],active:[]},
   spells:{selected:'spark',circle2:{}},streak:{days:0,lastDay:null},stats:{tests:0,perfect:0,threeStars:0},log:[],
@@ -83,8 +83,10 @@ function normalize(s){if(!s)return s;
  migrateSubjectChain(s);
  migrateLooks(s);
  migrateStones(s);
+ migrateGradeLock(s);
  if(window.SZW&&SZW.tick)SZW.tick(s);
  towerState(s);
+ s.towerLessons=s.towerLessons&&typeof s.towerLessons==='object'?s.towerLessons:{};
  return s}
 const loadStudent=id=>normalize(LS.get(K.stu(id),null));
 function saveStudent(s){LS.set(K.stu(s.id),s);const l=students();const i=l.findIndex(x=>x.id===s.id);if(i>=0){l[i]={id:s.id,name:s.name,crest:s.crest,createdAt:s.createdAt};LS.set(K.students,l)}try{window.SZ_AUTH&&SZ_AUTH.scheduleSync&&SZ_AUTH.scheduleSync('save')}catch(e){}}
@@ -101,6 +103,13 @@ function firstMiniDefeated(s,g,subj){const m=firstMiniOf(g,subj||'math');return 
 function subjectBossDefeated(s,subj,g){return miniDefeated(s,'sboss-'+(subj||'math')+'-'+g)}
 function stageUnlockMet(s,st){if(!s||!st||st.wave===2)return false;const u=st.unlock||{type:'start'};if(u.type==='start')return true;if(u.type==='mini')return firstMiniDefeated(s,u.grade,u.subject||'math');if(u.type==='subjectBoss')return subjectBossDefeated(s,u.subject||'math',u.grade);if(u.type==='classBoss')return !!(s.boss&&s.boss[u.grade]&&s.boss[u.grade].defeated);return false}
 function stageUnlockLabel(st){if(!st)return '';if(st.wave===2)return 'откроется в следующих классах';const u=st.unlock||{};if(u.type==='start')return 'с начала пути';if(u.type==='mini')return 'после первого мини-босса математики '+u.grade+' класса';if(u.type==='subjectBoss')return 'после босса предмета математики '+u.grade+' класса';if(u.type==='classBoss')return 'после босса класса '+u.grade;return ''}
+// ---------- замок 4 и 5 класса ----------
+function gradeLockHint(g){return +g===4?'4 класс откроется, когда ты пройдёшь все обязательные темы 3 класса.':'5 класс откроется после прохождения 4 класса.'}
+function gradeProgress(s,g){const has=o=>o&&typeof o==='object'&&Object.keys(o).length>0;for(const id of Object.keys(s.topics||{})){const tp=topic(id);const r=s.topics[id];if(tp&&tp.grade>=g&&r&&(r.passed||r.lesson))return true}return has((s.boss||{})[g])}
+function gradeOpen(s,g){g=+g;if(g<=3)return true;if(!s)return false;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};const u=s.unlocks;if(u['grade'+g])return true;if(g===4&&u.grade5){u.grade4=true;return true}
+ const met=g===4?coresDone(s,3):(gradeOpen(s,4)&&coresDone(s,4));
+ if(met||gradeProgress(s,g)||(+s.grade>=g)){u['grade'+g]=true;return true}return false}
+function migrateGradeLock(s){if(!s)return s;gradeOpen(s,5);gradeOpen(s,4);if(!gradeOpen(s,s.grade))s.grade=3;return s}
 function migrateLooks(s){if(!s)return s;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};s.unlocks.looks=Array.isArray(s.unlocks.looks)?s.unlocks.looks.slice():[];if(s.unlocks.looksMigrated)return s;const n=passedCount(s);['pupil'].concat(n>=5?['apprentice']:[]).concat(n>=12?['mage']:[]).concat(n>=20?['star-archmage']:[]).forEach(id=>{if(!s.unlocks.looks.includes(id))s.unlocks.looks.push(id)});s.unlocks.looksMigrated=true;return s}
 function earnedLookIds(s){migrateLooks(s);const got=new Set(s.unlocks.looks||[]);(X.STAGES||[]).forEach(st=>{if(stageUnlockMet(s,st))got.add(st.id||String(st.n))});return got}
 function stageOf(s){const got=earnedLookIds(s);let best=(X.STAGES&&X.STAGES[0])||{n:1,id:'pupil',name:'Ученик'};for(const st of (X.STAGES||[])){if(got.has(st.id||String(st.n))&&st.n>=best.n)best=st}return best}
@@ -144,7 +153,7 @@ function companionShown(c,g){if(!c)return false;if(+g===5&&c.id==='elya')return 
 function companionLook(s,c){const looks=(c&&c.looks)||[{n:0,id:'base',img:c&&c.img,unlock:{type:'join'}}];let best=looks[0]||{img:c&&c.img};for(const L of looks){if(L.wave===2)continue;const u=L.unlock||{};if(u.type==='join'||u.type==='none'||!u.type){if(heroOpen(s,c.id))best=L;continue}if(u.type==='subjectBoss'&&subjectBossDefeated(s,u.subject,u.grade))best=L}return best}
 const reserved=s=>{const wish=requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);const pig=(s.workshop&&s.workshop.piggy&&s.workshop.piggy.held)?Math.max(0,+s.workshop.piggy.amount||0):0;return wish+pig};
 const available=s=>Math.max(0,s.crystals.balance-reserved(s));
-function topicAvailable(s,t){if(app().settings.freeOrder)return true;const list=topicsOf(t.grade,t.subject||'math').filter(x=>!x.bonus&&topicReady(x)||x.id===t.id);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(topicReady(p)&&!isPassed(s,p.id))return false}return true}
+function topicAvailable(s,t){if(t.grade>=4&&!gradeOpen(s,t.grade))return false;if(app().settings.freeOrder)return true;const list=topicsOf(t.grade,t.subject||'math').filter(x=>!x.bonus&&topicReady(x)||x.id===t.id);const i=list.findIndex(x=>x.id===t.id);for(let j=0;j<i;j++){const p=list[j];if(topicReady(p)&&!isPassed(s,p.id))return false}return true}
 function nextTopic(s,g,subj){const c=topicsOf(g,subj).filter(t=>!isPassed(s,t.id)&&topicReady(t)&&topicAvailable(s,t));return c.find(t=>!t.bonus)||c[0]||null}
 function landProgress(s,g,l,subj){const lt=landTopics(g,l,subj);const req=lt.filter(t=>!t.bonus);const done=req.filter(t=>isPassed(s,t.id)).length;const nx=req.find(t=>topicReady(t)&&!isPassed(s,t.id)&&topicAvailable(s,t))||lt.find(t=>topicReady(t)&&!isPassed(s,t.id)&&topicAvailable(s,t))||null;const allDone=req.length>0&&req.every(t=>isPassed(s,t.id));const first=lt.find(t=>topicReady(t)&&topicAvailable(s,t))||null;let kind,reason,href;if(nx){kind='lesson';href='#/lesson/'+nx.id}else if(allDone){kind='done';href=first?('#/lesson/'+first.id):null;reason='Все темы этой земли пройдены. Можно повторить.'}else if(first){kind='lesson';href='#/lesson/'+first.id}else{kind='locked';reason='Эта земля откроется после предыдущих тем.'}return {nx,first,allDone,req,done,count:req.length,kind,reason,href}}
 function nextStep(s,g,subj){const t=nextTopic(s,g,subj);if(t)return {kind:'lesson',topic:t,href:'#/lesson/'+t.id};const blocked=topicsOf(g,subj).filter(x=>!x.bonus&&topicReady(x)&&!isPassed(s,x.id)&&!topicAvailable(s,x));if(blocked[0])return {kind:'locked',topic:blocked[0],reason:'Эта тема откроется после предыдущих тем.'};const ready=reqTopicsOf(g,subj);if(ready.length&&ready.every(x=>isPassed(s,x.id)))return {kind:'done',reason:'Все обязательные темы этого курса пройдены.'};return {kind:'empty',reason:'Следующий урок сейчас недоступен. Открой карту или попроси родителя проверить прогресс.'}}
@@ -227,6 +236,7 @@ function finishTest(s,t,correct,total,seconds,extra){extra=extra||{};
  const after={level:levelOf(s).level,stage:stageOf(s).n};
  return{passed,share,stars,xp,landXP,crystals:cr,repeat,newSpell,ev,levelUp:after.level>before.level,stageUp:after.stage>before.stage,level:after.level,hinted:!!extra.hinted};
 }
+function markRecitation(s,poemId,on){s.recitations=s.recitations&&typeof s.recitations==='object'?s.recitations:{};if(on){if(!s.recitations[poemId]){s.recitations[poemId]={at:(typeof today==='function'?today():new Date().toISOString().slice(0,10)),rewarded:true};if(typeof addCrystals==='function')addCrystals(s,2,'стих наизусть')}else{s.recitations[poemId].on=true}}else if(s.recitations[poemId]){s.recitations[poemId].on=false}saveStudent(s)}
 function markManual(s,t,on){const rec=s.topics[t.id]||(s.topics[t.id]={});const ev=[];const was=landDone(s,t.grade,t.land);
  if(on&&!rec.passed){rec.passed=true;rec.manual=true;rec.passedAt=today();s.hero.xp+=X.P.xp.manualTopic;if(landBonus(s,t,was,ev))s.hero.xp+=X.P.xp.landComplete}
  else if(!on&&rec.manual){rec.passed=false;rec.manual=false}
@@ -295,6 +305,12 @@ function hallHint(s,g,hid){
  if(hid==='encyclo')return 'Откроется после посвящения к боссу своего класса.';
  return '';
 }
+
+function towerLessonOf(id){const list=window.SZ_TOWER_LESSONS||[];return list.find(x=>x.id===id)||null}
+function towerLessonsOf(g,hid){return (window.SZ_TOWER_LESSONS||[]).filter(x=>x.grade===g&&x.hall===hid).slice().sort((a,b)=>a.n-b.n)}
+function towerLessonRec(s){if(!s)return {};s.towerLessons=s.towerLessons&&typeof s.towerLessons==='object'?s.towerLessons:{};return s.towerLessons}
+function towerLessonDone(s,id){const r=s&&s.towerLessons&&s.towerLessons[id];return !!(r&&r.lesson)}
+function finishTowerLesson(s,les){if(!s||!les)return {xp:0,first:false};const rec=towerLessonRec(s)[les.id]||(towerLessonRec(s)[les.id]={});const first=!rec.lesson;let xp=0;const XL=(X.P&&X.P.xp&&X.P.xp.lesson)||0;if(first)xp=XL;else if(rec.lessonDay!==today())xp=Math.max(1,Math.round(XL*((X.P.xp&&X.P.xp.repeatShare)||0)));rec.lesson=true;rec.lessonDay=today();if(xp&&s.hero)s.hero.xp+=xp;saveStudent(s);return {xp,first}}
 function olympPacksOf(g,hid){
  const all=(window.SZ_OLYMP&&SZ_OLYMP.packs)||[];
  return all.filter(pp=>pp.grade===g&&olympHallOf(pp)===(hid||'olymp'));
@@ -308,6 +324,8 @@ function canStartOlymp(s,g,pack){
  if(!gradeDone(s,g))return 'Башня откроется, когда будут пройдены все обязательные темы математики '+g+' класса.';
  const hid=olympHallOf(pack);
  if(!hallOpen(s,g,hid))return hallHint(s,g,hid)||'Этот зал ещё закрыт.';
+ const need=pack.needLessons||[];
+ if(need.length&&need.some(id=>!towerLessonDone(s,id)))return need.length>1?'Сначала пройди уроки к этой пачке.':'Сначала пройди урок к этой пачке.';
  const tw=towerState(s);
  if((tw.weekEntries||0)>=2)return 'На этой неделе уже зачтены две пачки Башни. Новые можно начать на следующей неделе.';
  if(olympFailToday(s,pack.id))return 'Сегодня эта пачка не зачтена. Начать снова можно завтра.';
@@ -341,11 +359,11 @@ function finishOlymp(s,pack,correct,wrong){
 }
 
 
-function subjectHero(subj){return ({math:'lumik',russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',finance:'elya',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'})[subj]||null}
+function subjectHero(subj){return ({math:'lumik',russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',inf:'nyamka',finance:'elya',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'})[subj]||null}
 function subjectStarted(s,subj){if(!s)return false;return [3,4,5].some(g=>(topicsOf(g,subj)||[]).some(t=>{const r=(s.topics||{})[t.id];return !!(r&&(r.lesson||r.passed||r.attempts))}))}
 function subjectOpen(s,subj,g){if(!s)return false;g=+(g!=null?g:s.grade||3);subj=subj||'math';if(subj==='math')return true;const hid=subjectHero(subj);if(hid&&heroOpen(s,hid))return true;return false}
-function subjectOpenHint(s,subj,g){const hints={russian:'Откроется после первого урока математики, когда вы встретите Миру.',reading:'Откроется после победы над Путаником в Топи Путаника, когда вы встретите Киру.',literature:'Откроется после победы над боссом математики, когда вы встретите Киру.',world:'Откроется после победы над Буквоедом, первым мини-боссом русского языка, когда вы встретите Шустрика.',english:'Откроется после первого мини-босса литературного чтения, когда вы встретите Сэра Бронека.',tech:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',finance:'Откроется после первой земли английского языка, когда вы встретите Элю.',art:'Откроется, когда будет пройден курс технологии или финансовой грамотности, и вы встретите Аглаю.',history:'Откроется, когда в отряде будет Кира.',geo:'Откроется, когда в отряде будет Шустрик.',bio:'Откроется, когда в отряде будет Шустрик.'};return hints[subj]||'Этот предмет откроется по сюжету, когда вы встретите его героя.'}
-function migrateSubjectChain(s){if(!s)return s;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};if(s.unlocks.chainMigrated)return s;const map={russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',finance:'elya',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'};Object.keys(map).forEach(sub=>{if(subjectStarted(s,sub)){const hid=map[sub];if(hid){s.unlocks[hid]=true;s.unlocks[hid+'Seen']=s.unlocks[hid+'Seen']||true}}});s.unlocks.chainMigrated=true;return s}
+function subjectOpenHint(s,subj,g){const hints={russian:'Откроется после первого урока математики, когда вы встретите Миру.',reading:'Откроется после победы над Путаником в Топи Путаника, когда вы встретите Киру.',literature:'Откроется после победы над боссом математики, когда вы встретите Киру.',world:'Откроется после победы над Буквоедом, первым мини-боссом русского языка, когда вы встретите Шустрика.',english:'Откроется после первого мини-босса литературного чтения, когда вы встретите Сэра Бронека.',tech:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',inf:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',finance:'Откроется после первой земли английского языка, когда вы встретите Элю.',art:'Откроется, когда будет пройден курс информатики, технологии или финансовой грамотности, и вы встретите Аглаю.',history:'Откроется, когда в отряде будет Кира.',geo:'Откроется, когда в отряде будет Шустрик.',bio:'Откроется, когда в отряде будет Шустрик.'};return hints[subj]||'Этот предмет откроется по сюжету, когда вы встретите его героя.'}
+function migrateSubjectChain(s){if(!s)return s;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};if(s.unlocks.chainMigrated)return s;const map={russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',inf:'nyamka',finance:'elya',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'};Object.keys(map).forEach(sub=>{if(subjectStarted(s,sub)){const hid=map[sub];if(hid){s.unlocks[hid]=true;s.unlocks[hid+'Seen']=s.unlocks[hid+'Seen']||true}}});s.unlocks.chainMigrated=true;return s}
 
 function heroOpen(s,id){if(id==='lumik')return true;return !!(s.unlocks&&s.unlocks[id])}
 function storyRec(s){s.story=s.story&&typeof s.story==='object'?s.story:{};s.story.seen=s.story.seen&&typeof s.story.seen==='object'?s.story.seen:{};s.story.queue=Array.isArray(s.story.queue)?s.story.queue:[];return s.story}
@@ -363,7 +381,7 @@ function storyReadyIds(s){const ids=[];if(!storySeen(s,'greet'))ids.push('greet'
  if(miniDefeated(s,'bayun')&&!storySeen(s,'meet-bronek'))ids.push('meet-bronek');
  if(miniDefeated(s,'listun')&&!storySeen(s,'meet-nyamka'))ids.push('meet-nyamka');
  if((miniDefeated(s,'repeatik')||landDone(s,3,0,'english'))&&!storySeen(s,'meet-elya'))ids.push('meet-elya');
- if((subjectDone(s,s.grade||3,'tech')||subjectDone(s,s.grade||3,'finance')||subjectDone(s,3,'tech')||subjectDone(s,3,'finance'))&&!storySeen(s,'meet-aglaya'))ids.push('meet-aglaya');
+ if((subjectDone(s,s.grade||3,'tech')||subjectDone(s,s.grade||3,'inf')||subjectDone(s,s.grade||3,'finance')||subjectDone(s,3,'tech')||subjectDone(s,3,'inf')||subjectDone(s,3,'finance'))&&!storySeen(s,'meet-aglaya'))ids.push('meet-aglaya');
  [3,4,5].forEach(g=>{if(coresDone(s,g)&&!storySeen(s,'class-'+g))ids.push('class-'+g)});
  if(gradeDone(s,s.grade||3)&&!storySeen(s,'tower'))ids.push('tower');
  return ids}
@@ -384,6 +402,24 @@ function missChance(s,kind,topic){const M=X.P.miss;if(!M)return 0;let L=(M.ease&
 function battleTime(kind,grade,gearTime,speed){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;const spd=Math.floor((speed||0)/2);if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0)+spd:0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,(gearTime||0)+spd);return base?base+extra:0}
 function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
 function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
+function answersMatch(given,expected,item){
+  const list=[expected].concat((item&&item.accept)||[]);
+  const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();
+  const stripUnits=s=>tidy(s)
+    .replace(/·/g,'*')
+    .replace(/(\d+)[eE](\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
+    .replace(/(\d+)\s*\*\s*10\s*\^\s*(\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
+    .replace(/(\d+)\s*тысяч(?:а|и)?$/i,'$1')
+    .replace(/(\d+)\s*тыс\.?$/i,'$1')
+    .replace(/\s*(км\/с|км\/ч|километров в секунду|километров|км|градусов|градуса|градус|часов|часа|час|ч\.?|лет|году|года|год|чудес|части|частей|°C|°)\s*$/i,'')
+    .replace(/\s+/g,'');
+  for(const x of list){
+    if(answersEqual(given,x))return true;
+    const G=stripUnits(given),E=stripUnits(x);
+    if(G&&E&&answersEqual(G,E))return true;
+  }
+  return false;
+}
 function inputShare(kind,grade){const sh=X.P.input&&X.P.input.share&&X.P.input.share[String(grade)];if(!sh)return 0;return sh[kind==='fast'||kind==='class'?'boss':kind]||0}
 function markInput(qs,kind,grade){if((typeof window!=='undefined'&&window.__noInput)||!X.P.input||X.P.input.enabled===false)return qs;const share=inputShare(kind,grade);const cands=qs.filter(q=>!q.input&&isNumericAnswer(q.a));const n=Math.round(cands.length*share);GEN_SHUFFLE(cands).slice(0,n).forEach(q=>{q.input=true});return qs}
 function GEN_SHUFFLE(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -590,9 +626,9 @@ function mapGraphAudit(graph,mode){
   };
 }
 
-window.SZ={D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
+window.SZ={answersMatch,gradeOpen,gradeLockHint,D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
  isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,circle2Done,mapGraph,mapGraphAudit,circle2Ready,upgradeCircle2,grantTrophy,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,landProgress,nextStep,healLessonPass,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,heroSpeed,statusProtected,statusProtectName,STATUS_GUARD,SPEED_SLOW_RESIST,nodeState,buyRank,
- finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
- sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,olympWeekKey,towerState,olympHalls,olympHallOf,hallOpen,hallHint,olympPacksOf,olympFailToday,canStartOlymp,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
+ finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,markRecitation,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
+ sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,olympWeekKey,towerState,olympHalls,olympHallOf,hallOpen,hallHint,olympPacksOf,olympFailToday,canStartOlymp,towerLessonOf,towerLessonsOf,towerLessonDone,finishTowerLesson,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage};
 })();
