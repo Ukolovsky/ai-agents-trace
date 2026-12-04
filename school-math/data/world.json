@@ -475,65 +475,65 @@
       "lands": [
         {
           "name": "Деревня Повторения",
-          "mon": "schetik",
+          "mon": "sabelka",
           "i": 0
         },
         {
           "name": "Город Миллионов",
-          "mon": "greben",
+          "mon": "zheleshka",
           "i": 1
         },
         {
           "name": "Долина Мер",
-          "mon": "okrug",
+          "mon": "rogach",
           "i": 2
         },
         {
-          "name": "Море Времени",
-          "mon": "nolkin",
+          "name": "Часовая башня",
+          "mon": "bu",
           "i": 3
         },
         {
-          "name": "Гавань Уравнений",
-          "mon": "meraves",
+          "name": "Река Слагаемых",
+          "mon": "pyhtik",
           "i": 4
         },
         {
-          "name": "Крепость Долей",
-          "mon": "migar",
+          "name": "Кузница Множителей",
+          "mon": "pushok",
           "i": 5
         },
         {
-          "name": "Тракт Вычислений",
-          "mon": "mnogoryad",
+          "name": "Тракт Скорости",
+          "mon": "glazastik",
           "i": 6
         },
         {
-          "name": "Поля Скорости",
-          "mon": "skladen",
+          "name": "Хрустальные пещеры",
+          "mon": "zvon",
           "i": 7
         },
         {
-          "name": "Каньон Множителей",
-          "mon": "skorohod",
+          "name": "Ущелье Делителей",
+          "mon": "kolyunchik",
           "i": 8
         },
         {
-          "name": "Пик Фигур",
-          "mon": "stolbitan",
+          "name": "Башня Столбиков",
+          "mon": "tihonya",
           "i": 9
         },
         {
-          "name": "Каменный Пик",
-          "mon": "ugolnik",
+          "name": "Крепость Деления",
+          "mon": "cheshuyka",
           "i": 10
         }
       ],
       "minis": [
         {
-          "id": "burbon",
-          "name": "Вьюжник Бурбон",
-          "key": "burbon",
+          "id": "klyaksa",
+          "name": "Плясун Клякса",
+          "key": "4-klyaksa",
           "section": "Нумерация и величины",
           "lands": [
             0,
@@ -541,130 +541,63 @@
             2,
             3
           ],
-          "img": "assets/characters/minibosses/burbon.png",
-          "hp": 450,
+          "img": "assets/characters/minibosses/klyaksa.png",
+          "hp": 400,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
-          "desc": "Нумерация и величины",
+          "desc": "Первый из Трио Плясунов.",
           "reward": {
             "crystals": 30,
             "skillPoints": 2,
             "xp": 60
-          },
-          "guard": {
-            "weakTo": [
-              "attack"
-            ],
-            "resist": [
-              "spell"
-            ],
-            "immune": []
-          },
-          "tells": {
-            "guessHints": [
-              "оружием"
-            ],
-            "guessBest": "attack",
-            "guess": [
-              "кажется, оружием будет эффективней!",
-              "попробуем оружием?",
-              "чую, тут лучше сработает оружием."
-            ],
-            "resistLines": {
-              "spell": "к простой магии он устойчив"
-            },
-            "immuneLines": {}
           }
         },
         {
-          "id": "chertolet",
-          "name": "Чертолет",
-          "key": "chertolet",
-          "section": "Уравнения, доли и вычисления",
+          "id": "vikhr",
+          "name": "Плясун Вихрь",
+          "key": "4-vikhr",
+          "section": "Сложение, вычитание, умножение на однозначное",
           "lands": [
             4,
             5,
-            6,
-            7
+            6
           ],
-          "img": "assets/characters/minibosses/chertolet.png",
-          "hp": 530,
+          "img": "assets/characters/minibosses/vikhr.png",
+          "hp": 500,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
-          "desc": "Уравнения, доли и вычисления",
+          "desc": "Второй из Трио Плясунов.",
+          "inflict": "confuse",
           "reward": {
             "crystals": 30,
             "skillPoints": 2,
             "xp": 60
-          },
-          "guard": {
-            "weakTo": [
-              "land"
-            ],
-            "resist": [
-              "attack"
-            ],
-            "immune": []
-          },
-          "tells": {
-            "guessHints": [
-              "заклинанием этой земли"
-            ],
-            "guessBest": "land",
-            "guess": [
-              "кажется, заклинанием этой земли будет эффективней!",
-              "попробуем заклинанием этой земли?",
-              "чую, тут лучше сработает заклинанием этой земли."
-            ],
-            "resistLines": {
-              "attack": "к обычному удару он почти нечувствителен"
-            },
-            "immuneLines": {}
           }
         },
         {
-          "id": "piksel",
-          "name": "Пихтель Граней",
-          "key": "piksel",
-          "section": "Скорость, фигуры и письменные приёмы",
+          "id": "grom",
+          "name": "Плясун Гром",
+          "key": "4-grom",
+          "section": "Умножение и деление на многозначное",
           "lands": [
+            7,
             8,
             9,
             10
           ],
-          "img": "assets/characters/minibosses/piksel.png",
-          "hp": 610,
+          "img": "assets/characters/minibosses/grom.png",
+          "hp": 600,
           "questions": 8,
           "needCorrect": 6,
           "attack": 12,
-          "desc": "Скорость, фигуры и письменные приёмы",
+          "desc": "Самый сильный из Трио Плясунов.",
+          "inflict": "silence",
           "reward": {
             "crystals": 30,
             "skillPoints": 2,
             "xp": 60
-          },
-          "guard": {
-            "weakTo": [
-              "spell",
-              "land"
-            ],
-            "resist": [],
-            "immune": []
-          },
-          "tells": {
-            "guessHints": [
-              "магией"
-            ],
-            "guessBest": "spell",
-            "guess": [
-              "кажется, магией будет эффективней!",
-              "попробуем магией?",
-              "чую, тут лучше сработает магией."
-            ],
-            "resistLines": {},
-            "immuneLines": {}
           }
         }
       ],

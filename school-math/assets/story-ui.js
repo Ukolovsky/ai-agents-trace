@@ -4,12 +4,57 @@ const S=window.SZ,UI=window.SZUI,{esc,$,$$}=UI;
 const route=UI.route;
 let ST=null;
 
+function lastSubjKey(){return 'sz:lastStorySubj'}
+function saveLastSubj(subj){if(!subj)return;S._lastSubj=subj;try{sessionStorage.setItem(lastSubjKey(),subj)}catch(e){}}
+function parseRet(hash){
+ const r=(hash||'').replace(/^#\/?/,'').split('/');
+ if(!r[0])return null;
+ if(r[0]==='map'||r[0]==='boss'||r[0]==='olymp'||r[0]==='tlesson')return 'math';
+ if(['wmap','wmini','wboss'].includes(r[0]))return r[1]||null;
+ if(['lesson','battle'].includes(r[0])){const t=S.topic&&S.topic(r[1]);return t?(t.subject||t.subj||'math'):null}
+ if(r[0]==='mini'){const m=S.miniFor&&S.miniFor(r[1]);return m?(m.subject||m.subj||'math'):null}
+ return null;
+}
+function sceneSubject(sc){
+ if(!sc)return null;
+ if(sc.subject)return sc.subject;
+ const acts=sc.actions||[];
+ for(const a of acts){
+  const href=(a&&a.href)||'';
+  const w=href.match(/^#\/wmap\/([^/]+)/); if(w)return w[1];
+  if(/^#\/map(\/|$)/.test(href))return 'math';
+ }
+ if(sc.id&&String(sc.id).indexOf('land:')===0)return String(sc.id).split(':')[1]||null;
+ return null;
+}
+function pinSubject(sc){
+ // куда вернуться: сначала место входа в эту сценку, не «прошитая» ссылка сцены (#/map/4 у босса класса)
+ const subj=parseRet(S._storyRet)||sceneSubject(sc);
+ if(subj)saveLastSubj(subj);
+ return subj;
+}
+function retSubject(){
+ // актуальный вход важнее запомненного ST.subj: та же сценка class-N может
+ // открыться повторно с #/home, а затем с #/wmap/russian/3
+ const fromRet=parseRet(S._storyRet);
+ if(fromRet)return fromRet;
+ if(ST&&ST.subj)return ST.subj;
+ return sceneSubject(ST&&window.SZ_STORY&&SZ_STORY.scene(ST.id));
+}
+function mapHrefFor(s,subj){
+ const g=(s&&s.grade)||3;
+ if(!subj||subj==='math')return (S.mapHref&&S.mapHref(g))||('#/map/'+g);
+ return (S.mapHref&&S.mapHref(g,subj))||('#/wmap/'+subj+'/'+g);
+}
 function storyHref(a,s){
  const href=(a&&a.href)||'';
  const g=(s&&s.grade)||3;
  const w=href.match(/^#\/wmap\/([^/]+)/);
  if(w)return '#/wmap/'+w[1]+'/'+g;
- if((a&&a.id==='map')||/^#\/map(\/\d+)?$/.test(href))return (S.mapHref&&S.mapHref(g))||('#/map/'+g);
+ if((a&&a.id==='map')||/^#\/map(\/\d+)?$/.test(href)){
+  const subj=retSubject();
+  return mapHrefFor(s,subj);
+ }
  if((a&&a.id==='boss')||/^#\/boss\/\d+/.test(href))return '#/boss/'+g;
  return href;
 }
@@ -25,7 +70,8 @@ route('story',true,(id)=>{
  const s=UI.cur();
  const sc=window.SZ_STORY&&SZ_STORY.scene(id);
  if(!sc){location.hash=S._storyRet||'#/menu';return ''}
- if(!ST||ST.id!==id)ST={id,i:0};
+ if(!ST||ST.id!==id){const sc0=window.SZ_STORY&&SZ_STORY.scene(id);ST={id,i:0,subj:pinSubject(sc0),ret:S._storyRet};}
+ else if(S._storyRet&&S._storyRet!==ST.ret){ST.subj=pinSubject(window.SZ_STORY&&SZ_STORY.scene(id));ST.ret=S._storyRet;}
  if(ST.i>=sc.lines.length)ST.i=sc.lines.length-1;
  const line=sc.lines[ST.i];
  const last=ST.i>=sc.lines.length-1;

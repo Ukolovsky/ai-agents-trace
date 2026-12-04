@@ -70,20 +70,35 @@ function slimEvent(ev){
   return out;
 }
 
-function pushEvent(){ /* журнал событий выключен, пока нет отдельной галочки согласия */ return; }
+function journalAllowed(){try{return !!(window.SZ&&SZ.journalConsentOf&&SZ.journalConsentOf())}catch(e){return false}}
+function pushEvent(ev){
+  if(!journalAllowed())return;
+  const body=slimEvent(ev||{});
+  if(!ready()||(typeof navigator!=='undefined'&&navigator.onLine===false))enqueue('events',body);
+  else post('submitEvent',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline))enqueue('events',body)}).catch(()=>enqueue('events',body));
+}
+
+function ratingBody(s,payload){
+  const nick=(payload&&payload.nick)||(window.SZ&&SZ.ratingNickOf&&SZ.ratingNickOf(s))||'';
+  if(!nick)return null;
+  const score=(payload&&payload.score!=null)?payload.score:((window.SZ&&SZ.ratingScore&&SZ.ratingScore(s))||0);
+  const grade=(payload&&payload.grade!=null)?payload.grade:(s&&s.grade)||3;
+  const public_key=(payload&&payload.public_key)||(s&&(s.publicKey||s.id))||null;
+  return {nick,grade,score,public_key};
+}
 
 function pushRating(s,payload){
-  if(!hasSession())return;
-  if(window.SZ_AUTH&&SZ_AUTH.scheduleSync){SZ_AUTH.scheduleSync('rating');return}
-  const body={};
-  if(!ready()||!navigator.onLine)enqueue('rating',body);
-  else post('submitProgress',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline))enqueue('rating',body)}).catch(()=>enqueue('rating',body));
+  if(s&&s.ratingWithdrawn)return;
+  const body=ratingBody(s,payload);
+  if(!body||!body.nick)return;
+  // запись без пароля и без обязательного входа; если облако отвергнет (RLS), очередь повторит
+  if(!ready()||(typeof navigator!=='undefined'&&navigator.onLine===false)){enqueue('rating',body);return}
+  post('submitProgress',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline||r.status===401||r.status===403))enqueue('rating',body)}).catch(()=>enqueue('rating',body));
 }
 
 async function withdraw(s){
-  if(!hasSession())return {ok:false,error:'session'};
-  const body={};
-  if(!ready()||!navigator.onLine){enqueue('delete',body);return {ok:false,queued:true,msg:OFFLINE_MSG}}
+  const body={public_key:s&&(s.publicKey||s.id),nick:s&&s.ratingNick};
+  if(!ready()||(typeof navigator!=='undefined'&&navigator.onLine===false)){enqueue('delete',body);return {ok:false,queued:true,msg:OFFLINE_MSG}}
   const r=await post('deletePlayer',body);
   if(!r.ok)enqueue('delete',body);
   return r;

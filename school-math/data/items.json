@@ -94,7 +94,8 @@
       },
       "price": 0,
       "cond": "выдан на старте",
-      "shopTier": "start"
+      "shopTier": "start",
+      "hero": "lumik"
     },
     {
       "id": "staff2",
@@ -107,7 +108,8 @@
       "price": 50,
       "ability": "doubleBeam",
       "retired": true,
-      "cond": "больше не продаётся; если уже куплен, остаётся"
+      "cond": "больше не продаётся; если уже куплен, остаётся",
+      "hero": "lumik"
     },
     {
       "id": "staff3",
@@ -125,7 +127,8 @@
         "grade": 4,
         "subject": "math",
         "index": 0
-      }
+      },
+      "hero": "lumik"
     },
     {
       "id": "hat1",
@@ -310,30 +313,36 @@
     {
       "id": "staff_heat",
       "slot": "weapon",
-      "name": "Посох жара",
+      "name": "Flame Staff",
       "ic": "🔥",
       "stats": {
-        "power": 8,
-        "acc": 10
+        "power": 7,
+        "acc": 8
       },
       "price": null,
       "trophy": true,
       "ability": null,
-      "shopTier": "trophy"
+      "shopTier": "trophy",
+      "hero": "lumik",
+      "element": "fire",
+      "nameRu": "Посох жара"
     },
     {
       "id": "staff_frost",
       "slot": "weapon",
-      "name": "Посох стужи",
+      "name": "Ice Staff",
       "ic": "❄️",
       "stats": {
-        "power": 8,
-        "acc": 10
+        "power": 7,
+        "acc": 8
       },
       "price": null,
       "trophy": true,
       "ability": null,
-      "shopTier": "trophy"
+      "shopTier": "trophy",
+      "hero": "lumik",
+      "element": "ice",
+      "nameRu": "Посох стужи"
     },
     {
       "id": "staff_path",
@@ -352,7 +361,8 @@
         "subject": "math",
         "index": 0
       },
-      "cond": "лавка после Плясуна Кляксы"
+      "cond": "лавка после Плясуна Кляксы",
+      "hero": "lumik"
     },
     {
       "id": "hat_path",
@@ -441,7 +451,8 @@
         "subject": "math",
         "index": 0
       },
-      "cond": "лавка после первого мини математики 5 класса"
+      "cond": "лавка после первого мини математики 5 класса",
+      "hero": "lumik"
     },
     {
       "id": "hat_year5",
@@ -518,7 +529,29 @@
       "price": 200,
       "wave": 2,
       "shopTier": "wave2",
-      "cond": "задел волны 2, в игре не продаётся"
+      "cond": "задел волны 2, в игре не продаётся",
+      "hero": "lumik"
+    },
+    {
+      "id": "staff_lightning",
+      "name": "Lightning Staff",
+      "nameRu": "Посох молнии",
+      "ic": "⚡",
+      "slot": "weapon",
+      "hero": "lumik",
+      "element": "lightning",
+      "stats": {
+        "power": 7,
+        "acc": 8
+      },
+      "price": 30,
+      "priceByGrade": {
+        "3": 30,
+        "4": 36,
+        "5": 42
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса"
     }
   ],
   "shop": [
@@ -527,10 +560,10 @@
       "name": "Зелье лечения",
       "ic": "🧪",
       "price": 5,
-      "desc": "Восстанавливает 50 HP. В бою тратит ход вместо атаки, затем бьёт враг.",
+      "desc": "Восстанавливает 30% максимального HP героя. В бою тратит ход вместо атаки, затем бьёт враг.",
       "effect": {
         "type": "heal",
-        "value": 50
+        "pct": 0.3
       },
       "priceByGrade": {
         "3": 5,
@@ -543,10 +576,10 @@
       "name": "Большое зелье",
       "ic": "🧪",
       "price": 16,
-      "desc": "Восстанавливает 90 HP. В бою тратит ход вместо атаки, затем бьёт враг. Нужно в бою с боссом.",
+      "desc": "Восстанавливает 60% максимального HP героя. В бою тратит ход вместо атаки, затем бьёт враг. Нужно в бою с боссом.",
       "effect": {
         "type": "heal",
-        "value": 90
+        "pct": 0.6
       },
       "needMiniOwnGrade": true,
       "cond": "после первого мини математики своего класса"

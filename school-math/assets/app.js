@@ -103,7 +103,7 @@ function render(){
  if(!cur&&a.activeStudentId)cur=S.loadStudent(a.activeStudentId);
  if(cur&&!S.loadStudent(cur.id))cur=null;
  let r=routes[name];
- if(!list.length&&!['new','parent','enter'].includes(name)){location.hash='#/new';return}
+ if(!list.length&&!['new','parent','enter','rating','who'].includes(name)){location.hash='#/new';return}
  if(!r||(r.needStudent&&!cur)){location.hash=list.length?'#/who':'#/new';return}
  setBg(null);
  if(cur)cur=S.loadStudent(cur.id);
@@ -128,16 +128,37 @@ route('who',false,()=>{const list=S.students();
  ${list.map(x=>{const s=S.loadStudent(x.id);if(!s)return'';const L=S.levelOf(s).level;return `<a class="card" data-pick="${x.id}"><img src="${heroImg(s)}" alt=""><b style="font-size:18px">${esc(s.crest)} ${esc(s.name)}</b><div class="sub">${s.grade} класс · ур. ${L} · ${S.stageOf(s).name}</div></a>`}).join('')}
  <a class="card new" href="#/new"><span class="plus">+</span><b>Новый герой</b><div class="sub">имя, герб, персонаж</div></a>
  ${window.SZ_CLOUD_OFF?`<div class="win dark" style="max-width:260px;padding:12px 14px"><div class="sub">Вход и рейтинг пока недоступны.</div></div>`:`<a class="card new" href="#/enter"><b>Войти с другого устройства</b><div class="sub">логин и пароль, подтянуть прогресс</div></a>`}</div></div>
+ <div class="win" style="max-width:1000px;margin:24px auto 0"><div class="title-plate">Рейтинг игроков</div>
+  <div class="sub">Таблица видна без входа и без пароля. Ник ученик выбирает сам.</div>
+  <div id="ratingbox" class="sub" style="margin-top:10px"></div>
+  <div style="margin-top:10px"><a class="btn sm" href="#/rating">Открыть рейтинг</a></div>
+ </div>
  <div class="center" style="margin-top:18px"><a class="btn ghost" href="#/parent">🔒 Кабинет родителя</a></div>`},
- ()=>{$$('[data-pick]').forEach(c=>c.onclick=()=>{select(c.dataset.pick);UI.go('#/menu')})});
+ ()=>{$$('[data-pick]').forEach(c=>c.onclick=()=>{select(c.dataset.pick);UI.go('#/menu')});
+  const box=$('#ratingbox');
+  if(box){
+    const fmt=d=>{if(!d)return '';const x=new Date(d);if(isNaN(x.getTime()))return '';const p=n=>String(n).padStart(2,'0');return p(x.getDate())+'.'+p(x.getMonth()+1)+'.'+x.getFullYear()};
+    const paint=rows=>{if(rows&&rows.length){box.innerHTML='<table class="t"><tr><th></th><th>Ник</th><th>Класс</th><th>Очки</th><th>Дата</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.grade} класс</td><td>${r.score}</td><td>${esc(fmt(r.updated_at))}</td></tr>`).join('')+'</table>'}else box.textContent='В таблице пока никого нет.'};
+    const local=(S.localRatingRows&&S.localRatingRows())||[];
+    paint(local);
+    if(window.SZ_CLOUD&&SZ_CLOUD.ready()&&!(typeof navigator!=='undefined'&&navigator.onLine===false)){
+      SZ_CLOUD.top10().then(rows=>{
+        const map={};(rows||[]).concat(local).forEach(r=>{if(!r||!r.nick)return;const k=r.public_key||r.nick;if(!map[k]||(r.score||0)>=(map[k].score||0))map[k]=r});
+        paint(Object.values(map).sort((a,b)=>(b.score||0)-(a.score||0)));
+      }).catch(()=>{});
+    }
+  }
+});
 
 // ---------- первый запуск / новый герой ----------
-const nf={name:'',crest:null,character:null,grade:3};
+const nf={name:'',crest:null,character:null,grade:3,ratingNick:''};
 route('new',false,()=>{const first=!S.students().length;nf.crest=nf.crest||S.CRESTS[0];nf.character=nf.character||S.HEROES[0].id;
- return `${first?'':'<div class="topbar plain"><a class="btn back" id="back" href="#/who">Назад</a></div>'}<div class="center" style="margin-top:14px"><div class="logo" style="font-size:40px">Школа знаний</div><div class="sub">${first?'Добро пожаловать! Создадим героя.':'Новый герой на этом устройстве'}</div></div>
+ return `${first?'':'<div class="topbar plain"><a class="btn back" id="back" href="#/who">Назад</a></div>'}<div class="center" style="margin-top:14px"><div class="logo" style="font-size:40px">Школа знаний</div><div class="sub">${first?'Добро пожаловать! Создадим героя.':'Новый герой на этом устройстве'}</div>
+  <div style="margin-top:8px"><a class="btn sm" href="#/rating">Рейтинг игроков</a></div></div>
  <div class="row" style="max-width:1100px;margin:20px auto 0;align-items:flex-start">
  <div class="win grow" style="min-width:290px"><div class="title-plate">Новый герой</div>
   <label for="nm">Имя ученика</label><input id="nm" maxlength="20" placeholder="Например, Миша" value="${esc(nf.name)}" autocomplete="off">
+  <label for="rnick">Публичный ник для рейтинга</label><input id="rnick" maxlength="20" placeholder="Его увидят другие игроки, не имя и не логин" value="${esc(nf.ratingNick||'')}" autocomplete="off"><div class="sub">Ник выбираешь сам. Без ника в таблицу не попадёшь. Вход и пароль не обязательны.</div>
   <label>Герб</label><div class="crests">${S.CRESTS.map(c=>`<button type="button" data-crest="${c}" class="${c===nf.crest?'sel':''}" aria-label="герб ${c}">${c}</button>`).join('')}</div>
   <label>Класс</label><div class="row" style="gap:10px"><button type="button" class="btn gold" data-grade="3">3 класс</button>${[4,5].map(g=>`<button type="button" class="btn ghost locked-grade" data-glock="${g}" aria-disabled="true" title="${esc(S.gradeLockHint(g))}" style="opacity:.65">🔒 ${g} класс</button>`).join('')}</div>
   <div class="sub" id="glockhint" style="margin-top:8px">Все герои начинают с 3 класса. 4 класс откроется, когда ты пройдёшь все обязательные темы 3 класса, а 5 класс после 4 класса.</div></div>
@@ -153,12 +174,16 @@ route('new',false,()=>{const first=!S.students().length;nf.crest=nf.crest||S.CRE
   <div class="sub" style="margin-top:6px">Вход по логину и паролю подтягивает прогресс. Файл или код создаются в кабинете родителя на другом устройстве.</div></div>
  ${first?'':'<div class="center" style="margin-top:14px"><a class="btn ghost" href="#/who">Назад к героям</a></div>'}`},
  ()=>{const nm=$('#nm');nm.oninput=()=>nf.name=nm.value;
+  const rn=$('#rnick');if(rn)rn.oninput=()=>nf.ratingNick=rn.value;
   $$('[data-crest]').forEach(b=>b.onclick=()=>{nf.crest=b.dataset.crest;$$('[data-crest]').forEach(x=>x.classList.toggle('sel',x===b))});
   nf.grade=3;$$('[data-grade]').forEach(b=>b.onclick=()=>{nf.grade=3;render()});
   $$('[data-glock]').forEach(b=>b.onclick=()=>toast(S.gradeLockHint(+b.dataset.glock)));
   $$('[data-comp]').forEach(b=>b.onclick=()=>toast('Спутник присоединится после встречи по сюжету предмета'));
   $('#create').onclick=()=>{const name=nf.name.trim();if(!name){toast('Напиши имя героя');nm.focus();return}
-   const s=S.newStudent({name,crest:nf.crest,character:nf.character,grade:nf.grade});nf.name='';select(s.id);toast(`Герой ${name} готов к приключениям!`);UI.go('#/menu')};
+   const nick=(nf.ratingNick||'').trim();
+   if(nick){const chk=S.setRatingNick?null:null;if(window.SZ_AUTH&&SZ_AUTH.nickReason){const why=SZ_AUTH.nickReason(nick);if(why){toast(why);return}}else if(nick.toLowerCase()===name.toLowerCase()){toast('Ник для рейтинга не должен совпадать с именем');return}}
+   const s=S.newStudent({name,crest:nf.crest,character:nf.character,grade:nf.grade,ratingNick:nick});
+   if(nick&&S.setRatingNick){const r=S.setRatingNick(s,nick);if(!r.ok){toast(r.msg||'Ник не принят');}}nf.name='';select(s.id);toast(`Герой ${name} готов к приключениям!`);UI.go('#/menu')};
   $('#impfile').onchange=e=>UI.importFile(e.target.files[0],()=>UI.go('#/who'));
   $('#impgo').onclick=()=>UI.importCode($('#impcode').value,()=>UI.go('#/who'))});
 UI.importFile=(f,done)=>{if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=S.importAll(JSON.parse(r.result));toast(`Загружено учеников: ${n}`);done&&done()}catch(e){toast('Не удалось загрузить: '+e.message,4000)}};r.readAsText(f)};
@@ -501,15 +526,15 @@ route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&
  return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет',subj})+'<div class="win">Этой карты пока нет. Выбери другой предмет.</div>'},
  ()=>{if(window.__bindIllWmap){const p=window.__bindIllWmap;window.__bindIllWmap=null;bindIllustratedWmap(p[0],p[1]);return}});
 
-route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();
- return top('menu',{title:'Рейтинг'})+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Рейтинг игроков</div>
+route('rating',false,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready();
+ return (s?top('menu',{title:'Рейтинг'}):'<div class="topbar plain"><a class="btn back" id="back" href="#/who">Назад</a></div>')+`<div class="win" style="max-width:800px;margin:20px auto"><div class="title-plate">Рейтинг игроков</div>
   <div style="font-size:18px">${ready?'Таблица лучших игроков загружается.':'Сейчас виден счёт этого устройства. Общую таблицу покажем, когда будет связь.'}</div>
-  <div class="sub" style="margin-top:8px">В таблицу попадает каждый игрок с ником и входом. Рейтинг виден всем.</div>
+  <div class="sub" style="margin-top:8px">Рейтинг публичный: таблица видна без входа и без пароля. Ник ученик выбирает сам, это не имя и не логин. Запись в таблицу тоже без пароля.</div>
   <div id="myplace" class="sub" style="margin-top:8px"></div>
   <div id="ratingbox" class="sub" style="margin-top:12px"></div>
-  ${ready&&!(window.SZ_AUTH&&SZ_AUTH.loggedIn&&SZ_AUTH.loggedIn())?`<div class="win gold" id="ratejoin" style="margin-top:14px"><div class="title-plate">Войти и попасть в рейтинг</div><div>Сохраните вход с публичным ником, и вы появитесь в таблице. Логин останется скрытым.</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn gold" href="#/profile">Создать вход</a><a class="btn" href="#/enter">У меня уже есть вход</a></div></div>`:''}
+  ${s?((S.ratingNickOf&&S.ratingNickOf(s)&&!s.ratingWithdrawn)?'<div class="sub" style="margin-top:10px">Ваш ник: '+esc(S.ratingNickOf(s))+'</div>':`<div class="win gold" id="ratejoin" style="margin-top:14px"><div class="title-plate">Ник для рейтинга</div><div>Придумай публичный ник. Имя ученика и логин в таблицу не попадают. Пароль не нужен.</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input id="setnick" maxlength="20" placeholder="Ник" style="flex:1;min-width:140px"><button class="btn gold" id="savenick">Сохранить ник</button></div></div>`):'<div class="sub" style="margin-top:10px">Чтобы попасть в таблицу, создай героя и выбери ник. Смотреть рейтинг можно и без этого.</div>'}
   <div style="margin-top:12px"><a class="btn" href="#/menu">В меню</a></div></div>`},
- ()=>{const box=$('#ratingbox');const placeEl=$('#myplace');
+ ()=>{const s=cur;const box=$('#ratingbox');const placeEl=$('#myplace');
   const fmt=d=>{if(!d)return '';const x=new Date(d);if(isNaN(x.getTime()))return '';const p=n=>String(n).padStart(2,'0');return p(x.getDate())+'.'+p(x.getMonth()+1)+'.'+x.getFullYear()};
   const draw=(rows,me)=>{
     if(placeEl){
@@ -521,8 +546,16 @@ route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready
       box.innerHTML='<table class="t"><tr><th></th><th>Ник</th><th>Класс</th><th>Очки</th><th>Дата</th></tr>'+rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nick)}</td><td>${r.grade} класс</td><td>${r.score}</td><td>${esc(fmt(r.updated_at))}</td></tr>`).join('')+'</table>';
     }else box.textContent='В таблице пока никого нет.';
   };
-  if(box&&window.SZ_CLOUD&&SZ_CLOUD.ready()){
-    if(typeof navigator!=='undefined'&&navigator.onLine===false){box.textContent='Рейтинг сейчас недоступен, попробуйте позже.';return}
+  const local=()=>(S.localRatingRows&&S.localRatingRows())||[];
+  const merge=(cloud)=>{
+    const a=local();
+    const map={};
+    (cloud||[]).concat(a).forEach(r=>{if(!r||!r.nick)return;const k=r.public_key||r.nick;if(!map[k]||(r.score||0)>=(map[k].score||0))map[k]=r});
+    return Object.values(map).sort((x,y)=>(y.score||0)-(x.score||0));
+  };
+  draw(merge([]),null);
+  const sn=$('#savenick');if(sn)sn.onclick=()=>{const v=($('#setnick')&&$('#setnick').value||'').trim();if(!s){toast('Сначала создай героя');return}const r=S.setRatingNick(s,v);if(!r.ok){toast(r.msg||'Ник не принят');return}toast('Ник сохранён');UI.render()};
+  if(box&&window.SZ_CLOUD&&SZ_CLOUD.ready()&&!(typeof navigator!=='undefined'&&navigator.onLine===false)){
     const load=async()=>{
       try{
         let rows=await SZ_CLOUD.top10();
@@ -535,8 +568,8 @@ route('rating',true,()=>{const s=cur;const ready=window.SZ_CLOUD&&SZ_CLOUD.ready
           }
         }
         if((!rows||!rows.length)&&me&&me.nick)rows=[{nick:me.nick,grade:me.grade,score:me.score,updated_at:me.updated_at,place:me.place}];
-        draw(rows,me);
-      }catch(e){if(box)box.textContent='Рейтинг сейчас недоступен, попробуйте позже.'}
+        draw(merge(rows),me);
+      }catch(e){draw(merge([]),null)}
     };
     load();
   }
@@ -632,7 +665,7 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const halls=S.olympHalls();const
     return `<div class="win" data-hall="${h.id}"><div class="title-plate">${esc(h.name)}</div><div class="sub">${esc(h.why)}</div><div class="sub" style="margin-top:6px">${ho?'':'<span class="lock"></span> '}${esc(packsLine)}</div>${ho?`<a class="btn gold" href="#/olymp/${g}/${h.id}" style="margin-top:8px">В зал</a>`:''}</div>`;
   }).join('');
   return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · ${g} класс</div>
-  ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. В Башне три зала. В пачке 8 задач, для зачёта нужно 6 верных. Таймера нет, это испытание у пюпитра, без боя с монстром. Первая сданная пачка даёт 15 кристаллов и 1 очко умения, повтор той же пачки: 2 кристалла. ${esc(weekLine)}</div>
+  ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. В Башне три зала. В пачке 8 задач, для зачёта нужно 6 верных. Таймера нет, это испытание у пюпитра, без боя с монстром. Первая сданная пачка даёт 15 кристаллов, 80 опыта и 1 очко умения, повтор той же пачки: 2 кристалла. ${esc(weekLine)}</div>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:14px">${cards}</div>`
   :`<div style="font-size:18px"><span class="lock"></span> Башня откроется, когда будут пройдены все обязательные темы математики ${g} класса: сейчас ${S.passedCount(cur,g)} из ${S.reqTopicsOf(g).length}.</div>`}
   <div style="margin-top:14px"><a class="btn" href="${back}">Назад к карте</a></div></div>`}

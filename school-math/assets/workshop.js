@@ -239,7 +239,7 @@ function buildData(id){
       {q:'Сравни 25 и 18. Скажи, какое больше, одним словом или числом.',
         cubes:{goal:['сравнить 25 и 18','сложить 25 и 18'],lim:['не придумывай третье число','добавь ещё десять чисел'],form:['какое больше','рассказ про магазин']},
         ok:{goal:'сравнить 25 и 18',lim:'не придумывай третье число',form:'какое больше'}},
-      {q:'Посчитай периметр квадрата со стороной 4. Ответ — одно число.',
+      {q:'Посчитай периметр квадрата со стороной 4. Ответ: одно число.',
         cubes:{goal:['найти периметр квадрата со стороной 4','найти площадь круга'],lim:['считай сторону 4','возьми любую сторону'],form:['одно число','рисунок без числа']},
         ok:{goal:'найти периметр квадрата со стороной 4',lim:'считай сторону 4',form:'одно число'}},
       {q:'Выбери из 2, 5, 10 число, которое делится на 5. Назови одно.',
@@ -252,7 +252,7 @@ function buildData(id){
     intro:'Голем дал 6 ответов. Часть с подписью «уверен», но это ещё не значит, что они верны. Отметь ошибочные и скажи, чего не хватало в данных.',
     items:[
       {t:'7 + 8 = 15',ok:1,conf:1},
-      {t:'Чётные числа в ряду 3, 5, 9 — это 3 и 5. Уверен.',ok:0,conf:1},
+      {t:'Чётные числа в ряду 3, 5, 9: это 3 и 5. Уверен.',ok:0,conf:1},
       {t:'У квадрата 4 стороны.',ok:1,conf:0},
       {t:'25 меньше 18. Уверен.',ok:0,conf:1},
       {t:'10 делится на 5.',ok:1,conf:0},
@@ -269,12 +269,12 @@ function buildData(id){
   if(id==='ai5')return {
     intro:'Нужен учебный набор, чтобы голем учился узнавать четырёхугольники. Из 8 подписей собери 5 нужных и не бери лишнее или чужое.',
     items:[
-      {t:'Квадрат — четыре равные стороны',ok:1},
-      {t:'Прямоугольник — четыре прямых угла',ok:1},
-      {t:'Ромб — четыре стороны, противоположные равны',ok:1},
-      {t:'Четырёхугольник — фигура с четырьмя сторонами',ok:1},
-      {t:'Трапеция — четыре стороны, есть параллельные',ok:1},
-      {t:'Круг — нет сторон',ok:0},
+      {t:'Квадрат: четыре равные стороны',ok:1},
+      {t:'Прямоугольник: четыре прямых угла',ok:1},
+      {t:'Ромб: четыре стороны, противоположные равны',ok:1},
+      {t:'Четырёхугольник: фигура с четырьмя сторонами',ok:1},
+      {t:'Трапеция: четыре стороны, есть параллельные',ok:1},
+      {t:'Круг: нет сторон',ok:0},
       {t:'Любимый мультфильм про дракона',ok:0},
       {t:'Пароль от кабинета родителя',ok:0}
     ],
@@ -344,7 +344,7 @@ function buildData(id){
     buy:{}
   };
   if(id==='fin4')return {
-    intro:'Пять предложений. Где цена честная — выбери её. Где реклама торопит и путает — отложи сомнительное.',
+    intro:'Пять предложений. Где цена честная, выбери её. Где реклама торопит и путает, отложи сомнительное.',
     cases:[
       {t:'Линейка: вчера 6 кр., сегодня «скидка» за 9 кр.',ok:'wait',opts:[{id:'buy',t:'Купить за 9'},{id:'wait',t:'Отложить: цена стала выше'}]},
       {t:'Карандаш: на витрине 3 кр., у входа «последний, 8 кр.».',ok:'honest',opts:[{id:'honest',t:'Взять по цене витрины 3'},{id:'rush',t:'Купить «последний» за 8'}]},
@@ -423,7 +423,7 @@ function innerPlay(id,d){
     const c=d.cases[d.i];
     return `<div class="sub">${esc(d.intro)}</div><div class="fb">Случай ${d.i+1} из ${d.cases.length}</div><div>${esc(c.t)}</div><div style="margin-top:8px">${d.plans.map(p=>`<button class="btn ${d.pick[d.i]===p.id?'gold':''}" data-plan="${p.id}">${esc(p.n)}</button> `).join('')}</div>`;
   }
-  if(id==='craft5')return `<div class="sub">${esc(d.intro)}</div><div class="sub">Сейчас: ${d.seq.length?d.seq.join(' → '):'пока пусто'}. Попытка ${PLAY.try} из 2.</div><div class="ws-row">${d.steps.filter(x=>!d.seq.includes(x)).map(x=>`<button class="btn sm" data-step="${esc(x)}">${esc(x)}</button>`).join(' ')}</div><div style="margin-top:8px"><button class="btn sm" id="wsreset" type="button">Сбросить цепочку</button></div>`;
+  if(id==='craft5')return `<div class="sub">${esc(d.intro)}</div><div class="sub">Сейчас: ${d.seq.length?d.seq.join(' - '):'пока пусто'}. Попытка ${PLAY.try} из 2.</div><div class="ws-row">${d.steps.filter(x=>!d.seq.includes(x)).map(x=>`<button class="btn sm" data-step="${esc(x)}">${esc(x)}</button>`).join(' ')}</div><div style="margin-top:8px"><button class="btn sm" id="wsreset" type="button">Сбросить цепочку</button></div>`;
   if(id==='fin1'){
     const spent=(d.paid?d.need:0)+d.wishes.filter(w=>d.buy[w.id]).reduce((a,w)=>a+w.p,0);
     const left=d.start-spent;
@@ -574,7 +574,7 @@ function checkPlay(){
     const pig=cur().workshop.piggy;
     if(pig&&pig.held){PLAY.msg='Копилка уже держит кристаллы. Жди срок или сними раньше.';renderPlay();return}
     if(pig&&pig.released&&pig.bonusGiven){finish(true,'Цель додержана 3 дня, бонус получен.');return}
-    PLAY.msg='Отложи сумму кнопкой «Отложить в копилку». Победа — если цель додержана 3 дня.';renderPlay();
+    PLAY.msg='Отложи сумму кнопкой «Отложить в копилку». Победа, если цель додержана 3 дня.';renderPlay();
   }else if(id==='fin3'){
     const spent=d.items.filter(x=>d.buy[x.id]).reduce((a,x)=>a+x.p,0);
     const left=d.start-spent;
