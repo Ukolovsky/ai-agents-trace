@@ -46,9 +46,9 @@ UI.go=h=>{if(location.hash===h)render();else location.hash=h};
 const BACK={map:'#/menu',hero:'#/menu',items:'#/menu',spells:'#/menu',bestiary:'#/menu',profile:'#/menu',home:'#/menu',workshop:'#/menu'};
 const TITLES={menu:'Главное меню',map:'Карта мира',hero:'Путь мага',items:'Сумка и лавка',spells:'Магия',bestiary:'Бестиарий',profile:'Профиль',home:'Класс и предмет',lesson:'Урок',olymp:'Башня Мудрецов',boss:'Босс класса',mini:'Мини-босс',battle:'Бой',workshop:'Мастерская Люмика'};
 function top(active,o={}){const s=cur,L=S.levelOf(s).level,st=S.stageOf(s);
- const nav=[['menu','Меню','#/menu'],['map','Карта',S.mapHref(s.grade)],['hero','Путь мага','#/hero'],['items','Сумка и лавка','#/items'],['spells','Магия','#/spells'],['bestiary','Бестиарий','#/bestiary'],['workshop','Мастерская','#/workshop'],['wishes','Желания','#/wishes'],['rating','Рейтинг','#/rating'],['profile','Профиль','#/profile'],['home','Класс и предмет','#/home'],['who','Сменить ученика','#/who'],['parent','Кабинет родителя','#/parent']];
+ const nav=[['menu','Меню','#/menu'],['map','Карта',S.playMapHref(s)],['hero','Путь мага','#/hero'],['items','Сумка и лавка','#/items'],['spells','Магия','#/spells'],['bestiary','Бестиарий','#/bestiary'],['workshop','Мастерская','#/workshop'],['wishes','Желания','#/wishes'],['rating','Рейтинг','#/rating'],['profile','Профиль','#/profile'],['home','Класс и предмет','#/home'],['who','Сменить ученика','#/who'],['parent','Кабинет родителя','#/parent']];
  const back=o.back||BACK[active]||'#/menu';const title=o.title||TITLES[active]||'';
- return `<header class="topbar ${o.flee?'fighting':''}">${o.flee?`<button class="btn back flee" id="flee" data-to="${o.fleeTo||S.mapHref(s.grade)}" data-warn="${esc(o.warn||'')}">Сбежать</button>`:active==='menu'?`<a class="btn swap" id="swap" href="#/who">Сменить ученика</a>`:`<a class="btn back" id="back" href="${back}">Назад</a>`}
+ return `<header class="topbar ${o.flee?'fighting':''}">${o.flee?`<button class="btn back flee" id="flee" data-to="${o.fleeTo||S.playMapHref(s)}" data-warn="${esc(o.warn||'')}">Сбежать</button>`:active==='menu'?`<a class="btn swap" id="swap" href="#/who">Сменить ученика</a>`:`<a class="btn back" id="back" href="${back}">Назад</a>`}
  <a class="logo" href="#/menu">Школа знаний</a><span class="ttl">${esc(title)}</span><span class="tag subj">${esc(o.subjLabel||(o.subj?(S.subjectName(o.subj)+' · '+s.grade+' класс'):(s.grade+' класс')))}</span><span class="sp"></span>
  <span class="tag gold lvl" id="lvl">Ур. ${L} · ${st.name}</span><span class="balance" title="Кристаллы знаний">${crystal()}<b id="bal">${s.crystals.balance}</b></span>
  <a class="me" href="#/profile"><span class="ava"><img src="${heroImg(s)}" alt=""><span class="crest">${esc(s.crest)}</span></span><span class="nm">${esc(s.name)}</span></a>
@@ -201,7 +201,7 @@ function startTarget(s){const g=s.grade;const cores=(S.coreSubjects&&S.coreSubje
  for(const sub of cores){if(!openSub(sub))continue;if(!S.subjectDone(s,g,sub))return{href:S.mapHref(g,sub),sub}}
  return{href:S.mapHref(g,'math')}}
 route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.passedCount(s,s.grade),tot=S.reqTopicsOf(s.grade).length||0;
- const tiles=[['🗺','Карта мира',S.mapHref(s.grade)],['✨','Путь мага и дерево','#/hero'],['🎒','Сумка и лавка','#/items'],['🔮','Магия','#/spells'],['📖','Бестиарий','#/bestiary'],['🔧','Мастерская Люмика','#/workshop'],['🎁','Желания','#/wishes'],['🏆','Рейтинг','#/rating'],['🛡','Профиль','#/profile'],['🏫','Класс и предмет','#/home'],['👥','Сменить ученика','#/who'],['🔒','Кабинет родителя','#/parent']];
+ const tiles=[['🗺','Карта мира',S.playMapHref(s)],['✨','Путь мага и дерево','#/hero'],['🎒','Сумка и лавка','#/items'],['🔮','Магия','#/spells'],['📖','Бестиарий','#/bestiary'],['🔧','Мастерская Люмика','#/workshop'],['🎁','Желания','#/wishes'],['🏆','Рейтинг','#/rating'],['🛡','Профиль','#/profile'],['🏫','Класс и предмет','#/home'],['👥','Сменить ученика','#/who'],['🔒','Кабинет родителя','#/parent']];
  return top('menu')+`<div class="win menuhero"><img class="sprite idle" src="${heroImg(s)}" style="${heroCss(s)}" alt="">
   <div class="grow"><div class="title-plate">${esc(s.crest)} ${esc(s.name)} · ${s.grade} класс</div>
   <div class="say"><b>${heroName(s)}:</b> ${nt?`следующий урок: <i>${esc(nt.topic)}</i> (${esc(S.landName(nt))}${T.sub&&T.sub!=='math'?', следующий основной предмет':''}).`:T.boss?'четыре основных предмета пройдены. Пора к боссу класса.':'загляни на карту следующего предмета или к боссу класса.'}</div>
@@ -265,7 +265,7 @@ function landModal(g,l){const s=cur;if(S.openLandStory&&S.openLandStory(s,'math'
  <ul class="menu topics" style="margin-top:10px">${items}</ul><div style="margin-top:10px"><button class="btn" id="mclose">Назад к карте</button></div>`);
  $('#mclose').onclick=closeModal;$$('[data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic))}
 UI.landModal=landModal;
-route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash=S.mapHref(s.grade);return ''}
+route('map',true,(g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash=S.mapHref(s.grade);return ''}try{S.setLastSubj(s,'math')}catch(e){}
  g=s.grade;
  if(!S.hasIllustratedMap(g)){location.hash=S.mapHref(g,'math');return null}
  const lands=S.D.lands[g];const nt=S.nextTopic(s,g);
@@ -369,7 +369,7 @@ function startLessonState(t){const spec=S.lessonSpec(t)||{liveGen:t.gen,exampleC
 function nextCheckLive(t){const spec=LS_.spec||{};if(spec.checks&&spec.checks.length)return;const avoid=LS_.checks.map(e=>(S.qKey&&S.qKey(e))||(String(e.q)+'|'+String(e.a)));
  const n=(S.takeQuestion&&S.takeQuestion(cur,t,avoid))||uniqMake(spec.liveGen||t.gen,1,avoid)[0];if(n)LS_.checks[LS_.chI]=n}
 
-route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Тема не найдена</div>';
+route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Тема не найдена</div>';try{S.setLastSubj(cur,t.subject||t.subj||'math')}catch(e){}
  const s=cur,spec=S.lessonSpec(t),back=S.lessonBack(t),has=!!(spec||t.gen);
  const subj=t.subject||t.subj||'math';
  if(S.subjectOpen&&!S.subjectOpen(s,subj,t.grade)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,t.grade):'Этот предмет откроется по сюжету.';return top('lesson',{back:'#/home',subj})+`<div class="win"><div class="title-plate">Урок · ${esc(t.topic)}</div><div class="fb no" data-locked-sub="${esc(subj)}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
@@ -517,7 +517,7 @@ function bindIllustratedWmap(subj,g){g=+g||cur.grade;
  $$('[data-mini]').forEach(b=>b.onclick=()=>UI.go('#/mini/'+b.dataset.mini));
 }
 
-route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash='#/wmap/'+subj+'/'+s.grade;return ''}
+route('wmap',true,(subj,g)=>{const s=cur;const want=+g;if(want&&want!==s.grade&&[3,4,5].includes(want)){location.hash='#/wmap/'+subj+'/'+s.grade;return ''}try{S.setLastSubj(s,subj)}catch(e){}
  g=s.grade;if(S.subjectOpen&&subj&&subj!=='math'&&!S.subjectOpen(s,subj,g)){const hint=S.subjectOpenHint?S.subjectOpenHint(s,subj,g):'Этот предмет откроется по сюжету.';const sub=(window.SZ_WORLD&&SZ_WORLD.subjects||[]).find(x=>x.id===subj);return top('map',{back:'#/home',title:(sub&&sub.name)||'Предмет',subj})+`<div class="win"><div class="fb no" data-locked-sub="${esc(subj||'')}">${esc(hint)}</div><p><a class="btn" href="#/home">К предметам</a></p></div>`}
  const W=window.SZ_WORLD||{};const mp=W.maps&&W.maps[subj+'-'+g];
  const sub=(W.subjects||[]).find(x=>x.id===subj);

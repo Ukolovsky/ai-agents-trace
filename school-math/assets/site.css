@@ -774,3 +774,57 @@ path.route-side{stroke:#7b4aa8;stroke-width:3;stroke-dasharray:7 8;stroke-lineca
     flex:0 0 auto;
   }
 }
+
+/* r17: бой на телефоне (360-414): панель героя 2 колонки, подписанные шкалы, реплика внизу арены,
+   подменю навыков/магии/предметов 2 колонки с ценой отдельной строкой */
+.hcell{min-width:0}
+.hcell .sub{margin:0 0 2px}
+.herosay{left:50%!important;right:auto!important;top:auto!important;bottom:6px!important;transform:translateX(-50%);
+  max-width:min(300px,64%)!important;width:max-content;z-index:5;cursor:pointer}
+@media (max-width:700px){
+ body.infight .statwin,body.infight .statwin:has(#tmb){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;column-gap:12px;row-gap:3px}
+ body.infight .statwin .stat{grid-row:auto}
+ body.infight .statwin #herorole{grid-row:auto}
+ body.infight .statwin .hcell .sub{font-size:12px;line-height:1.2;white-space:nowrap;overflow:visible;text-overflow:clip}
+ body.infight .statwin .hcell .bar{height:8px;margin:0}
+ body.infight .statwin>.sub,body.infight .statwin>.bar{grid-column:1/-1;grid-row:auto}
+ body.infight .statwin>#stati,body.infight .statwin>.sub:not(#herorole){white-space:normal;overflow:visible;text-overflow:clip;font-size:12px}
+ body.infight .statwin>#chg{margin-top:2px}
+ body.infight .arena .enemywin{height:auto!important;min-height:0!important;overflow:visible!important}
+ body.infight .arena .monster,body.infight .arena .monster.boss,body.infight .miniarena .monster{top:calc(var(--ewh,70px) + 6px)}
+ body.infight .arena .herosp{top:calc(var(--ewh,70px) + 6px)}
+ body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 110px)}
+ body.infight .cmd[data-menu=cskill],body.infight .cmd[data-menu=magic],body.infight .cmd[data-menu=item]{grid-template-columns:repeat(2,minmax(0,1fr));max-height:40vh}
+ body.infight .cmd[data-menu=cskill] li,body.infight .cmd[data-menu=magic] li,body.infight .cmd[data-menu=item] li{
+   display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:normal;min-height:48px;padding:4px 6px;text-align:center}
+ body.infight .cmd[data-menu] li .nm{white-space:normal;overflow:visible;word-break:normal;overflow-wrap:break-word;font-size:14px;line-height:1.15}
+ body.infight .cmd[data-menu] li .r{float:none;display:block;margin:2px 0 0;font-size:12px;white-space:normal;line-height:1.1}
+ body.infight .cmd[data-menu] li[data-c=back]{grid-column:1/-1;min-height:40px}
+}
+@media (max-width:700px){
+ body.infight .toast{top:auto;bottom:76px;left:50%;right:auto;transform:translateX(-50%);max-width:88vw;font-size:14px;padding:6px 12px;pointer-events:none;z-index:40}
+}
+@media (max-width:700px){
+ body.infight .cmd[data-menu=magic],body.infight .cmd[data-menu=item]{max-height:28vh}
+ body.infight .cmdwin:has(.cmd[data-menu=magic]),body.infight .cmdwin:has(.cmd[data-menu=item]){max-height:30vh}
+ body.infight .cmd[data-menu=magic] li,body.infight .cmd[data-menu=item] li{min-height:42px;padding:2px 4px}
+}
+@media (max-width:700px){
+ body.infight .statwin>#stati{grid-column:1/2}
+ body.infight .statwin>#chg{grid-column:2/3;margin-top:0}
+ body.infight .statwin>#styleshield:not([hidden]){grid-column:1/-1}
+ body.infight:has(.cmd[data-menu=magic]) #qtext,body.infight:has(.cmd[data-menu=item]) #qtext,body.infight:has(.cmd[data-menu=cskill]) #qtext{font-size:15px;line-height:1.15;margin-bottom:2px}
+ body.infight:has(.cmd[data-menu=magic]) .qwin,body.infight:has(.cmd[data-menu=item]) .qwin,body.infight:has(.cmd[data-menu=cskill]) .qwin{padding:6px 10px}
+}
+/* r17: на 360 длинные названия («Внетабличный метеор») помещаются в одну-две строки без обрезки */
+@media (max-width:380px){body.infight .cmd[data-menu] li{padding-left:8px;padding-right:8px}body.infight .cmd[data-menu] li .nm{font-size:12.5px;letter-spacing:-.01em;line-height:1.1}}
+/* r17b: варианты ответа помещаются на 360x740 и 390x664 */
+@media (max-width:460px){body.infight #herorole{display:none}
+body.infight .statwin{padding-top:4px;padding-bottom:4px}
+body.infight .statwin .hcell{margin-top:1px;margin-bottom:1px}
+body.infight .qwin{padding-top:6px;padding-bottom:6px}
+body.infight #opts .opt{min-height:44px;padding-top:4px;padding-bottom:4px}}
+@media (max-width:460px){body.infight .statwin #herorole{display:none!important}
+body.infight .enemywin #need{display:none!important}}
+@media (max-width:460px) and (max-height:780px){body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 80px)}}
+@media (max-width:460px) and (max-height:700px){body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 62px)}}

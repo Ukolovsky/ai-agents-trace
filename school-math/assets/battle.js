@@ -70,7 +70,7 @@ function mixBossPool(main,shareExtra=0.2){
 }
 
 function pickQuestions(pool,n){const out=[];const sh=GEN.shuffle(pool);for(let i=0;i<n;i++)out.push(mk(sh[i%sh.length]));return out}
-function start(cfg){UI.battleEnded=false;UI.battleHash=null;const s=UI.cur();const st=S.stats(s);const sk=S.skillMods(s);const abil=S.activeAbilities(s);
+function start(cfg){UI.battleEnded=false;UI.battleHash=null;const s=UI.cur();try{if(cfg&&cfg.subj&&cfg.kind!=='class'&&cfg.kind!=='fast'&&cfg.kind!=='boss')S.setLastSubj(s,cfg.subj)}catch(e){}const st=S.stats(s);const sk=S.skillMods(s);const abil=S.activeAbilities(s);
  let hp=st.hp;if(cfg.kind==='boss'||cfg.kind==='class'||cfg.kind==='fast'){hp+=sk.bossHpBonus||0;if(abil.has('fortitude'))hp=Math.round(hp*1.1)}
  B=Object.assign({s,stats:st,skill:sk,abil,idx:0,correct:0,streak:0,bestStreak:0,charge:0,trance:0,tranceLeft:0,critXP:0,learned:[],
   heroHP:hp,heroMax:hp,heroMP:st.mp,mpMax:st.mp,action:{type:'attack'},menu:'main',shield:abil.has('shield'),errShield:abil.has('errorShield'),scFree:abil.has('secondChance'),ruleFree:abil.has('attention'),
@@ -110,16 +110,18 @@ function arenaHtml(){const s=B.s,boss=B.kind==='boss'||B.kind==='class'||B.kind=
  <div class="hud"><div class="win cmdwin"><ul class="menu cmd" id="cmd"></ul></div>
  <div class="win qwin"><div class="title-plate" id="qhead"></div><div id="vis"></div><div class="qtext" id="qtext"></div><div class="opts" id="opts"></div><div id="fb"></div></div>
  <div class="win statwin"><table class="stat"><tr><td><b id="heroname">${esc(B.hi.name)}</b></td><td style="text-align:right">ур. ${B.stats.level}</td></tr></table><div class="sub" id="herorole">${esc(B.hi.role)}</div>
-  <div class="sub">HP <span id="hpt"></span></div><div class="bar"><b id="hpb"></b></div>
-  <div class="sub">MP <span id="mpt"></span></div><div class="bar mp"><b id="mpb"></b></div>
-  <div class="sub" id="trt">Транс</div><div class="bar trance"><b id="trb"></b></div>
-  <div class="sub">Готовность</div><div class="bar atb"><b id="atb"></b></div>
+  <div class="hcell hc-hp"><div class="sub">HP <span id="hpt"></span></div><div class="bar"><b id="hpb"></b></div></div>
+  <div class="hcell hc-mp"><div class="sub">MP <span id="mpt"></span></div><div class="bar mp"><b id="mpb"></b></div></div>
+  <div class="hcell hc-tr"><div class="sub" id="trt">Транс</div><div class="bar trance"><b id="trb"></b></div></div>
+  <div class="hcell hc-atb"><div class="sub">Готовность</div><div class="bar atb"><b id="atb"></b></div></div>
   <div class="sub" id="stati">Статусы: нет</div>
   ${B.timer?'<div class="sub">Время <span id="tmt"></span></div><div class="bar time"><b id="tmb" style="width:100%"></b></div>':''}
   <div class="sub" id="chg"></div>
   <div class="sub styleshield" id="styleshield" hidden></div></div></div>`}
 
-function stat(){if(!B)return;const hpt=$('#hpt'),hpb=$('#hpb'),mpt=$('#mpt'),mpb=$('#mpb');if(!hpt||!hpb)return;hpt.textContent=`${B.heroHP} / ${B.heroMax}`;hpb.style.width=100*B.heroHP/B.heroMax+'%';if(mpt)mpt.textContent=`${B.heroMP} / ${B.mpMax}`;if(mpb)mpb.style.width=100*B.heroMP/B.mpMax+'%';
+function fitArena(){try{const w=$('.arenawrap'),e=$('.enemywin');if(w&&e&&innerWidth<=700)w.style.setProperty('--ewh',Math.ceil(e.getBoundingClientRect().height)+'px')}catch(_){}}
+window.addEventListener('resize',()=>fitArena());try{document.fonts&&document.fonts.ready.then(()=>fitArena())}catch(_){}
+function stat(){if(!B)return;fitArena();clearTimeout(window.__fitT);window.__fitT=setTimeout(fitArena,200);const hpt=$('#hpt'),hpb=$('#hpb'),mpt=$('#mpt'),mpb=$('#mpb');if(!hpt||!hpb)return;hpt.textContent=`${B.heroHP} / ${B.heroMax}`;hpb.style.width=100*B.heroHP/B.heroMax+'%';if(mpt)mpt.textContent=`${B.heroMP} / ${B.mpMax}`;if(mpb)mpb.style.width=100*B.heroMP/B.mpMax+'%';
  const ehp=$('#ehp'),ehpt=$('#ehpt');if(ehp)ehp.style.width=100*B.monHP/B.monMax+'%';if(ehpt)ehpt.textContent=`HP ${Math.max(0,Math.round(B.monHP))} / ${B.monMax}`;
  $('#need').textContent='Победа по HP: кто первый доведёт соперника до нуля. Враг отвечает каждый ход.'+(B.kind==='boss'||B.kind==='fast'||B.kind==='class'?' На боссе без зелий лечения обычная комплектация не выдерживает бой.':'')+(styleShieldOn()?' После удара враг закрывается от того же приёма. Чередуй оружие и магию.':'')+(styleShieldOn()&&B.styleShield?(' Сейчас щит от '+styleName(B.styleShield,'ot')+'. Смени тип.'):'');
  const T=P().battle.trance;const tr=B.tranceLeft>0;$('#trt').textContent=tr?`Транс! Урон ×${T.mult}, осталось ответов: ${B.tranceLeft}`:`Транс ${Math.min(B.trance,T.max)} / ${T.max}`;$('#trb').style.width=(tr?100:100*Math.min(B.trance,T.max)/T.max)+'%';
@@ -247,7 +249,7 @@ function companionSkillList(){
   let h='';
   companionSkillDefs().forEach(d=>{
     if(!partyIds().includes(d.id)||subjectOpenFor(d.id)||(B.skillUsed&&B.skillUsed[d.id]))return;
-    d.picks.forEach(p=>{h+=`<li data-sk="${d.id}|${p.k}">${esc(d.name)}: ${esc(p.label)} <span class="r">${esc(p.hint)}</span></li>`});
+    d.picks.forEach(p=>{h+=`<li data-sk="${d.id}|${p.k}"><span class="nm">${esc(d.name)}: ${esc(p.label)}</span> <span class="r">${esc(p.hint)}</span></li>`});
   });
   return h||'<li class="off">Нет доступных умений</li>';
 }
@@ -297,9 +299,9 @@ function cmd(){const ul=$('#cmd');if(!ul)return;const s=B.s;let h='';const tr=B.
  h=`<li class="${a.type==='attack'?'sel':''}" data-c="attack">Атака оружием${styleShieldMark('weapon')}</li><li class="${a.type==='spell'?'sel':''}" data-c="magic">${tr?'Двойная магия':'Магия'}${a.type==='spell'?` <span class="r">${esc(a.spell.name)}</span>`:''}</li>${B.kind==='class'?`<li data-c="party">Герой: ${esc(actor)}</li>`:''}${skillBtn}<li data-c="item">Предмет</li>${B.ruleFree&&!B.answered&&B.phase==='answer'?'<li data-c="rule">👁 Подсказка</li>':''}${ultReady()?`<li class="${a.type==='ultimate'?'sel':''}" data-c="ult" style="color:var(--gold)">☄ ${esc(P().battle.ultimate.name)}</li>`:''}`}
  else if(B.menu==='cskill'){h=companionSkillList()+'<li data-c="back">Назад</li>'}
  else if(B.menu==='party'){h=partyLines()+'<li data-c="back">Назад</li>'}
- else if(B.menu==='magic'){const sil=hasStatus('silence')&&B.silence?B.silence.id:null;h='<li data-c="attack">Атака оружием'+styleShieldMark('weapon')+'</li>'+S.spellsOf(s,B.grade).filter(x=>x.open).map(x=>{const blocked=sil&&x.id===sil;const sh=styleShieldMark(styleKey({type:'spell',spell:x}));return `<li class="${blocked||B.heroMP<x.mp?'off':''}" data-sp="${x.id}" ${blocked?'data-silent="1"':''}>${esc(x.name)}${x.circle===2?' · II':x.circle===3?' · III':''}${blocked?' · тишина':''}${sh} <span class="r">${x.mp} MP</span></li>`}).join('')+'<li data-c="back">Назад</li>'}
- else{const bag=s.inventory.bag;h=S.SHOP.map(x=>`<li class="${!(bag[x.id]>0)?'off':''}" data-it="${x.id}">${x.ic} ${esc((S.itemName&&S.itemName(x))||x.nameRu||x.name)} <span class="r">×${bag[x.id]||0}</span></li>`).join('')+'<li data-c="back">Назад</li>'}
- ul.innerHTML=h;
+ else if(B.menu==='magic'){const sil=hasStatus('silence')&&B.silence?B.silence.id:null;h='<li data-c="attack">Атака оружием'+styleShieldMark('weapon')+'</li>'+S.spellsOf(s,B.grade).filter(x=>x.open).map(x=>{const blocked=sil&&x.id===sil;const sh=styleShieldMark(styleKey({type:'spell',spell:x}));return `<li class="${blocked||B.heroMP<x.mp?'off':''}" data-sp="${x.id}" ${blocked?'data-silent="1"':''}><span class="nm">${esc(x.name)}${x.circle===2?' · II':x.circle===3?' · III':''}${blocked?' · тишина':''}${sh}</span> <span class="r">${x.mp} MP</span></li>`}).join('')+'<li data-c="back">Назад</li>'}
+ else{const bag=s.inventory.bag;h=S.SHOP.map(x=>`<li class="${!(bag[x.id]>0)?'off':''}" data-it="${x.id}"><span class="nm">${x.ic} ${esc((S.itemName&&S.itemName(x))||x.nameRu||x.name)}</span> <span class="r">×${bag[x.id]||0}</span></li>`).join('')+'<li data-c="back">Назад</li>'}
+ ul.innerHTML=h;ul.dataset.menu=B.menu;
  $$('#cmd [data-sk]').forEach(li=>li.onclick=()=>{if(B.answered)return;const p=(li.dataset.sk||'').split('|');applyCompanionSkill(p[0],p[1])});
  $$('#cmd [data-c]').forEach(li=>li.onclick=()=>{const c=li.dataset.c;if(c==='attack')lockAction({type:'attack'});else if(c==='magic'){if(B.answered)return;B.menu='magic';cmd()}else if(c==='item'){if(B.answered)return;B.menu='item';cmd()}else if(c==='cskill'){if(B.answered)return;B.menu='cskill';cmd()}else if(c==='party'){if(B.answered)return;B.menu='party';cmd()}else if(c==='back'){B.menu='main';cmd()}else if(c==='ult')lockAction({type:'ultimate'});else if(c==='rule'){showRule();B.ruleFree=false;cmd()}});
  $$('#cmd [data-actor]').forEach(li=>li.onclick=()=>{B.actor=li.dataset.actor;B.menu='main';cmd()});
@@ -324,7 +326,10 @@ function pickVoice(kind,vars){
   const arr=pack[kind]||[];if(!arr.length)return '';
   let i=Math.floor(Math.random()*arr.length);if(arr[i]===B.lastSay&&arr.length>1)i=(i+1)%arr.length;
   const text=fillVoice(arr[i],vars||{});B.lastSay=arr[i];return text}
-function say(text){const el=$('#herosay');if(!el||!text)return;el.hidden=false;el.textContent=text}
+/* r17: реплика сама прячется через 4 с и по тапу */
+let sayTimer=0;
+function hideSay(){const el=$('#herosay');if(el){el.hidden=true}clearTimeout(sayTimer)}
+function say(text){const el=$('#herosay');if(!el||!text)return;el.hidden=false;el.textContent=text;if(!el.__tapHide){el.__tapHide=1;el.addEventListener('click',hideSay)}clearTimeout(sayTimer);sayTimer=setTimeout(hideSay,window.__sayMs||4000)}
 function openingSay(){
   const t=(B.mon&&B.mon.tells)||{};const g=(B.mon&&B.mon.guard)||{};
   const best=t.guessBest||(g.weakTo&&g.weakTo[0])||'spell';
@@ -344,7 +349,7 @@ function useItem(id){const s=B.s,bag=s.inventory.bag;if(!(bag[id]>0)||B.answered
   if(e.type==='heal'){const add=S.healAmount?S.healAmount(it,B.heroMax):(e.pct?Math.max(1,Math.round(B.heroMax*e.pct)):(+e.value||0));B.heroHP=Math.min(B.heroMax,B.heroHP+add);pop($('#hero'),'+'+add,'heal');try{SZFX&&SZFX.play({id:'potion',elem:'heal',hit:'heal',kind:'heal',target:'hero'})}catch(x){}}
   else{B.heroMP=Math.min(B.mpMax,B.heroMP+e.value);pop($('#hero'),'+'+e.value+' MP','heal');try{SZFX&&SZFX.play({id:'ether',elem:'heal',hit:'heal',kind:'heal',target:'hero'})}catch(x){}}
   B.answered=true;B.menu='main';cmd();stat();
-  later(()=>{enemyStrike(false);stat();later(()=>{if(!B)return;if(B.heroHP<=0)return end(false);B.turns=(B.turns||0)+1;beginTurn()},700)},400);
+  later(()=>{try{enemyStrike(false);stat()}catch(x){try{console.error('potion turn',x)}catch(_){}}/* r17: ход после зелья запускается, даже если удар врага бросил исключение */later(()=>{if(!B)return;if(B.heroHP<=0)return end(false);B.turns=(B.turns||0)+1;beginTurn()},700)},400);
   return}
  bag[id]--;S.saveStudent(s);B.menu='main';cmd();stat()}
 
@@ -619,7 +624,7 @@ function potionAdviceHtml(s,g,opts){const adv=(P().combat&&P().combat.potionAdvi
 const qmarks=()=>{const a=$('#arena');for(let i=0;i<8;i++){const q=document.createElement('span');q.className='qm';q.textContent='?';q.style.left=(5+Math.random()*35)+'%';q.style.top=(30+Math.random()*50)+'%';q.style.animationDelay=Math.random()*4+'s';a.appendChild(q)}};
 UI.route('battle',true,id=>{const t=S.topic(id),s=UI.cur();if(!S.canEnterBattle(s,t)){location.hash='#/lesson/'+(id||'');return null}
  UI.setBg('bg-battle');const m=S.guardFor(t,true);
- start({kind:'test',subj:(t.subject||t.subj||'math'),grade:t.grade,topic:t,land:t.land,mon:m,monMax:m.hp,sub:`Страж земли ${S.landName(t)}${t.bonus?' · бонусная тема':''}`,timer:0,qs:[],pool:[t]});
+ start({kind:'test',subj:(t.subject||t.subj||'math'),grade:t.grade,topic:t,land:t.land,mon:m,monMax:m.hp,sub:`Страж земли ${S.landName(t)}${t.bonus?' · бонусная тема':''}`,timer:0,qs:[],pool:[t],mapBack:S.mapHref(t.grade,t.subject||t.subj||'math')});
  return arenaHtml()},()=>{if(B)beginTurn()});
 UI.route('boss',true,(g,mode)=>{g=+g;const s=UI.cur();const bs=S.bossState(s,g);const bd=S.classBoss(g);const F=S.FAST;UI.setBg('bg-boss');
  const cores=S.coresProgress(s,g);const coreLine=cores.map(c=>`${c.name}: ${c.p} из ${c.tot}`).join('; ');
@@ -673,5 +678,5 @@ UI.route('wboss',true,(subj,g,mode)=>{g=+g;const s=UI.cur();const W=window.SZ_WO
   <a class="btn" href="${back}" style="margin-top:12px">Назад к карте</a></div><img class="sprite" src="${boss.img||''}" style="width:min(380px,90%);margin:0 auto" alt=""></div>`}
  const mb=Object.assign({key:'sboss-'+subj+'-'+g,grade:g,name:boss.name||boss.short,img:boss.img,hp:boss.hp||1000,section:boss.home||'',reward:boss.reward||{xp:120,crystals:50,skillPoints:3},lands:[],desc:boss.desc||'',isSubjectBoss:true,kind:'sboss'},boss,{key:'sboss-'+subj+'-'+g,title:boss.title||boss.name}); start({kind:'sboss',subj,mb,grade:g,land:-1,mon:Object.assign({short:mb.name},boss,mb),monMax:mb.hp,sub:'Босс предмета · '+(mb.section||mb.name),timer:boss.timeSec||0,qs:[],pool:mixBossPool((topics||[]).filter(tt=>tt.gen),0.2),mapBack:back});
  return arenaHtml()},()=>{if(B)beginTurn()});
-if(window.SZB){SZB.end=end;SZB.showEndOverlay=showEndOverlay;SZB.defeatHint=defeatHint}
+if(window.SZB){SZB.end=end;SZB.say=say;SZB.showEndOverlay=showEndOverlay;SZB.defeatHint=defeatHint}
 })();
