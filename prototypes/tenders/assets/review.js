@@ -1,4 +1,4 @@
-window.VYP_REVIEW_CONFIG = window.VYP_REVIEW_CONFIG || { remote: null, lsPrefix: 'tndReview.v1.' };
+window.VYP_REVIEW_CONFIG = window.VYP_REVIEW_CONFIG || { remote: { kind: 'textdb', url: 'https://textdb.dev/api/data/tnd-review-l78544' }, lsPrefix: 'tndReview.v1.' };
 /* Режим замечаний для дизайн-ревью прототипа «Агент Тендеров».
    Инструмент ревьюера: не часть макета BusinessPad. Подключается отдельным файлом, код прототипа не меняет.
    Замечания хранятся через адаптеры: localStorage (кэш) + общее хранилище (REMOTE). */
