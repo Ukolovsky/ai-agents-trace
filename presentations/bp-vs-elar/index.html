@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>BusinessPad для АО «АВК»: Поиск, Вики и ИИ Импорт против архива ЭЛАР</title>
+<title>BusinessPad для АО «АВК»: Глобальный поиск, Вики и ИИ Импорт</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -121,10 +121,16 @@ table.mx .win{display:inline-block;margin-top:4px}
 table.mx tr{cursor:default} table.mx tbody tr:hover td{background:var(--v2)!important}
 
 /* architecture */
-.arch-wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;flex:1;min-height:0}
+.arch-wrap{display:grid;grid-template-columns:1.72fr 1fr;grid-template-rows:minmax(0,1fr);gap:16px;flex:1 1 0;min-height:540px;align-items:stretch}
 .svgbox{background:#fff;border-radius:8px;border:1px solid var(--g3);padding:10px;display:flex;align-items:center;justify-content:center}
+.arch-wrap .svgbox{padding:6px 8px;min-height:0;overflow:hidden}
 .svgbox svg{width:100%;height:auto;max-height:100%}
-.facts{display:flex;flex-direction:column;gap:10px}
+.arch-wrap .svgbox svg{width:100%;height:100%;max-height:none;display:block}
+.arch-wrap .dg .t1{font-size:14px} .arch-wrap .dg .t2{font-size:11.4px} .arch-wrap .dg .t3{font-size:10.1px} .arch-wrap .dg .cap{font-size:11.5px}
+.facts{display:flex;flex-direction:column;gap:12px;min-height:0}
+.arch-wrap .facts .fact{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:14px 18px;min-height:0}
+.arch-wrap .facts .fact h5{font-size:15.5px;margin-bottom:8px} .arch-wrap .facts .fact p{font-size:13.6px;line-height:1.5}
+.arch-wrap .fact .nm{width:24px;height:24px;font-size:12.5px}
 .fact{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:10px 12px}
 .fact h5{margin:0 0 4px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .fact p{margin:0;font-size:12.6px;color:var(--g8);line-height:1.42}
@@ -308,6 +314,7 @@ ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(
 .arg p{margin:0;font-size:12.8px;color:var(--g8);line-height:1.45}
 
 @media (max-width:1360px){
+  .arch-wrap .facts .fact{padding:10px 14px} .arch-wrap .facts .fact h5{font-size:14.5px;margin-bottom:5px} .arch-wrap .facts .fact p{font-size:12.8px;line-height:1.42} .arch-wrap .facts{gap:10px}
   table.mx td{padding:6px 10px;font-size:12px;line-height:1.32} table.mx th{padding:6px 10px}
   .note{padding:8px 10px;font-size:12.5px}
   #nav{gap:0} #nav button{padding:5px 5px;font-size:12px;gap:4px} #top{gap:8px;padding:0 10px} #top .brand small{display:none}
@@ -332,38 +339,31 @@ ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(
 <main id="deck">
 
 <!-- 1. Тезис -->
-<section class="slide" data-title="Тезис" data-short="Тезис">
+<section class="slide" data-id="title" data-title="Тезис" data-short="Тезис">
  <div class="sl-in">
   <div class="hero">
    <div class="col" style="justify-content:center;gap:12px">
-    <div class="kicker">Контр-предложение к справке Корпорации ЭЛАР · АО «АВК» · декабрь 2026</div>
+    <div class="kicker">BusinessPad (BP3) для АО «АВК» · Глобальный поиск, Вики и ИИ Импорт · декабрь 2026</div>
     <h1>Документ в BusinessPad не ложится в архив: <em>он сразу запускает процесс</em></h1>
-    <p class="lead" style="font-size:16px">ЭЛАР предлагает АВК отдельный электронный архив и СЭД, из которых данные потом передаются в учётную систему. BusinessPad (BP3) закрывает ту же задачу внутри единой операционной платформы: <b>ИИ Импорт</b> превращает файл в экземпляр бизнес-процесса, <b>Корпоративная Вики</b> хранит документы как управляемые артефакты этапов, а <b>Глобальный поиск</b> находит любую сущность системы по реквизитам и по содержимому.</p>
+    <p class="lead" style="font-size:16px">Как BusinessPad (BP3) закрывает задачи АО «АВК» по работе с документами и знаниями внутри единой операционной платформы: <b>ИИ Импорт</b> превращает файл в экземпляр бизнес-процесса, <b>Корпоративная Вики</b> хранит документы как управляемые артефакты этапов, а <b>Глобальный поиск</b> находит любую сущность системы по реквизитам и по содержимому. Всё работает в закрытом контуре компании.</p>
     <div class="grid3" style="margin-top:6px">
-     <div class="kpi"><div class="v">1 контур</div><div class="d">вместо связки «архив + поточная обработка + учётная система + мосты интеграции»</div></div>
+     <div class="kpi"><div class="v">1 контур</div><div class="d">документы, знания, процессы и учёт на одной модели данных BP3, без мостов интеграции</div></div>
      <div class="kpi"><div class="v">0 двойного ввода</div><div class="d">распознанные поля сразу становятся параметрами инициации экземпляра БП</div></div>
      <div class="kpi"><div class="v">Все сущности</div><div class="d">в одном поиске: ЭБП, справочники, файлы и статьи Вики с учётом прав роли</div></div>
     </div>
     <div class="row" style="margin-top:8px;flex-wrap:wrap">
-     <button class="btn pri lg" data-go="3">Открыть стенд «Глобальный поиск»</button>
-     <button class="btn out lg" data-go="5">Стенд «ИИ Импорт»</button>
-     <button class="btn out lg" data-go="7">Стенд «Вики и Артефакты»</button>
+     <button class="btn pri lg" data-go="search-stand">Открыть стенд «Глобальный поиск»</button>
+     <button class="btn out lg" data-go="import-stand">Стенд «ИИ Импорт»</button>
+     <button class="btn out lg" data-go="wiki-stand">Стенд «Вики и Артефакты»</button>
     </div>
    </div>
    <div class="vs">
     <div class="side">
-     <h4><span class="chip grey">ЭЛАР</span> Отдельный архив сбоку</h4>
-     <div class="flow">
-      <span class="f">Скан / файл</span><span class="ar">→</span>
-      <span class="f">ЭЛАР Документопоток</span><span class="ar">→</span>
-      <span class="f">Архив ЭЛАР Контекст</span><span class="ar">→</span>
-      <span class="f gap">интеграция</span><span class="ar">→</span>
-      <span class="f">Учётная система</span>
-     </div>
-     <ul class="dots sm mut" style="margin-top:10px">
-      <li>Документ и процесс живут в разных системах, статусы расходятся</li>
-      <li>Поиск видит только архив, а не сделки, платежи и справочники</li>
-      <li>Знания лежат в папках, не связаны с этапами и шлюзами процессов</li>
+     <h4><span class="chip lav">АВК</span> Задачи, которые решаем</h4>
+     <ul class="clean col" style="gap:8px;font-size:13px">
+      <li><b>Техдокументация на оборудование.</b> <span class="mut">РД и чертежи при локализации импортного оборудования, версии, поиск по содержанию.</span></li>
+      <li><b>Архив Самарского завода катализаторов.</b> <span class="mut">Проекты реконструкции и модернизации с 1998 года, рукописные пометки, формулы, кальки.</span></li>
+      <li><b>Документы качества продукции.</b> <span class="mut">Паспорта, сертификаты и протоколы испытаний катализаторов, присадок и реагентов с извлечением данных.</span></li>
      </ul>
     </div>
     <div class="side bp">
@@ -386,197 +386,13 @@ ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(
  </div>
 </section>
 
-<!-- 2. Матрица -->
-<section class="slide" data-title="Сравнение" data-short="ЭЛАР vs BP">
- <div class="sl-in">
-  <div><div class="kicker">Сравнительная матрица</div><h2 class="ttl">ЭЛАР vs BusinessPad по критериям АО «АВК»</h2></div>
-  <table class="mx">
-   <thead><tr><th>Критерий</th><th style="width:27%">Корпорация ЭЛАР (по справке для АВК)</th><th style="width:37%">BusinessPad (BP3)</th><th>Что получает АВК</th></tr></thead>
-   <tbody>
-    <tr><td>Архитектура</td><td>Три продукта: ЭЛАР Контекст (архив и СЭД), ЭЛАР Документопоток (поточная ИИ-обработка), ЭЛАР НСМ (оптическое хранение). Данные передаются в учётную систему интеграцией.</td><td class="bp">Одна платформа: BPM-движок экземпляров БП, справочники, Вики W2, ИИ Импорт и Глобальный поиск на общей модели данных и за общим шлюзом BFF.</td><td>Нет моста «архив → учётка», нет расхождения статусов. <span class="chip green win">BP</span></td></tr>
-    <tr><td>Охват поиска</td><td>Весь архив документов: текст, реквизиты, морфология, смысл запроса.</td><td class="bp">Все сущности тенанта: ЭБП (Сделки, Тендеры, ФО, Договоры, Закупки), справочники (Контрагенты, Товары, Сотрудники), файлы и вложения, статьи и Артефакты Вики.</td><td>Запрос «КТ-14» отдаёт сделку, тендер, паспорт качества, товар и регламент сразу. <span class="chip green win">BP</span></td></tr>
-    <tr><td>Как ищем</td><td>Полнотекстовый и смысловой поиск по файлам архива.</td><td class="bp">Гибрид: лексический индекс BM25 с морфологией, векторный поиск по чанкам, обход графа «документ ↔ контрагент ↔ экземпляр ↔ этап», поиск по подписям справочников, а не по id. Бейдж «Найдено по» у каждого хита.</td><td>Видно, почему объект найден: по номеру, по тексту файла или по статье Вики. <span class="chip green win">BP</span></td></tr>
-    <tr><td>После распознавания</td><td>Документ ложится в архив, извлечённые данные уходят в учётную систему или СЭД.</td><td class="bp">ИИ Импорт заполняет параметры инициации и создаёт экземпляр БП нужного типа (Сделка, ФО, Тендер, Закупка, Мат поток, Артефакт) со связью с родителем, после проверки человеком.</td><td>Файл сразу становится работой на нужном этапе, а не записью в реестре. <span class="chip green win">BP</span></td></tr>
-    <tr><td>Сверка со справочниками</td><td>Сверка извлечённых данных со справочниками.</td><td class="bp">Entity Resolution по живым справочникам BP: ИНН и КПП точно, ОКПД2, смысл позиции, ФО этой сделки через «объект учёта». Уровни «Полное / Частичное / Нет» и уверенность поля.</td><td>Нет дублей контрагентов и товаров; недостающее создаётся следующим шагом мастера. <span class="chip green win">BP</span></td></tr>
-    <tr><td>Знания и документы</td><td>Карточки и папки архива, версии, маршруты согласования СЭД.</td><td class="bp">Корпоративная Вики: пространства, шаблоны, разделы в MD с версиями и вложениями; Артефакт как экземпляр процесса с этапами, проверкой и шлюзом в Досье ЭБП.</td><td>Регламент и паспорт качества управляют этапом процесса, а не лежат в папке. <span class="chip green win">BP</span></td></tr>
-    <tr><td>Права и безопасность</td><td>Права доступа в архиве; реестр ПО № 12298, Linux, PostgreSQL, ФСТЭК.</td><td class="bp">Одна ролевая модель на процессы, справочники, Вики и поиск; ACL роли применяется внутри поискового запроса. Развёртывание в контуре заказчика, интеграции и экспорт только в контуре BP, трассы Langfuse внутри контура.</td><td>Недоступный документ не попадает ни в выдачу, ни в ответ ИИ. <span class="chip lav win">паритет+</span></td></tr>
-    <tr><td>Кейсы АВК</td><td>Архив техдокументации, архив Самарского завода катализаторов с 1998 года, архив документов качества.</td><td class="bp">Те же кейсы как рабочие процессы: локализация оборудования как Закупка с досье РД, модернизация СЗК как проект с Артефактами и шлюзами, паспорт качества как артефакт в досье Сделки и условие отгрузки.</td><td>Архив оживает внутри процессов и даёт управляемость, а не только хранение. <span class="chip green win">BP</span></td></tr>
-   </tbody>
-  </table>
-  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="var(--m8)" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg><div><b>Честно о сильной стороне ЭЛАР:</b> поточное сканирование и долговременное оптическое хранение (НСМ до 1036 ТБ, архив до 100 лет). Это холодное хранилище, и BusinessPad его не подменяет. Рабочий контур документов, знаний и процессов АВК эффективнее строить в BusinessPad: оцифрованный архив загружается через ИИ Импорт и сразу становится доступен поиску, Вики и процессам.</div></div>
- </div>
-</section>
-<!-- 3. Поиск: архитектура -->
-<section class="slide" data-title="Глобальный поиск: архитектура" data-short="Поиск">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 1 · Глобальный поиск BP · технология</div><h2 class="ttl">Один поисковый конвейер по всем объектам платформы</h2></div><button class="btn pri" data-go="3">Перейти к живому стенду →</button></div>
-  <div class="arch-wrap">
-   <div class="svgbox">
-<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Архитектура Глобального поиска BP">
- <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
- <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
- <text class="cap" x="12" y="18">ИСТОЧНИКИ BP3</text><text class="cap" x="232" y="18">ИНДЕКСАЦИЯ ПО СОБЫТИЮ</text><text class="cap" x="478" y="18">ЗАПРОС · МС ПОИСКА ЗА BFF</text><text class="cap" x="748" y="18">ВЫДАЧА</text>
- <!-- sources -->
- <g><rect class="bx p" x="10" y="30" width="190" height="104" rx="8"/><text class="t1" x="22" y="52">Экземпляры БП</text><text class="t2" x="22" y="70">Сделки, Тендеры, ФО,</text><text class="t2" x="22" y="85">Договоры, Закупки, Мат поток</text><text class="t3" x="22" y="104">номер, этап, статус,</text><text class="t3" x="22" y="118">переменные, объекты учёта</text></g>
- <g><rect class="bx p" x="10" y="146" width="190" height="104" rx="8"/><text class="t1" x="22" y="168">Справочники</text><text class="t2" x="22" y="186">Контрагенты, Товары,</text><text class="t2" x="22" y="201">Сотрудники, Подразделения</text><text class="t3" x="22" y="220">ИНН/КПП, ОКПД2, ТУ,</text><text class="t3" x="22" y="234">подписи вместо id</text></g>
- <g><rect class="bx p" x="10" y="262" width="190" height="104" rx="8"/><text class="t1" x="22" y="284">Файлы и вложения</text><text class="t2" x="22" y="302">PDF, DOCX, XLSX, сканы TIFF</text><text class="t2" x="22" y="317">чертежи, выписки, паспорта</text><text class="t3" x="22" y="336">File Manager,</text><text class="t3" x="22" y="350">object storage S3-совместимое</text></g>
- <g><rect class="bx p" x="10" y="378" width="190" height="104" rx="8"/><text class="t1" x="22" y="400">Вики W2 и Артефакты</text><text class="t2" x="22" y="418">Пространства, статьи,</text><text class="t2" x="22" y="433">разделы документов ЭБП</text><text class="t3" x="22" y="452">MD-блоки, версии,</text><text class="t3" x="22" y="466">вложения, Досье</text></g>
- <!-- indexing -->
- <g><rect class="bx" x="230" y="30" width="220" height="104" rx="8"/><text class="t1" x="242" y="52">Операционный индекс</text><text class="t2" x="242" y="70">атрибуты и подписи сущностей:</text><text class="t2" x="242" y="85">№, код, ИНН, тип, пресет, этап</text><text class="t3" x="242" y="104">событие изменения ЭБП →</text><text class="t3" x="242" y="118">переиндексация за минуту</text></g>
- <g><rect class="bx" x="230" y="146" width="220" height="104" rx="8"/><text class="t1" x="242" y="168">Граф связей</text><text class="t2" x="242" y="186">документ ↔ контрагент ↔</text><text class="t2" x="242" y="201">экземпляр ↔ этап ↔ статья</text><text class="t3" x="242" y="220">проваливание в экземпляр-</text><text class="t3" x="242" y="234">ребёнка по объекту учёта</text></g>
- <g><rect class="bx" x="230" y="262" width="220" height="104" rx="8"/><text class="t1" x="242" y="284">OCR и парсинг → sidecar</text><text class="t2" x="242" y="302">текст, layout, таблицы, формулы</text><text class="t2" x="242" y="317">в .bpmd рядом с файлом</text><text class="t3" x="242" y="336">один OCR-контур для поиска</text><text class="t3" x="242" y="350">и импорта (AI-ADR-00)</text></g>
- <g><rect class="bx" x="230" y="378" width="220" height="104" rx="8"/><text class="t1" x="242" y="400">Чанки + embeddings</text><text class="t2" x="242" y="418">разделы Вики и текст файлов</text><text class="t2" x="242" y="433">векторная БД отдельно от S3</text><text class="t3" x="242" y="452">санитизация чанков против</text><text class="t3" x="242" y="466">prompt injection</text></g>
- <line class="ln" x1="200" y1="82" x2="228" y2="82" marker-end="url(#ar)"/><line class="ln" x1="200" y1="198" x2="228" y2="198" marker-end="url(#ar)"/><line class="ln" x1="200" y1="314" x2="228" y2="314" marker-end="url(#ar)"/><line class="ln" x1="200" y1="430" x2="228" y2="430" marker-end="url(#ar)"/>
- <path class="ln d" d="M200 110 C215 140,215 170,228 180" marker-end="url(#ar)"/><path class="ln d" d="M200 226 C214 214,214 214,228 210"/>
- <!-- query engine -->
- <rect class="bx s" x="476" y="30" width="244" height="452" rx="10"/>
- <g font-size="11">
-  <rect class="bx" x="488" y="44" width="220" height="40" rx="6"/><text class="t1" x="498" y="61" style="font-size:12px">1 · Контекст BFF</text><text class="t3" x="498" y="76">tenant_id, role, screen_id, entity_id</text>
-  <rect class="bx" x="488" y="92" width="220" height="40" rx="6"/><text class="t1" x="498" y="109" style="font-size:12px">2 · Разбор запроса</text><text class="t3" x="498" y="124">морфология, коды и номера, ИНН, даты</text>
-  <rect class="bx p" x="488" y="140" width="106" height="52" rx="6"/><text class="t1" x="496" y="158" style="font-size:11.5px">3a · BM25</text><text class="t3" x="496" y="172">лексика +</text><text class="t3" x="496" y="184">морфология</text>
-  <rect class="bx m" x="602" y="140" width="106" height="52" rx="6"/><text class="t1" x="610" y="158" style="font-size:11.5px">3b · kNN</text><text class="t3" x="610" y="172">семантика</text><text class="t3" x="610" y="184">по чанкам</text>
-  <rect class="bx p" x="488" y="200" width="220" height="40" rx="6"/><text class="t1" x="498" y="217" style="font-size:12px">3c · Обход графа</text><text class="t3" x="498" y="232">документ → экземпляр → контрагент</text>
-  <rect class="bx" x="488" y="248" width="220" height="48" rx="6" style="stroke:#F32A16;stroke-width:1.4"/><text class="t1" x="498" y="266" style="font-size:12px">4 · ACL-фильтр роли</text><text class="t3" x="498" y="281">внутри запроса к индексу, до ранжирования</text><text class="t3" x="498" y="292">и до контекста LLM</text>
-  <rect class="bx" x="488" y="304" width="220" height="40" rx="6"/><text class="t1" x="498" y="321" style="font-size:12px">5 · Слияние RRF + rerank</text><text class="t3" x="498" y="336">вес реквизита выше вхождения в текст</text>
-  <rect class="bx" x="488" y="352" width="220" height="40" rx="6"/><text class="t1" x="498" y="369" style="font-size:12px">6 · Цитата и подсветка</text><text class="t3" x="498" y="384">сниппет из sidecar или блока Вики</text>
-  <rect class="bx" x="488" y="400" width="220" height="70" rx="6"/><text class="t1" x="498" y="417" style="font-size:12px">7 · Объяснение совпадения</text><text class="t3" x="498" y="432">«Найдено по»: системному названию,</text><text class="t3" x="498" y="445">реквизиту, тексту файла, статье Вики,</text><text class="t3" x="498" y="458">семантической близости</text>
- </g>
- <path class="ln" d="M450 82 H470" marker-end="url(#ar)"/><path class="ln" d="M450 198 H470" marker-end="url(#ar)"/><path class="ln" d="M450 314 H470" marker-end="url(#ar)"/><path class="ln" d="M450 430 H470" marker-end="url(#ar)"/>
- <!-- output -->
- <g><rect class="bx p" x="746" y="30" width="146" height="186" rx="8"/><text class="t1" x="756" y="52">Расширенный поиск</text><text class="t2" x="756" y="72">категории + «Все»</text><text class="t2" x="756" y="88">таблица с цитатой</text><text class="t2" x="756" y="104">и подсветкой</text><text class="t2" x="756" y="128">deep link в карточку</text><text class="t2" x="756" y="144">и в экземпляр БП</text><text class="t3" x="756" y="168">«матрёшка»: документ →</text><text class="t3" x="756" y="181">сделка → контрагент</text><text class="t3" x="756" y="200">экспресс-меню из шапки</text></g>
- <g><rect class="bx m" x="746" y="228" width="146" height="112" rx="8"/><text class="t1" x="756" y="250">Magic Pad</text><text class="t2" x="756" y="270">ответ «как сделать»</text><text class="t2" x="756" y="286">с цитатой версии</text><text class="t2" x="756" y="302">и блока Вики</text><text class="t3" x="756" y="324">только из разрешённого</text></g>
- <g><rect class="bx g" x="746" y="352" width="146" height="130" rx="8"/><text class="t1" x="756" y="374">Наблюдаемость</text><text class="t2" x="756" y="394">Langfuse: search_query_id,</text><text class="t2" x="756" y="410">hit_count, graph_path,</text><text class="t2" x="756" y="426">citation_ids</text><text class="t3" x="756" y="448">эталонный набор</text><text class="t3" x="756" y="462">EVAL-10 на регресс</text></g>
- <path class="ln s" d="M720 120 H742" marker-end="url(#ars)"/><path class="ln s" d="M720 284 H742" marker-end="url(#ars)"/><path class="ln s d" d="M720 420 H742" marker-end="url(#ars)"/>
- <rect x="10" y="496" width="882" height="34" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="517"><tspan font-weight="600" fill="#343A7E">Закрытый контур:</tspan> индекс, OCR, векторная БД, модели и трассы разворачиваются в контуре заказчика; фронт ходит только в BFF, BFF проксирует в МС поиска.</text>
-</svg>
-   </div>
-   <div class="facts">
-    <div class="fact"><h5><span class="nm">1</span>Два слоя совпадений в одном запросе</h5><p><b>Системный:</b> номер извещения, код продукта КТ-14, ИНН, название экземпляра, подписи справочников и объектов учёта. <b>Содержательный:</b> текст внутри PDF, скана, DOCX и XLSX и разделы статей Вики. У каждого хита бейдж «Найдено по».</p></div>
-    <div class="fact"><h5><span class="nm">2</span>Гибридное ранжирование</h5><p>BM25 с русской морфологией (падежи, числа) для точных реквизитов, векторный kNN по чанкам для смысла запроса, обход графа связей для «соседей». Слияние RRF, затем rerank: совпадение в реквизите весит больше, чем вхождение в текст.</p></div>
-    <div class="fact"><h5><span class="nm">3</span>Права до ранжирования, а не после</h5><p>BFF передаёт роль и тенант в МС поиска, фильтр применяется внутри запроса к индексу. Скрытый документ не всплывает ни в выдаче, ни в счётчиках категорий, ни в контексте LLM Magic Pad.</p></div>
-    <div class="fact"><h5><span class="nm">4</span>Переход в живой бизнес-контекст</h5><p>Клик по хиту открывает карточку объекта и его экземпляр процесса (этап, ответственный, связанные ФО), а не файл в папке. Новый ЭБП из ИИ Импорта и новая версия статьи попадают в индекс по событию.</p></div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- 4. Поиск: стенд -->
-<section class="slide" data-title="Стенд: Глобальный поиск" data-short="Стенд Поиска" data-stand="1">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 1 · Живой стенд</div><h2 class="ttl">Глобальный поиск BP: все сущности, реквизиты и содержимое</h2></div>
-   <div class="row sm mut" style="gap:10px"><span class="why sys">системное название / реквизит</span><span class="why txt">текст файла</span><span class="why wiki">статья Вики</span><span class="why sem">смысл запроса</span></div></div>
-  <div class="stand" id="searchStand"></div>
- </div>
-</section>
-<!-- 5. Импорт: архитектура -->
-<section class="slide" data-title="ИИ Импорт: архитектура" data-short="ИИ Импорт">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 2 · Инициация экземпляров БП через ИИ Импорт · технология</div><h2 class="ttl">Конвейер «файл → экземпляр БП»: один механизм, разные типы процессов</h2></div><button class="btn pri" data-go="5">Перейти к живому стенду →</button></div>
-  <div class="arch-wrap">
-   <div class="svgbox">
-<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Конвейер ИИ Импорта">
- <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker><marker id="ar2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
- <g>
-  <rect class="bx p" x="10" y="28" width="200" height="118" rx="8"/><text class="t1" x="22" y="50">1 · Ingestion</text><text class="t2" x="22" y="68">вкладка «Документы» ЭБП,</text><text class="t2" x="22" y="83">Magic Pad, почта BP3, этап БП,</text><text class="t2" x="22" y="98">API площадок и банка</text><text class="t3" x="22" y="118">пустой объект + file_id,</text><text class="t3" x="22" y="131">загрузка по ссылке BFF в S3</text>
-  <rect class="bx p" x="236" y="28" width="200" height="118" rx="8"/><text class="t1" x="248" y="50">2 · OCR · Layout · VLM</text><text class="t2" x="248" y="68">текст, таблицы, печати,</text><text class="t2" x="248" y="83">рукописные пометки, формулы,</text><text class="t2" x="248" y="98">сборка многостраничных</text><text class="t3" x="248" y="118">sidecar .bpmd, один OCR-</text><text class="t3" x="248" y="131">контур с поиском</text>
-  <rect class="bx p" x="462" y="28" width="200" height="118" rx="8"/><text class="t1" x="474" y="50">3 · Классификация типа</text><text class="t2" x="474" y="68">сначала тип, потом поля</text><text class="t2" x="474" y="83">(Type before fields),</text><text class="t2" x="474" y="98">тип процесса из контекста</text><text class="t3" x="474" y="118">договор → агент AI-06,</text><text class="t3" x="474" y="131">тендер → профиль «Тендер»</text>
-  <rect class="bx p" x="688" y="28" width="202" height="118" rx="8"/><text class="t1" x="700" y="50">4 · Structured Extraction</text><text class="t2" x="700" y="68">JSON по схеме параметров</text><text class="t2" x="700" y="83">инициации процесса + MD-</text><text class="t2" x="700" y="98">описание документа</text><text class="t3" x="700" y="118">Variables API и Semantic</text><text class="t3" x="700" y="131">API канона W1</text>
-  <path class="ln" d="M210 87H232" marker-end="url(#ar2)"/><path class="ln" d="M436 87H458" marker-end="url(#ar2)"/><path class="ln" d="M662 87H684" marker-end="url(#ar2)"/>
-  <path class="ln" d="M790 146V166" marker-end="url(#ar2)"/>
-  <rect class="bx" x="688" y="170" width="202" height="118" rx="8"/><text class="t1" x="700" y="192">5 · Entity Resolution</text><text class="t2" x="700" y="210">ИНН и КПП точно, ОКПД2,</text><text class="t2" x="700" y="225">смысл позиции, договор,</text><text class="t2" x="700" y="240">ФО сделки по объекту учёта</text><text class="t3" x="700" y="260">справочник не грузится в LLM:</text><text class="t3" x="700" y="273">резолв через BFF по именам</text>
-  <rect class="bx" x="462" y="170" width="200" height="118" rx="8"/><text class="t1" x="474" y="192">6 · Confidence Scoring</text><text class="t2" x="474" y="210">двойная уверенность:</text><text class="t2" x="474" y="225">тип документа + поле</text><text class="t2" x="474" y="240">«Полное / Частичное / Нет»</text><text class="t3" x="474" y="260">ниже 70 % → вкладка</text><text class="t3" x="474" y="273">«Требуют внимания»</text>
-  <rect class="bx s" x="236" y="170" width="200" height="118" rx="8"/><text class="t1" x="248" y="192">7 · Human-in-the-Loop</text><text class="t2" x="248" y="210">оверлей: документ слева,</text><text class="t2" x="248" y="225">поля справа, подсветка</text><text class="t2" x="248" y="240">источника в документе</text><text class="t3" x="248" y="260">«Добавить поле» с повторным</text><text class="t3" x="248" y="273">OCR по выделенному фрагменту</text>
-  <rect class="bx s" x="10" y="170" width="200" height="118" rx="8"/><text class="t1" x="22" y="192">8 · Инициация ЭБП</text><text class="t2" x="22" y="210">по параметрам инициации:</text><text class="t2" x="22" y="225">черновик или сразу этап 1/2/3</text><text class="t2" x="22" y="240">(Init by rules)</text><text class="t3" x="22" y="260">создание через BFF, связь</text><text class="t3" x="22" y="273">с родителем, автосценарии</text>
-  <path class="ln" d="M688 229H666" marker-end="url(#ar2)"/><path class="ln" d="M462 229H440" marker-end="url(#ar2)"/><path class="ln s" d="M236 229H214" marker-end="url(#ar2s)"/>
- </g>
- <text class="cap" x="12" y="318">ОДИН МЕХАНИЗМ · РАЗНЫЕ ТИПЫ ЭКЗЕМПЛЯРОВ БП</text>
- <path class="ln s" d="M110 288V330" marker-end="url(#ar2s)"/>
- <g>
-  <rect class="bx" x="10" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="20" y="356">Сделка</text><text class="t3" x="20" y="374">из тендера после</text><text class="t3" x="20" y="387">ревью условий лида</text><text class="t3" x="20" y="406">«Подтвердить»</text>
-  <rect class="bx" x="138" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="148" y="356">Финансовая</text><text class="t1" x="148" y="372">операция</text><text class="t3" x="148" y="390">счёт, строка</text><text class="t3" x="148" y="403">банковской выписки</text>
-  <rect class="bx" x="266" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="276" y="356">Тендер</text><text class="t3" x="276" y="374">извещение + ТЗ,</text><text class="t3" x="276" y="387">позиции, НМЦК,</text><text class="t3" x="276" y="400">обеспечение</text>
-  <rect class="bx" x="394" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="404" y="356">Закупка</text><text class="t3" x="404" y="374">спецификация,</text><text class="t3" x="404" y="387">счёт поставщика</text><text class="t3" x="404" y="400">(эталон EVAL-04-01)</text>
-  <rect class="bx" x="522" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="532" y="356">Договор</text><text class="t3" x="532" y="374">общий ingest,</text><text class="t3" x="532" y="387">сверка агентом</text><text class="t3" x="532" y="400">AI-06</text>
-  <rect class="bx" x="650" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="660" y="356">Мат поток</text><text class="t3" x="660" y="374">товарная накладная,</text><text class="t3" x="660" y="387">приёмка товара,</text><text class="t3" x="660" y="400">новые товары</text>
-  <rect class="bx p" x="778" y="334" width="112" height="86" rx="8"/><text class="t1" x="788" y="356">Артефакт</text><text class="t3" x="788" y="374">паспорт качества,</text><text class="t3" x="788" y="387">РД, протокол →</text><text class="t3" x="788" y="400">Досье ЭБП + Вики</text>
- </g>
- <rect x="10" y="436" width="436" height="94" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/>
- <text class="t1" x="22" y="458" style="fill:#343A7E">Analyze always</text><text class="t2" x="22" y="476">каждый загруженный файл даёт JSON + MD + запись в индексе</text><text class="t2" x="22" y="492">поиска и семантике Вики, даже если экземпляр не создаётся</text><text class="t3" x="22" y="514">Run / Chain / Draft: предсказуемый прогон, цепочка на ошибки,</text><text class="t3" x="22" y="526">изменение модели только через Настройщик</text>
- <rect x="454" y="436" width="436" height="94" rx="8" fill="#FAFAFC" stroke="#D9DADF"/>
- <text class="t1" x="466" y="458">Безопасная запись</text><text class="t2" x="466" y="476">mapper-микросервис не пишет в монолит: экземпляр создаёт</text><text class="t2" x="466" y="492">фронт ручками BP через BFF только после подтверждения</text><text class="t3" x="466" y="514">DAG атомарных шагов вместо «комбайна»; трасса Langfuse:</text><text class="t3" x="466" y="526">orchestrator_session_id + agent_id = AI-04</text>
-</svg>
-   </div>
-   <div class="facts">
-    <div class="fact"><h5><span class="nm">1</span>Схема извлечения = модель процесса</h5><p>Поля берутся не из шаблона распознавания, а из параметров инициации конкретного процесса BP и MD-инструкций этапа и переменных. Поменяли процесс в Настройщике: импорт сразу извлекает новые поля.</p></div>
-    <div class="fact"><h5><span class="nm">2</span>Сопоставление с живыми справочниками</h5><p>ИНН и КПП подставляют контрагента точно, позиции сверяются с товарами по ОКПД2 и смыслу наименования, счёт привязывается к ФО именно этой сделки через переменную «объект учёта». Недостающий контрагент или товар создаётся следующим циклом мастера.</p></div>
-    <div class="fact"><h5><span class="nm">3</span>Человек проверяет только сомнительное</h5><p>Поля с уверенностью ниже порога уходят во вкладку «Требуют внимания» с подсветкой источника в документе. Остальное уже в «Распознано». Без обязательных полей создаётся только черновик, дальше движок не пускает.</p></div>
-    <div class="fact"><h5><span class="nm">4</span>Результат: экземпляр на полотне, а не запись в архиве</h5><p>Созданный ЭБП сразу стоит на нужном этапе BPM-полотна, связан с родителем (сделка, проект), запускает автосценарии (ФО к оплате, шлюз качества) и мгновенно находится Глобальным поиском.</p></div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- 6. Импорт: стенд -->
-<section class="slide" data-title="Стенд: ИИ Импорт" data-short="Стенд Импорта" data-stand="1">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 2 · Живой стенд</div><h2 class="ttl">ИИ Импорт: выберите входной файл АВК и создайте экземпляр БП</h2></div>
-   <div class="row sm mut" style="gap:8px"><span class="chip ok">Полное</span><span class="chip warn">Частичное</span><span class="chip err">Нет</span><span>уровень совпадения со справочником BP</span></div></div>
-  <div class="stand" id="importStand"></div>
- </div>
-</section>
-
-<!-- 7. Вики: архитектура -->
-<section class="slide" data-title="Вики и Артефакты: архитектура" data-short="Вики">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 3 · Корпоративная Вики BP и Артефакты · технология</div><h2 class="ttl">Единая библиотека документов в корпоративном формате, встроенная в процессы</h2></div><button class="btn pri" data-go="7">Перейти к живому стенду →</button></div>
-  <div class="arch-wrap">
-   <div class="svgbox">
-<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Архитектура Вики BP">
- <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker></defs>
- <text class="cap" x="12" y="18">ВХОД</text><text class="cap" x="214" y="18">TENANT KNOWLEDGE HUB · W2</text><text class="cap" x="716" y="18">ГДЕ РАБОТАЕТ</text>
- <rect class="bx p" x="10" y="30" width="176" height="96" rx="8"/><text class="t1" x="22" y="52">Входящие документы</text><text class="t2" x="22" y="70">DOCX, PDF, сканы, XLSX</text><text class="t2" x="22" y="85">регламенты, РД, паспорта,</text><text class="t2" x="22" y="100">архив СЗК с 1998 года</text>
- <rect class="bx s" x="10" y="146" width="176" height="128" rx="8"/><text class="t1" x="22" y="168">ИИ Импорт → MD</text><text class="t2" x="22" y="186">распознавание, структура</text><text class="t2" x="22" y="201">заголовков и таблиц,</text><text class="t2" x="22" y="216">раскладка по разделам</text><text class="t2" x="22" y="231">корпоративного шаблона</text><text class="t3" x="22" y="252">оригинал остаётся</text><text class="t3" x="22" y="265">вложением к статье</text>
- <rect class="bx g" x="10" y="294" width="176" height="96" rx="8"/><text class="t1" x="22" y="316">Шаблоны АВК</text><text class="t2" x="22" y="334">MD-шаблоны разделов:</text><text class="t2" x="22" y="349">регламент, РД, паспорт,</text><text class="t2" x="22" y="364">протокол, ТЗ</text>
- <path class="ln" d="M98 126V142" marker-end="url(#ar3)"/><path class="ln d" d="M98 294V278" marker-end="url(#ar3)"/>
- <rect x="206" y="30" width="490" height="440" rx="10" fill="#FFFFFF" stroke="#343A7E" stroke-width="1.4"/>
- <rect class="bx p" x="222" y="46" width="220" height="196" rx="8"/><text class="t1" x="234" y="68">Проекты «Регламенты»</text><text class="t2" x="234" y="88">дерево статей и разделов</text><text class="t2" x="234" y="104">статья = MD-блоки + вложения</text><text class="t2" x="234" y="120">каждое сохранение = версия</text><text class="t2" x="234" y="136">публикация, архив, перенос</text><text class="t2" x="234" y="152">роли проекта, матрица прав</text><text class="t2" x="234" y="168">поиск в проекте (SCR-REG-03)</text><text class="t3" x="234" y="192">ENT-REG-1 Проект → ENT-REG-2</text><text class="t3" x="234" y="205">Статья → ENT-REG-3 Версия</text><text class="t3" x="234" y="226">пример: «Техдокументация»</text>
- <rect class="bx p" x="458" y="46" width="222" height="196" rx="8"/><text class="t1" x="470" y="68">Пространство БП bp:{id}</text><text class="t2" x="470" y="88">одно на процесс, создаёт BFF</text><text class="t2" x="470" y="104">узел ЭБП node:{id} повторяет</text><text class="t2" x="470" y="120">цепочку экземпляров</text><text class="t2" x="470" y="136">раздел документа =</text><text class="t2" x="470" y="152">вики-переменная экземпляра</text><text class="t2" x="470" y="168">условие показа по типу</text><text class="t3" x="470" y="192">ENT-REG-5 → ENT-REG-6 →</text><text class="t3" x="470" y="205">ENT-REG-7 Раздел → ENT-REG-8</text><text class="t3" x="470" y="226">роль процесса «Смотрит вики»</text>
- <rect class="bx s" x="222" y="258" width="458" height="118" rx="8"/><text class="t1" x="234" y="280">Процесс «Артефакт» и Досье ЭБП</text><text class="t2" x="234" y="300">документ = экземпляр процесса «Артефакт» (ENT-REG-11): тип, категория,</text><text class="t2" x="234" y="316">владелец и проверяющий, этапы Черновик → На проверке → Утверждён → Устарел</text><text class="t2" x="234" y="332">Досье (ENT-REG-12) группирует артефакты в карточке ЭБП, шлюз К1…К5</text><text class="t2" x="234" y="348">пропускает этап только при утверждённых обязательных документах</text><text class="t3" x="234" y="367">SCR-REG-14 Досье · SCR-REG-15 Создание по шаблону · SCR-REG-10 Исполнить</text>
- <rect class="bx m" x="222" y="392" width="458" height="64" rx="8"/><text class="t1" x="234" y="414">W1 System Wiki: канон модели BP и семантика</text><text class="t2" x="234" y="432">термины, типы процессов и переменных, по которым Импорт и Поиск</text><text class="t2" x="234" y="447">понимают документы (Semantic API)</text>
- <path class="ln" d="M186 210H218" marker-end="url(#ar3)"/>
- <rect class="bx" x="716" y="30" width="176" height="92" rx="8"/><text class="t1" x="728" y="52">Этап БП</text><text class="t2" x="728" y="70">форма «Исполнить»</text><text class="t2" x="728" y="85">проверяет заполненность</text><text class="t2" x="728" y="100">разделов документа</text>
- <rect class="bx" x="716" y="134" width="176" height="92" rx="8"/><text class="t1" x="728" y="156">Досье ЭБП</text><text class="t2" x="728" y="174">группы артефактов,</text><text class="t2" x="728" y="189">статусы, шлюз,</text><text class="t2" x="728" y="204">«Создать артефакт»</text>
- <rect class="bx" x="716" y="238" width="176" height="92" rx="8"/><text class="t1" x="728" y="260">Глобальный поиск</text><text class="t2" x="728" y="278">статьи и разделы</text><text class="t2" x="728" y="293">в общей выдаче,</text><text class="t2" x="728" y="308">цитата блока</text>
- <rect class="bx m" x="716" y="342" width="176" height="92" rx="8"/><text class="t1" x="728" y="364">Magic Pad</text><text class="t2" x="728" y="382">ответ по документу</text><text class="t2" x="728" y="397">с цитатой версии</text><text class="t2" x="728" y="412">и блока</text>
- <path class="ln" d="M696 76H712" marker-end="url(#ar3)"/><path class="ln" d="M696 180H712" marker-end="url(#ar3)"/><path class="ln" d="M696 284H712" marker-end="url(#ar3)"/><path class="ln" d="M696 388H712" marker-end="url(#ar3)"/>
- <rect x="10" y="486" width="882" height="44" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="504"><tspan font-weight="600" fill="#343A7E">Отличие от папки СЭД:</tspan> документ в BP имеет владельца, этап, проверяющего и шлюз; он наследуется в связанные процессы</text><text class="t2" x="22" y="520">и управляет движением экземпляра. Папка архива хранит файл, артефакт BP управляет работой.</text>
-</svg>
-   </div>
-   <div class="facts">
-    <div class="fact"><h5><span class="nm">1</span>Распознавание в корпоративный формат</h5><p>Входящий DOCX, PDF или скан проходит тот же OCR-контур, что и импорт, и раскладывается в MD-разделы корпоративного шаблона АВК: заголовки, таблицы параметров, реквизиты. Оригинал хранится вложением, извлечённые метаданные становятся полями.</p></div>
-    <div class="fact"><h5><span class="nm">2</span>Строгая версионность и цитата</h5><p>Каждое сохранение раздела создаёт новую версию с автором и временем. Поиск и Magic Pad цитируют конкретную версию и блок, ссылка открывает то же место документа.</p></div>
-    <div class="fact"><h5><span class="nm">3</span>Документ как управляемый артефакт</h5><p>Процесс «Артефакт» несёт виды документов, условие показа оставляет на экране разделы своего вида, проверяющий утверждает документ, шлюз этапа ЭБП пропускает дальше только при утверждённых обязательных артефактах.</p></div>
-    <div class="fact"><h5><span class="nm">4</span>Права из процесса</h5><p>Пространство БП создаётся одно на процесс, читать разделы может роль с действием «Смотрит вики». Права Вики, процессов и поиска одни и те же.</p></div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- 8. Вики: стенд -->
-<section class="slide" data-title="Стенд: Вики и Артефакты" data-short="Стенд Вики" data-stand="1">
- <div class="sl-in">
-  <div class="cta-row"><div><div class="kicker">Блок 3 · Живой стенд</div><h2 class="ttl">Корпоративная Вики АВК: библиотека документов и Досье экземпляра БП</h2></div>
-   <div class="seg" id="wikiMode"><button data-m="lib" class="on">Библиотека документов</button><button data-m="dos">Досье ЭБП</button></div></div>
-  <div class="stand" id="wikiStand"></div>
- </div>
-</section>
-<!-- 9. Сквозной сценарий -->
-<section class="slide" data-title="Сквозной сценарий АВК" data-short="Сквозной сценарий">
+<!-- 2. Сквозной сценарий -->
+<section class="slide" data-id="e2e" data-title="Сквозной сценарий АВК" data-short="Сквозной сценарий">
  <div class="sl-in">
   <div class="cta-row"><div><div class="kicker">End-to-End Architecture · кейс «Документы качества продукции»</div><h2 class="ttl">Паспорт качества катализатора: от скана до отгрузки и оплаты в одном контуре</h2></div>
    <div class="row"><button class="btn out" id="e2eReset">Сбросить</button><button class="btn pri" id="e2ePlay">▶ Проиграть сценарий</button></div></div>
   <div class="svgbox" style="padding:8px 10px">
-<svg class="dg e2e-svg" viewBox="0 0 1000 400" style="max-height:calc(100vh - 370px);min-height:300px" role="img" aria-label="Сквозной сценарий">
+<svg class="dg e2e-svg" viewBox="0 0 1000 400" style="max-height:calc(100vh - 290px);min-height:300px" role="img" aria-label="Сквозной сценарий">
  <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
  <rect x="150" y="8" width="842" height="384" rx="14" fill="#F6F8FE" stroke="#343A7E" stroke-dasharray="6 4"/>
  <text class="cap" x="166" y="28" style="fill:#343A7E">ЗАКРЫТЫЙ КОНТУР АО «АВК» · BusinessPad: BFF · ACL · object storage · OCR · модели · Langfuse</text>
@@ -598,18 +414,201 @@ ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(
 </svg>
   </div>
   <div class="paper bd stepcap" id="e2eCap" style="padding:10px 14px;font-size:13px"><b>Нажмите «Проиграть сценарий»</b> или кликните на шаг схемы. Тот же путь работает для кейса «Архив СЗК»: скан проекта реконструкции → ИИ Импорт → Артефакт в досье проекта модернизации → статья в пространстве «Самарский завод катализаторов» → поиск по рукописным пометкам и формулам.</div>
+ </div>
+</section>
+
+<!-- 3. Покрытие задач -->
+<section class="slide" data-id="coverage" data-title="Покрытие задач АО «АВК»" data-short="Задачи АВК">
+ <div class="sl-in">
+  <div><div class="kicker">Карта возможностей</div><h2 class="ttl">Покрытие задач АО «АВК» возможностями BusinessPad</h2></div>
+  <table class="mx">
+   <thead><tr><th>Задача / функция</th><th style="width:31%">Как реализовано в BusinessPad</th><th style="width:28%">Техническая основа</th><th>Эффект для АВК</th></tr></thead>
+   <tbody>
+    <tr><td>Единая платформа</td><td class="bp">Поиск, Вики, ИИ Импорт и BPM-движок экземпляров БП работают в одной системе BP3.</td><td>Общая модель данных, единый шлюз BFF, канон модели W1.</td><td>Нет двойного ввода и расхождения статусов между системами.</td></tr>
+    <tr><td>Охват поиска</td><td class="bp">Все сущности: ЭБП (Сделки, Тендеры, ФО, Договоры, Закупки), справочники (Контрагенты, Товары, Сотрудники), файлы, статьи и Артефакты Вики.</td><td>Операционный индекс, граф связей, OCR-текст файлов, чанки Вики.</td><td>Запрос «КТ-14» сразу отдаёт сделку, тендер, паспорт, товар и регламент.</td></tr>
+    <tr><td>Поиск по реквизитам и содержимому</td><td class="bp">Номера, коды, ИНН, подписи справочников и текст внутри PDF, сканов, DOCX; бейдж «Найдено по» у каждого хита.</td><td>BM25 с морфологией, векторный kNN, обход графа, слияние RRF и rerank.</td><td>Видно, почему объект найден; клик ведёт в живой контекст.</td></tr>
+    <tr><td>ИИ Импорт: инициация ЭБП</td><td class="bp">Файл порождает Сделку, ФО, Тендер, Закупку, Мат поток или Артефакт на нужном этапе, со связью с родителем.</td><td>OCR/VLM → тип → JSON по схеме инициации → HITL → создание через BFF.</td><td>Файл сразу становится работой, а не записью в реестре.</td></tr>
+    <tr><td>Сопоставление со справочниками</td><td class="bp">ИНН и КПП, ОКПД2, смысл позиции, ФО этой сделки; уровни «Полное / Частичное / Нет».</td><td>Entity Resolution через BFF, двойная уверенность, порог 70 %.</td><td>Нет дублей контрагентов и товаров, недостающее создаётся мастером.</td></tr>
+    <tr><td>Вики и Артефакты</td><td class="bp">Пространства, шаблоны, MD-разделы с версиями и вложениями; Артефакт с этапами и шлюзом в Досье ЭБП.</td><td>Tenant Knowledge Hub W2, вики-переменные экземпляра, процесс «Артефакт».</td><td>Регламент и паспорт качества управляют этапом процесса.</td></tr>
+    <tr><td>Права доступа</td><td class="bp">Одна ролевая модель для процессов, справочников, Вики и поиска.</td><td>ACL роли внутри запроса к индексу, роль «Смотрит вики».</td><td>Недоступное не попадает ни в выдачу, ни в ответ ИИ.</td></tr>
+    <tr><td>Закрытый контур</td><td class="bp">Хранилище, OCR, индексы, модели и трассы разворачиваются в контуре заказчика.</td><td>BFF-шлюз, S3-совместимое хранилище, Langfuse, экспорт только в контуре BP.</td><td>Данные АВК не покидают периметр компании.</td></tr>
+   </tbody>
+  </table>
   <div class="grid3">
-   <div class="fact"><h5>Кейс ЭЛАР 1 · Техдокументация на оборудование</h5><p>В BP: РД и чертежи по локализации импортного оборудования становятся артефактами Закупки «Локализация насоса НД-160», регламент локализации живёт в Вики, поиск находит документ по номеру чертежа и по тексту РД.</p></div>
-   <div class="fact"><h5>Кейс ЭЛАР 2 · Архив Самарского завода катализаторов</h5><p>В BP: архив с 1998 года загружается пакетно через ИИ Импорт в пространство СЗК, проекты модернизации ведутся как ЭБП с досье и шлюзами, история реконструкций доступна поиску и Magic Pad с цитатой.</p></div>
-   <div class="fact"><h5>Кейс ЭЛАР 3 · Документы качества продукции</h5><p>В BP: паспорта, сертификаты и протоколы испытаний катализаторов, присадок и реагентов не просто хранятся, а являются условием отгрузки по сделке и автоматически привязываются к товару и партии.</p></div>
+   <div class="fact"><h5>Кейс АВК 1 · Техдокументация на оборудование</h5><p>РД и чертежи по локализации импортного оборудования становятся артефактами Закупки «Локализация насоса НД-160», регламент локализации живёт в Вики, поиск находит документ по номеру чертежа и по тексту РД.</p></div>
+   <div class="fact"><h5>Кейс АВК 2 · Архив Самарского завода катализаторов</h5><p>Архив с 1998 года загружается пакетно через ИИ Импорт в пространство СЗК, проекты модернизации ведутся как ЭБП с досье и шлюзами, история реконструкций доступна поиску и Magic Pad с цитатой.</p></div>
+   <div class="fact"><h5>Кейс АВК 3 · Документы качества продукции</h5><p>Паспорта, сертификаты и протоколы испытаний катализаторов, присадок и реагентов являются условием отгрузки по сделке и автоматически привязываются к товару и партии.</p></div>
+  </div>
+ </div>
+</section>
+<!-- 3. Поиск: архитектура -->
+<section class="slide" data-id="search-arch" data-title="Глобальный поиск: архитектура" data-short="Поиск">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 1 · Глобальный поиск BP · технология</div><h2 class="ttl">Один поисковый конвейер по всем объектам платформы</h2></div><button class="btn pri" data-go="search-stand">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="2 6 898 728" role="img" aria-label="Архитектура Глобального поиска BP">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
+ <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
+ <text class="cap" x="12" y="24.7">ИСТОЧНИКИ BP3</text><text class="cap" x="232" y="24.7">ИНДЕКСАЦИЯ ПО СОБЫТИЮ</text><text class="cap" x="478" y="24.7">ЗАПРОС · МС ПОИСКА ЗА BFF</text><text class="cap" x="748" y="24.7">ВЫДАЧА</text>
+ <!-- sources -->
+ <g><rect class="bx p" x="10" y="41.1" width="190" height="142.5" rx="8"/><text class="t1" x="22" y="71.3">Экземпляры БП</text><text class="t2" x="22" y="95.9">Сделки, Тендеры, ФО,</text><text class="t2" x="22" y="116.5">Договоры, Закупки, Мат поток</text><text class="t3" x="22" y="142.5">номер, этап, статус,</text><text class="t3" x="22" y="161.7">переменные, объекты учёта</text></g>
+ <g><rect class="bx p" x="10" y="200.1" width="190" height="142.5" rx="8"/><text class="t1" x="22" y="230.2">Справочники</text><text class="t2" x="22" y="254.9">Контрагенты, Товары,</text><text class="t2" x="22" y="275.4">Сотрудники, Подразделения</text><text class="t3" x="22" y="301.5">ИНН/КПП, ОКПД2, ТУ,</text><text class="t3" x="22" y="320.7">подписи вместо id</text></g>
+ <g><rect class="bx p" x="10" y="359" width="190" height="142.5" rx="8"/><text class="t1" x="22" y="389.2">Файлы и вложения</text><text class="t2" x="22" y="413.9">PDF, DOCX, XLSX, сканы TIFF</text><text class="t2" x="22" y="434.4">чертежи, выписки, паспорта</text><text class="t3" x="22" y="460.4">File Manager,</text><text class="t3" x="22" y="479.6">object storage S3-совместимое</text></g>
+ <g><rect class="bx p" x="10" y="518" width="190" height="142.5" rx="8"/><text class="t1" x="22" y="548.1">Вики W2 и Артефакты</text><text class="t2" x="22" y="572.8">Пространства, статьи,</text><text class="t2" x="22" y="593.4">разделы документов ЭБП</text><text class="t3" x="22" y="619.4">MD-блоки, версии,</text><text class="t3" x="22" y="638.6">вложения, Досье</text></g>
+ <!-- indexing -->
+ <g><rect class="bx" x="230" y="41.1" width="220" height="142.5" rx="8"/><text class="t1" x="242" y="71.3">Операционный индекс</text><text class="t2" x="242" y="95.9">атрибуты и подписи сущностей:</text><text class="t2" x="242" y="116.5">№, код, ИНН, тип, пресет, этап</text><text class="t3" x="242" y="142.5">событие изменения ЭБП →</text><text class="t3" x="242" y="161.7">переиндексация за минуту</text></g>
+ <g><rect class="bx" x="230" y="200.1" width="220" height="142.5" rx="8"/><text class="t1" x="242" y="230.2">Граф связей</text><text class="t2" x="242" y="254.9">документ ↔ контрагент ↔</text><text class="t2" x="242" y="275.4">экземпляр ↔ этап ↔ статья</text><text class="t3" x="242" y="301.5">проваливание в экземпляр-</text><text class="t3" x="242" y="320.7">ребёнка по объекту учёта</text></g>
+ <g><rect class="bx" x="230" y="359" width="220" height="142.5" rx="8"/><text class="t1" x="242" y="389.2">OCR и парсинг → sidecar</text><text class="t2" x="242" y="413.9">текст, layout, таблицы, формулы</text><text class="t2" x="242" y="434.4">в .bpmd рядом с файлом</text><text class="t3" x="242" y="460.4">один OCR-контур для поиска</text><text class="t3" x="242" y="479.6">и импорта (AI-ADR-00)</text></g>
+ <g><rect class="bx" x="230" y="518" width="220" height="142.5" rx="8"/><text class="t1" x="242" y="548.1">Чанки + embeddings</text><text class="t2" x="242" y="572.8">разделы Вики и текст файлов</text><text class="t2" x="242" y="593.4">векторная БД отдельно от S3</text><text class="t3" x="242" y="619.4">санитизация чанков против</text><text class="t3" x="242" y="638.6">prompt injection</text></g>
+ <line class="ln" x1="200" y1="112.4" x2="228" y2="112.4" marker-end="url(#ar)"/><line class="ln" x1="200" y1="271.3" x2="228" y2="271.3" marker-end="url(#ar)"/><line class="ln" x1="200" y1="430.3" x2="228" y2="430.3" marker-end="url(#ar)"/><line class="ln" x1="200" y1="589.3" x2="228" y2="589.3" marker-end="url(#ar)"/>
+ <path class="ln d" d="M200 150.7C215 191.9 215 233 228 246.7" marker-end="url(#ar)"/><path class="ln d" d="M200 309.7C214 293.3 214 293.3 228 287.8"/>
+ <!-- query engine -->
+ <rect class="bx s" x="476" y="41.1" width="244" height="619.4" rx="10"/>
+ <g font-size="11">
+  <rect class="bx" x="488" y="60.3" width="220" height="54.8" rx="6"/><text class="t1" x="498" y="83.6" style="font-size:12px">1 · Контекст BFF</text><text class="t3" x="498" y="104.1">tenant_id, role, screen_id, entity_id</text>
+  <rect class="bx" x="488" y="126.1" width="220" height="54.8" rx="6"/><text class="t1" x="498" y="149.4" style="font-size:12px">2 · Разбор запроса</text><text class="t3" x="498" y="169.9">морфология, коды и номера, ИНН, даты</text>
+  <rect class="bx p" x="488" y="191.9" width="106" height="71.3" rx="6"/><text class="t1" x="496" y="216.5" style="font-size:11.5px">3a · BM25</text><text class="t3" x="496" y="235.7">лексика +</text><text class="t3" x="496" y="252.1">морфология</text>
+  <rect class="bx m" x="602" y="191.9" width="106" height="71.3" rx="6"/><text class="t1" x="610" y="216.5" style="font-size:11.5px">3b · kNN</text><text class="t3" x="610" y="235.7">семантика</text><text class="t3" x="610" y="252.1">по чанкам</text>
+  <rect class="bx p" x="488" y="274.1" width="220" height="54.8" rx="6"/><text class="t1" x="498" y="297.4" style="font-size:12px">3c · Обход графа</text><text class="t3" x="498" y="317.9">документ → экземпляр → контрагент</text>
+  <rect class="bx" x="488" y="339.9" width="220" height="65.8" rx="6" style="stroke:#F32A16;stroke-width:1.4"/><text class="t1" x="498" y="364.5" style="font-size:12px">4 · ACL-фильтр роли</text><text class="t3" x="498" y="385.1">внутри запроса к индексу,</text><text class="t3" x="498" y="400.1">до ранжирования и LLM</text>
+  <rect class="bx" x="488" y="416.6" width="220" height="54.8" rx="6"/><text class="t1" x="498" y="439.9" style="font-size:12px">5 · Слияние RRF + rerank</text><text class="t3" x="498" y="460.4">вес реквизита выше вхождения в текст</text>
+  <rect class="bx" x="488" y="482.4" width="220" height="54.8" rx="6"/><text class="t1" x="498" y="505.7" style="font-size:12px">6 · Цитата и подсветка</text><text class="t3" x="498" y="526.2">сниппет из sidecar или блока Вики</text>
+  <rect class="bx" x="488" y="548.1" width="220" height="95.9" rx="6"/><text class="t1" x="498" y="571.4" style="font-size:12px">7 · Объяснение совпадения</text><text class="t3" x="498" y="592">«Найдено по»: системному названию,</text><text class="t3" x="498" y="609.8">реквизиту, тексту файла, статье Вики,</text><text class="t3" x="498" y="627.6">семантической близости</text>
+ </g>
+ <path class="ln" d="M450 112.4H470" marker-end="url(#ar)"/><path class="ln" d="M450 271.3H470" marker-end="url(#ar)"/><path class="ln" d="M450 430.3H470" marker-end="url(#ar)"/><path class="ln" d="M450 589.3H470" marker-end="url(#ar)"/>
+ <!-- output -->
+ <g><rect class="bx p" x="746" y="41.1" width="146" height="254.9" rx="8"/><text class="t1" x="756" y="71.3" style="font-size:12.6px">Расширенный поиск</text><text class="t2" x="756" y="98.7">категории + «Все»</text><text class="t2" x="756" y="120.6">таблица с цитатой</text><text class="t2" x="756" y="142.5">и подсветкой</text><text class="t2" x="756" y="175.4">deep link в карточку</text><text class="t2" x="756" y="197.3">и в экземпляр БП</text><text class="t3" x="756" y="230.2">«матрёшка»: документ →</text><text class="t3" x="756" y="248">сделка → контрагент</text><text class="t3" x="756" y="274.1">экспресс-меню из шапки</text></g>
+ <g><rect class="bx m" x="746" y="312.4" width="146" height="153.5" rx="8"/><text class="t1" x="756" y="342.6">Magic Pad</text><text class="t2" x="756" y="370">ответ «как сделать»</text><text class="t2" x="756" y="391.9">с цитатой версии</text><text class="t2" x="756" y="413.9">и блока Вики</text><text class="t3" x="756" y="444">только из разрешённого</text></g>
+ <g><rect class="bx g" x="746" y="482.4" width="146" height="178.1" rx="8"/><text class="t1" x="756" y="512.5">Наблюдаемость</text><text class="t2" x="756" y="539.9">Langfuse:</text><text class="t2" x="756" y="561.9">search_query_id,</text><text class="t2" x="756" y="583.8">hit_count, graph_path…</text><text class="t3" x="756" y="613.9">эталонный набор</text><text class="t3" x="756" y="633.1">EVAL-10 на регресс</text></g>
+ <path class="ln s" d="M720 164.4H742" marker-end="url(#ars)"/><path class="ln s" d="M720 389.2H742" marker-end="url(#ars)"/><path class="ln s d" d="M720 575.6H742" marker-end="url(#ars)"/>
+ <rect x="10" y="679.7" width="882" height="46.6" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="708.5"><tspan font-weight="600" fill="#343A7E">Закрытый контур:</tspan> индекс, OCR, векторная БД, модели и трассы в контуре заказчика; фронт ходит только в BFF, BFF проксирует в МС поиска.</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Два слоя совпадений в одном запросе</h5><p><b>Системный:</b> номер извещения, код продукта КТ-14, ИНН, название экземпляра, подписи справочников и объектов учёта. <b>Содержательный:</b> текст внутри PDF, скана, DOCX и XLSX и разделы статей Вики. У каждого хита бейдж «Найдено по».</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Гибридное ранжирование</h5><p>BM25 с русской морфологией (падежи, числа) для точных реквизитов, векторный kNN по чанкам для смысла запроса, обход графа связей для «соседей». Слияние RRF, затем rerank: совпадение в реквизите весит больше, чем вхождение в текст.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Права до ранжирования, а не после</h5><p>BFF передаёт роль и тенант в МС поиска, фильтр применяется внутри запроса к индексу. Скрытый документ не всплывает ни в выдаче, ни в счётчиках категорий, ни в контексте LLM Magic Pad.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Переход в живой бизнес-контекст</h5><p>Клик по хиту открывает карточку объекта и его экземпляр процесса (этап, ответственный, связанные ФО), а не файл в папке. Новый ЭБП из ИИ Импорта и новая версия статьи попадают в индекс по событию.</p></div>
+   </div>
   </div>
  </div>
 </section>
 
+<!-- 4. Поиск: стенд -->
+<section class="slide" data-id="search-stand" data-title="Стенд: Глобальный поиск" data-short="Стенд Поиска" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 1 · Живой стенд</div><h2 class="ttl">Глобальный поиск BP: все сущности, реквизиты и содержимое</h2></div>
+   <div class="row sm mut" style="gap:10px"><span class="why sys">системное название / реквизит</span><span class="why txt">текст файла</span><span class="why wiki">статья Вики</span><span class="why sem">смысл запроса</span></div></div>
+  <div class="stand" id="searchStand"></div>
+ </div>
+</section>
+<!-- 5. Импорт: архитектура -->
+<section class="slide" data-id="import-arch" data-title="ИИ Импорт: архитектура" data-short="ИИ Импорт">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 2 · Инициация экземпляров БП через ИИ Импорт · технология</div><h2 class="ttl">Конвейер «файл → экземпляр БП»: один механизм, разные типы процессов</h2></div><button class="btn pri" data-go="import-stand">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="2 30 896 704" role="img" aria-label="Конвейер ИИ Импорта">
+ <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker><marker id="ar2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
+ <g>
+  <rect class="bx p" x="10" y="38.4" width="200" height="161.7" rx="8"/><text class="t1" x="22" y="68.5">1 · Ingestion</text><text class="t2" x="22" y="93.2">вкладка «Документы» ЭБП,</text><text class="t2" x="22" y="113.7">Magic Pad, почта BP3, этап БП,</text><text class="t2" x="22" y="134.3">API площадок и банка</text><text class="t3" x="22" y="161.7">пустой объект + file_id,</text><text class="t3" x="22" y="179.5">загрузка по ссылке BFF в S3</text>
+  <rect class="bx p" x="236" y="38.4" width="200" height="161.7" rx="8"/><text class="t1" x="248" y="68.5">2 · OCR · Layout · VLM</text><text class="t2" x="248" y="93.2">текст, таблицы, печати,</text><text class="t2" x="248" y="113.7">рукописные пометки, формулы,</text><text class="t2" x="248" y="134.3">сборка многостраничных</text><text class="t3" x="248" y="161.7">sidecar .bpmd, один OCR-</text><text class="t3" x="248" y="179.5">контур с поиском</text>
+  <rect class="bx p" x="462" y="38.4" width="200" height="161.7" rx="8"/><text class="t1" x="474" y="68.5">3 · Классификация типа</text><text class="t2" x="474" y="93.2">сначала тип, потом поля</text><text class="t2" x="474" y="113.7">(Type before fields),</text><text class="t2" x="474" y="134.3">тип процесса из контекста</text><text class="t3" x="474" y="161.7">договор → агент AI-06,</text><text class="t3" x="474" y="179.5">тендер → профиль «Тендер»</text>
+  <rect class="bx p" x="688" y="38.4" width="202" height="161.7" rx="8"/><text class="t1" x="700" y="68.5">4 · Structured Extraction</text><text class="t2" x="700" y="93.2">JSON по схеме параметров</text><text class="t2" x="700" y="113.7">инициации процесса + MD-</text><text class="t2" x="700" y="134.3">описание документа</text><text class="t3" x="700" y="161.7">Variables API и Semantic</text><text class="t3" x="700" y="179.5">API канона W1</text>
+  <path class="ln" d="M210 119.2H232" marker-end="url(#ar2)"/><path class="ln" d="M436 119.2H458" marker-end="url(#ar2)"/><path class="ln" d="M662 119.2H684" marker-end="url(#ar2)"/>
+  <path class="ln" d="M790 200.1V227.5" marker-end="url(#ar2)"/>
+  <rect class="bx" x="688" y="233" width="202" height="161.7" rx="8"/><text class="t1" x="700" y="263.1">5 · Entity Resolution</text><text class="t2" x="700" y="287.8">ИНН и КПП точно, ОКПД2,</text><text class="t2" x="700" y="308.3">смысл позиции, договор,</text><text class="t2" x="700" y="328.9">ФО сделки по объекту учёта</text><text class="t3" x="700" y="356.3">справочник не грузится в LLM:</text><text class="t3" x="700" y="374.1">резолв через BFF по именам</text>
+  <rect class="bx" x="462" y="233" width="200" height="161.7" rx="8"/><text class="t1" x="474" y="263.1">6 · Confidence Scoring</text><text class="t2" x="474" y="287.8">двойная уверенность:</text><text class="t2" x="474" y="308.3">тип документа + поле</text><text class="t2" x="474" y="328.9">«Полное / Частичное / Нет»</text><text class="t3" x="474" y="356.3">ниже 70 % → вкладка</text><text class="t3" x="474" y="374.1">«Требуют внимания»</text>
+  <rect class="bx s" x="236" y="233" width="200" height="161.7" rx="8"/><text class="t1" x="248" y="263.1">7 · Human-in-the-Loop</text><text class="t2" x="248" y="287.8">оверлей: документ слева,</text><text class="t2" x="248" y="308.3">поля справа, подсветка</text><text class="t2" x="248" y="328.9">источника в документе</text><text class="t3" x="248" y="356.3">«Добавить поле» с повторным</text><text class="t3" x="248" y="374.1">OCR по выделенному фрагменту</text>
+  <rect class="bx s" x="10" y="233" width="200" height="161.7" rx="8"/><text class="t1" x="22" y="263.1">8 · Инициация ЭБП</text><text class="t2" x="22" y="287.8">по параметрам инициации:</text><text class="t2" x="22" y="308.3">черновик или сразу этап 1/2/3</text><text class="t2" x="22" y="328.9">(Init by rules)</text><text class="t3" x="22" y="356.3">создание через BFF, связь</text><text class="t3" x="22" y="374.1">с родителем, автосценарии</text>
+  <path class="ln" d="M688 313.8H666" marker-end="url(#ar2)"/><path class="ln" d="M462 313.8H440" marker-end="url(#ar2)"/><path class="ln s" d="M236 313.8H214" marker-end="url(#ar2s)"/>
+ </g>
+ <text class="cap" x="12" y="435.8">ОДИН МЕХАНИЗМ · РАЗНЫЕ ТИПЫ ЭКЗЕМПЛЯРОВ БП</text>
+ <path class="ln s" d="M110 394.7V452.2" marker-end="url(#ar2s)"/>
+ <g>
+  <rect class="bx" x="10" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="20" y="487.9">Сделка</text><text class="t3" x="20" y="512.5">из тендера после</text><text class="t3" x="20" y="530.3">ревью условий лида</text><text class="t3" x="20" y="556.4">«Подтвердить»</text>
+  <rect class="bx" x="138" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="148" y="487.9">Финансовая</text><text class="t1" x="148" y="509.8">операция</text><text class="t3" x="148" y="534.4">счёт, строка</text><text class="t3" x="148" y="552.3">банковской выписки</text>
+  <rect class="bx" x="266" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="276" y="487.9">Тендер</text><text class="t3" x="276" y="512.5">извещение + ТЗ,</text><text class="t3" x="276" y="530.3">позиции, НМЦК,</text><text class="t3" x="276" y="548.1">обеспечение</text>
+  <rect class="bx" x="394" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="404" y="487.9">Закупка</text><text class="t3" x="404" y="512.5">спецификация,</text><text class="t3" x="404" y="530.3">счёт поставщика</text><text class="t3" x="404" y="548.1">(эталон EVAL-04-01)</text>
+  <rect class="bx" x="522" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="532" y="487.9">Договор</text><text class="t3" x="532" y="512.5">общий ingest,</text><text class="t3" x="532" y="530.3">сверка агентом</text><text class="t3" x="532" y="548.1">AI-06</text>
+  <rect class="bx" x="650" y="457.7" width="120" height="117.9" rx="8" style="stroke:#343A7E"/><text class="t1" x="660" y="487.9">Мат поток</text><text class="t3" x="660" y="512.5">товарная накладная,</text><text class="t3" x="660" y="530.3">приёмка товара,</text><text class="t3" x="660" y="548.1">новые товары</text>
+  <rect class="bx p" x="778" y="457.7" width="112" height="117.9" rx="8"/><text class="t1" x="788" y="487.9">Артефакт</text><text class="t3" x="788" y="512.5">паспорт качества,</text><text class="t3" x="788" y="530.3">РД, протокол →</text><text class="t3" x="788" y="548.1">Досье ЭБП + Вики</text>
+ </g>
+ <rect x="10" y="597.5" width="436" height="128.8" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/>
+ <text class="t1" x="22" y="627.6" style="fill:#343A7E">Analyze always</text><text class="t2" x="22" y="652.3">каждый загруженный файл даёт JSON + MD + запись в индексе</text><text class="t2" x="22" y="674.2">поиска и семантике Вики, даже если экземпляр не создаётся</text><text class="t3" x="22" y="704.4">Run / Chain / Draft: предсказуемый прогон, цепочка на ошибки,</text><text class="t3" x="22" y="720.8">изменение модели только через Настройщик</text>
+ <rect x="454" y="597.5" width="436" height="128.8" rx="8" fill="#FAFAFC" stroke="#D9DADF"/>
+ <text class="t1" x="466" y="627.6">Безопасная запись</text><text class="t2" x="466" y="652.3">mapper-микросервис не пишет в монолит: экземпляр создаёт</text><text class="t2" x="466" y="674.2">фронт ручками BP через BFF только после подтверждения</text><text class="t3" x="466" y="704.4">DAG атомарных шагов вместо «комбайна»; трасса Langfuse:</text><text class="t3" x="466" y="720.8">orchestrator_session_id + agent_id = AI-04</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Схема извлечения = модель процесса</h5><p>Поля берутся не из шаблона распознавания, а из параметров инициации конкретного процесса BP и MD-инструкций этапа и переменных. Поменяли процесс в Настройщике: импорт сразу извлекает новые поля.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Сопоставление с живыми справочниками</h5><p>ИНН и КПП подставляют контрагента точно, позиции сверяются с товарами по ОКПД2 и смыслу наименования, счёт привязывается к ФО именно этой сделки через переменную «объект учёта». Недостающий контрагент или товар создаётся следующим циклом мастера.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Человек проверяет только сомнительное</h5><p>Поля с уверенностью ниже порога уходят во вкладку «Требуют внимания» с подсветкой источника в документе. Остальное уже в «Распознано». Без обязательных полей создаётся только черновик, дальше движок не пускает.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Результат: экземпляр на полотне, а не запись в архиве</h5><p>Созданный ЭБП сразу стоит на нужном этапе BPM-полотна, связан с родителем (сделка, проект), запускает автосценарии (ФО к оплате, шлюз качества) и мгновенно находится Глобальным поиском.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6. Импорт: стенд -->
+<section class="slide" data-id="import-stand" data-title="Стенд: ИИ Импорт" data-short="Стенд Импорта" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 2 · Живой стенд</div><h2 class="ttl">ИИ Импорт: выберите входной файл АВК и создайте экземпляр БП</h2></div>
+   <div class="row sm mut" style="gap:8px"><span class="chip ok">Полное</span><span class="chip warn">Частичное</span><span class="chip err">Нет</span><span>уровень совпадения со справочником BP</span></div></div>
+  <div class="stand" id="importStand"></div>
+ </div>
+</section>
+
+<!-- 7. Вики: архитектура -->
+<section class="slide" data-id="wiki-arch" data-title="Вики и Артефакты: архитектура" data-short="Вики">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 3 · Корпоративная Вики BP и Артефакты · технология</div><h2 class="ttl">Единая библиотека документов в корпоративном формате, встроенная в процессы</h2></div><button class="btn pri" data-go="wiki-stand">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="2 6 896 728" role="img" aria-label="Архитектура Вики BP">
+ <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker></defs>
+ <text class="cap" x="12" y="24.7">ВХОД</text><text class="cap" x="214" y="24.7">TENANT KNOWLEDGE HUB · W2</text><text class="cap" x="716" y="24.7">ГДЕ РАБОТАЕТ</text>
+ <rect class="bx p" x="10" y="41.1" width="176" height="131.6" rx="8"/><text class="t1" x="22" y="71.3">Входящие документы</text><text class="t2" x="22" y="95.9">DOCX, PDF, сканы, XLSX</text><text class="t2" x="22" y="116.5">регламенты, РД, паспорта,</text><text class="t2" x="22" y="137">архив СЗК с 1998 года</text>
+ <rect class="bx s" x="10" y="200.1" width="176" height="175.4" rx="8"/><text class="t1" x="22" y="230.2">ИИ Импорт → MD</text><text class="t2" x="22" y="254.9">распознавание, структура</text><text class="t2" x="22" y="275.4">заголовков и таблиц,</text><text class="t2" x="22" y="296">раскладка по разделам</text><text class="t2" x="22" y="316.6">корпоративного шаблона</text><text class="t3" x="22" y="345.3">оригинал остаётся</text><text class="t3" x="22" y="363.1">вложением к статье</text>
+ <rect class="bx g" x="10" y="402.9" width="176" height="131.6" rx="8"/><text class="t1" x="22" y="433">Шаблоны АВК</text><text class="t2" x="22" y="457.7">MD-шаблоны разделов:</text><text class="t2" x="22" y="478.3">регламент, РД, паспорт,</text><text class="t2" x="22" y="498.8">протокол, ТЗ</text>
+ <path class="ln" d="M98 172.7V194.6" marker-end="url(#ar3)"/><path class="ln d" d="M98 402.9V381" marker-end="url(#ar3)"/>
+ <rect x="206" y="41.1" width="490" height="603" rx="10" fill="#FFFFFF" stroke="#343A7E" stroke-width="1.4"/>
+ <rect class="bx p" x="222" y="63" width="220" height="268.6" rx="8"/><text class="t1" x="234" y="93.2">Проекты «Регламенты»</text><text class="t2" x="234" y="120.6">дерево статей и разделов</text><text class="t2" x="234" y="142.5">статья = MD-блоки + вложения</text><text class="t2" x="234" y="164.4">каждое сохранение = версия</text><text class="t2" x="234" y="186.4">публикация, архив, перенос</text><text class="t2" x="234" y="208.3">роли проекта, матрица прав</text><text class="t2" x="234" y="230.2">поиск в проекте (SCR-REG-03)</text><text class="t3" x="234" y="263.1">ENT-REG-1 Проект → ENT-REG-2</text><text class="t3" x="234" y="280.9">Статья → ENT-REG-3 Версия</text><text class="t3" x="234" y="309.7">пример: «Техдокументация»</text>
+ <rect class="bx p" x="458" y="63" width="222" height="268.6" rx="8"/><text class="t1" x="470" y="93.2">Пространство БП bp:{id}</text><text class="t2" x="470" y="120.6">одно на процесс, создаёт BFF</text><text class="t2" x="470" y="142.5">узел ЭБП node:{id} повторяет</text><text class="t2" x="470" y="164.4">цепочку экземпляров</text><text class="t2" x="470" y="186.4">раздел документа =</text><text class="t2" x="470" y="208.3">вики-переменная экземпляра</text><text class="t2" x="470" y="230.2">условие показа по типу</text><text class="t3" x="470" y="263.1">ENT-REG-5 → ENT-REG-6 →</text><text class="t3" x="470" y="280.9">ENT-REG-7 Раздел → ENT-REG-8</text><text class="t3" x="470" y="309.7">роль процесса «Смотрит вики»</text>
+ <rect class="bx s" x="222" y="353.6" width="458" height="161.7" rx="8"/><text class="t1" x="234" y="383.7">Процесс «Артефакт» и Досье ЭБП</text><text class="t2" x="234" y="411.1">документ = экземпляр процесса «Артефакт» (ENT-REG-11): тип, категория,</text><text class="t2" x="234" y="433">владелец, проверяющий; этапы Черновик → Проверка → Утверждён → Устарел</text><text class="t2" x="234" y="455">Досье (ENT-REG-12) группирует артефакты в карточке ЭБП, шлюз К1…К5</text><text class="t2" x="234" y="476.9">пропускает этап только при утверждённых обязательных документах</text><text class="t3" x="234" y="502.9">SCR-REG-14 Досье · SCR-REG-15 Создание по шаблону · SCR-REG-10 Исполнить</text>
+ <rect class="bx m" x="222" y="537.2" width="458" height="87.7" rx="8"/><text class="t1" x="234" y="567.3">W1 System Wiki: канон модели BP и семантика</text><text class="t2" x="234" y="592">термины, типы процессов и переменных, по которым Импорт и Поиск</text><text class="t2" x="234" y="612.6">понимают документы (Semantic API)</text>
+ <path class="ln" d="M186 287.8H218" marker-end="url(#ar3)"/>
+ <rect class="bx" x="716" y="41.1" width="176" height="126.1" rx="8"/><text class="t1" x="728" y="71.3">Этап БП</text><text class="t2" x="728" y="95.9">форма «Исполнить»</text><text class="t2" x="728" y="116.5">проверяет заполненность</text><text class="t2" x="728" y="137">разделов документа</text>
+ <rect class="bx" x="716" y="183.6" width="176" height="126.1" rx="8"/><text class="t1" x="728" y="213.8">Досье ЭБП</text><text class="t2" x="728" y="238.4">группы артефактов,</text><text class="t2" x="728" y="259">статусы, шлюз,</text><text class="t2" x="728" y="279.6">«Создать артефакт»</text>
+ <rect class="bx" x="716" y="326.1" width="176" height="126.1" rx="8"/><text class="t1" x="728" y="356.3">Глобальный поиск</text><text class="t2" x="728" y="381">статьи и разделы</text><text class="t2" x="728" y="401.5">в общей выдаче,</text><text class="t2" x="728" y="422.1">цитата блока</text>
+ <rect class="bx m" x="716" y="468.7" width="176" height="126.1" rx="8"/><text class="t1" x="728" y="498.8">Magic Pad</text><text class="t2" x="728" y="523.5">ответ по документу</text><text class="t2" x="728" y="544">с цитатой версии</text><text class="t2" x="728" y="564.6">и блока</text>
+ <path class="ln" d="M696 104.1H712" marker-end="url(#ar3)"/><path class="ln" d="M696 246.7H712" marker-end="url(#ar3)"/><path class="ln" d="M696 389.2H712" marker-end="url(#ar3)"/><path class="ln" d="M696 531.7H712" marker-end="url(#ar3)"/>
+ <rect x="10" y="666" width="882" height="60.3" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="690.7"><tspan font-weight="600" fill="#343A7E">Отличие от папки СЭД:</tspan> документ в BP имеет владельца, этап, проверяющего и шлюз; он наследуется в связанные процессы</text><text class="t2" x="22" y="712.6">и управляет движением экземпляра. Папка архива хранит файл, артефакт BP управляет работой.</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Распознавание в корпоративный формат</h5><p>Входящий DOCX, PDF или скан проходит тот же OCR-контур, что и импорт, и раскладывается в MD-разделы корпоративного шаблона АВК: заголовки, таблицы параметров, реквизиты. Оригинал хранится вложением, извлечённые метаданные становятся полями.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Строгая версионность и цитата</h5><p>Каждое сохранение раздела создаёт новую версию с автором и временем. Поиск и Magic Pad цитируют конкретную версию и блок, ссылка открывает то же место документа.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Документ как управляемый артефакт</h5><p>Процесс «Артефакт» несёт виды документов, условие показа оставляет на экране разделы своего вида, проверяющий утверждает документ, шлюз этапа ЭБП пропускает дальше только при утверждённых обязательных артефактах.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Права из процесса</h5><p>Пространство БП создаётся одно на процесс, читать разделы может роль с действием «Смотрит вики». Права Вики, процессов и поиска одни и те же.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8. Вики: стенд -->
+<section class="slide" data-id="wiki-stand" data-title="Стенд: Вики и Артефакты" data-short="Стенд Вики" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 3 · Живой стенд</div><h2 class="ttl">Корпоративная Вики АВК: библиотека документов и Досье экземпляра БП</h2></div>
+   <div class="seg" id="wikiMode"><button data-m="lib" class="on">Библиотека документов</button><button data-m="dos">Досье ЭБП</button></div></div>
+  <div class="stand" id="wikiStand"></div>
+ </div>
+</section>
 <!-- 10. Итог -->
-<section class="slide" data-title="Итог" data-short="Итог">
+<section class="slide" data-id="final" data-title="Итог" data-short="Итог">
  <div class="sl-in" style="justify-content:center">
-  <div><div class="kicker">Итог для руководства АО «АВК»</div><h2 class="ttl">Почему BusinessPad, а не отдельный электронный архив</h2></div>
+  <div><div class="kicker">Итог для руководства АО «АВК»</div><h2 class="ttl">Почему BusinessPad: документы, знания и процессы в одном контуре</h2></div>
   <div class="grid5">
    <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></div><h5>Нет зоопарка систем</h5><p>Архив, поточная обработка, СЭД и учёт не нужно связывать мостами: Поиск, Вики, ИИ Импорт и BPM работают на одной модели данных BP3.</p></div>
    <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div><h5>Нет двойного ввода</h5><p>Распознанные поля сразу становятся параметрами инициации Сделки, ФО, Тендера, Закупки или Артефакта, с проверкой человеком только сомнительных полей.</p></div>
@@ -618,15 +617,15 @@ ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(
    <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg></div><h5>Готовность к закрытому контуру</h5><p>Хранилище, OCR, индексы, модели и трассы разворачиваются в контуре АВК, фронт ходит только через BFF, интеграции и экспорт остаются в контуре BP.</p></div>
   </div>
   <div class="grid2">
-   <div class="paper bd"><div class="b6" style="margin-bottom:8px">Что показать АВК на следующей встрече</div>
+   <div class="paper bd"><div class="b6" style="margin-bottom:8px">Демо, которое можем подтвердить</div>
     <ul class="dots" style="font-size:13px;color:var(--g8)">
-     <li><b>Глобальный поиск</b> на данных стенда АВК: «КТ-14», номер извещения тендера, ИНН покупателя, фраза из паспорта качества</li>
-     <li><b>ИИ Импорт</b> реальных файлов АВК: тендерная документация → Тендер → Сделка, банковская выписка → разнесение по ФО, паспорт качества → Артефакт</li>
+     <li><b>Глобальный поиск</b> на стенде BP: «КТ-14», номер извещения тендера, ИНН покупателя, фраза из паспорта качества</li>
+     <li><b>ИИ Импорт</b> файлов АВК: тендерная документация → Тендер → Сделка, банковская выписка → разнесение по ФО, паспорт качества → Артефакт</li>
      <li><b>Вики и Досье</b>: регламент входного контроля в корпоративном шаблоне и шлюз «Отгрузка», который не пускает сделку без утверждённого паспорта</li>
     </ul></div>
    <div class="paper bd" style="background:linear-gradient(180deg,#fff,var(--v2))"><div class="b6" style="margin-bottom:8px">Позиция в одном абзаце</div>
-    <p style="margin:0;font-size:14px;line-height:1.5">ЭЛАР хорошо хранит документы. BusinessPad заставляет документы работать: файл рождает экземпляр процесса, знание управляет этапом, а поиск видит всю компанию сразу, с учётом прав. Если АВК нужно холодное хранение на десятилетия, оно остаётся отдельным слоем, а рабочий контур документов и процессов живёт в BusinessPad.</p>
-    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-go="3">Повторить стенд Поиска</button><button class="btn out" data-go="5">Стенд Импорта</button><button class="btn out" data-go="7">Стенд Вики</button></div></div>
+    <p style="margin:0;font-size:14px;line-height:1.5">BusinessPad заставляет документы работать: файл рождает экземпляр процесса, знание управляет этапом, а поиск видит всю компанию сразу, с учётом прав. Паспорт качества, тендер, банковская выписка или чертёж из архива СЗК за одну операцию ИИ Импорта попадают в процесс, в Вики и в поиск, и всё это в закрытом контуре АВК.</p>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-go="search-stand">Повторить стенд Поиска</button><button class="btn out" data-go="import-stand">Стенд Импорта</button><button class="btn out" data-go="wiki-stand">Стенд Вики</button></div></div>
   </div>
   <div class="sm mut">Демо-данные стендов условные и подготовлены для показа. Источники BP: спецификации AI-10 «ИИ Поиск», AI-04 «Документооборот / Импорт», AI-01 «Семантика и Wiki», AI-ADR-00/04/10, аналитика Wiki Hub 03 «Регламенты и проекты» (SCR-REG-01, 03, 06, 10, 14, 15), макеты ИИ Импорта и Поиска BP-CPQ-AI, прототипы «Тендеры» и «Выписка».</div>
  </div>
@@ -675,6 +674,7 @@ const slides=$$('.slide'); let cur=0;
 const nav=$('#nav');
 slides.forEach((s,i)=>{const b=document.createElement('button');b.className=s.dataset.stand?'is-stand':'';b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${esc(s.dataset.short)}</span>`;b.title=s.dataset.title;b.onclick=()=>go(i);nav.appendChild(b)});
 function go(i){
+ if(typeof i==='string'){ const k=slides.findIndex(s=>s.dataset.id===i); if(k<0){console.error('unknown slide '+i);return} i=k; }
  i=Math.max(0,Math.min(slides.length-1,i)); cur=i;
  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
  $$('#nav button').forEach((b,k)=>b.classList.toggle('on',k===i));
@@ -686,7 +686,7 @@ function go(i){
  document.dispatchEvent(new CustomEvent('slide',{detail:i}));
 }
 $('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){go(+g.dataset.go)}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){const v=g.dataset.go; go(/^\d+$/.test(v)?+v:v)}});
 document.addEventListener('keydown',e=>{
  const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
@@ -833,7 +833,7 @@ function openSide(id){
  $('#spx').onclick=closeSide;
  $$('[data-open]',sp).forEach(a=>a.onclick=e=>{e.preventDefault();openSide(a.dataset.open)});
  $('#spgo').onclick=()=>standToast(SS,'Переход по deep link: '+o.title);
- const w=$('#spwiki'); if(w) w.onclick=()=>{closeSide(); WIKI_API.openArticle(o.wiki); go(7)};
+ const w=$('#spwiki'); if(w) w.onclick=()=>{closeSide(); WIKI_API.openArticle(o.wiki); go('wiki-stand')};
 }
 function closeSide(){ $('#sside').classList.remove('on'); $('#sdim').classList.remove('on'); S_ST.open=null; }
 const SEARCH_API={ run(q){ S_ST.q=q; S_ST.cat='all'; S_ST.role='dir'; renderSearchShell(); }, add(o){ const i=SDATA.findIndex(x=>x.id===o.id); if(i>=0) SDATA.splice(i,1); SDATA.unshift(o);} };
@@ -1012,8 +1012,8 @@ function bindImport(){
  const cc=$('#impCancel'); if(cc) cc.onclick=()=>{I_ST.phase='pick';I_ST.step=0;renderImport()};
  $$('[data-rt]',IS).forEach(b=>b.onclick=()=>{I_ST.rtab=+b.dataset.rt;renderImport()});
  const ag=$('#impAgain'); if(ag) ag.onclick=()=>{I_ST.phase='pick';I_ST.step=0;I_ST.created=null;renderImport()};
- const ts=$('#toSearch'); if(ts) ts.onclick=()=>{SEARCH_API.run(curFile().result.q); go(3)};
- const tw=$('#toWiki'); if(tw) tw.onclick=()=>{ const f=curFile(); if(f.id==='pass'){WIKI_API.openDossier()} else if(f.id==='spec'){WIKI_API.openArticle('spec3')} else {WIKI_API.openArticle('w2')} go(7); };
+ const ts=$('#toSearch'); if(ts) ts.onclick=()=>{SEARCH_API.run(curFile().result.q); go('search-stand')};
+ const tw=$('#toWiki'); if(tw) tw.onclick=()=>{ const f=curFile(); if(f.id==='pass'){WIKI_API.openDossier()} else if(f.id==='spec'){WIKI_API.openArticle('spec3')} else {WIKI_API.openArticle('w2')} go('wiki-stand'); };
  const md=$('#mkDeal'); if(md) md.onclick=()=>{ SEARCH_API.add({id:'new-deal',cat:'ebp',type:'Сделка',title:'С-2026-0431 · Тендер 0142300025926000227: Сделка',sys:'Сделка С-2026-0431 тендер 0142300025926000227 ПАО «Средневолжский НПЗ» КТ-14',text:'',st:'Черновик',upd:'17.12.2026',roles:ALL,fresh:1,kv:[['Процесс','Сделка'],['Источник','Тендер 0142300025926000227'],['Покупатель','ПАО «Средневолжский НПЗ»'],['Этап','Черновик, предзаполнено из условий лида']],rel:['e2','r7','r3']}); md.disabled=true; md.textContent='Сделка С-2026-0431 создана'; standToast(IS,'Сделка создана из тендера 0142300025926000227'); };
 }
 function lit(id,on){ const el=$(`#docv .hx[data-f="${id}"]`); if(!el) return; el.classList.toggle('lit',on); if(on){ const box=$('#docv'); const r=el.getBoundingClientRect(), b=box.getBoundingClientRect(); if(r.top<b.top||r.bottom>b.bottom) box.scrollTop+= r.top-b.top-80; } }
@@ -1187,7 +1187,7 @@ function bindWiki(){
  $$('[data-ver]',WS).forEach(v=>v.onclick=()=>{W_ST.ver=+v.dataset.ver;renderWiki()});
  const wc=$('#wCur'); if(wc) wc.onclick=e=>{e.preventDefault();W_ST.ver=0;renderWiki()};
  const we=$('#wEdit'); if(we) we.onclick=()=>standToast(WS,'Редактор черновика: сохранение создаст новую версию раздела');
- const wf=$('#wFind'); if(wf) wf.onclick=()=>{SEARCH_API.run(ARTS[W_ST.art].q);go(3)};
+ const wf=$('#wFind'); if(wf) wf.onclick=()=>{SEARCH_API.run(ARTS[W_ST.art].q);go('search-stand')};
  $$('[data-dt]',WS).forEach(b=>b.onclick=()=>{W_ST.dtab=+b.dataset.dt;renderWiki()});
  $$('[data-goart]',WS).forEach(b=>b.onclick=()=>{W_ST.mode='lib';W_ST.art=b.dataset.goart;W_ST.ver=0;renderWiki()});
  $$('[data-row]',WS).forEach(tr=>tr.onclick=()=>{ const [g,r]=tr.dataset.row.split(':').map(Number); const row=DOS.groups[g].rows[r];
@@ -1228,7 +1228,7 @@ const E2E=[
  '<b>7 · Глобальный поиск.</b> Индекс обновлён по событию за минуту: запрос «партия 204» находит паспорт (по тексту скана), артефакт, сделку, ФО и товар, каждый с бейджем «Найдено по» и переходом в живой контекст. Права роли применяются в запросе.'
 ];
 let e2eT=null, e2eI=-1;
-function e2eShow(i){ e2eI=i; $$('.e2e-svg .nd').forEach(n=>n.classList.toggle('lit',+n.dataset.n<=i+1&&+n.dataset.n>=1&&(+n.dataset.n===i+1||e2eT))); $('#e2eCap').innerHTML=E2E[i]+(i===6?' <a href="#" id="e2eSearch">Открыть поиск «партия 204» →</a>':''); const a=$('#e2eSearch'); if(a) a.onclick=ev=>{ev.preventDefault();SEARCH_API.run('паспорт качества партия 204');go(3)}; }
+function e2eShow(i){ e2eI=i; $$('.e2e-svg .nd').forEach(n=>n.classList.toggle('lit',+n.dataset.n<=i+1&&+n.dataset.n>=1&&(+n.dataset.n===i+1||e2eT))); $('#e2eCap').innerHTML=E2E[i]+(i===6?' <a href="#" id="e2eSearch">Открыть поиск «партия 204» →</a>':''); const a=$('#e2eSearch'); if(a) a.onclick=ev=>{ev.preventDefault();SEARCH_API.run('паспорт качества партия 204');go('search-stand')}; }
 $$('.e2e-svg .nd').forEach(n=>n.onclick=()=>{clearInterval(e2eT);e2eT=null;e2eShow(+n.dataset.n-1)});
 $('#e2ePlay').onclick=()=>{ clearInterval(e2eT); let i=0; e2eT=setInterval(()=>{ if(i>6){clearInterval(e2eT);e2eT=null;return} e2eShow(i); i++; },1500); e2eShow(0); i=1; };
 $('#e2eReset').onclick=()=>{ clearInterval(e2eT); e2eT=null; $$('.e2e-svg .nd').forEach(n=>n.classList.remove('lit')); $('#e2eCap').innerHTML='<b>Нажмите «Проиграть сценарий»</b> или кликните на шаг схемы.'; };
