@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>BusinessPad для АО «АВК»: Поиск, Вики и ИИ Импорт против архива ЭЛАР</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --p:#343A7E; --p-d:#5D6198; --p-l:#E7E7F0;
+  --s:#FF5722; --s-d:#FF7E57; --s-l:#FFEBE4;
+  --t:#050819; --t2:#85868A; --t3:#CCCCCC;
+  --bg:#F5F5F5; --paper:#FFFFFF; --g3:#D9DADF; --g6:#85868A; --g8:#424242;
+  --err:#F32A16; --err-l:#FFD4D8; --ok:#599C16; --ok-l:#EDF7ED; --warn:#FCCA25; --warn-l:#FFF2D2; --info:#0B79D0; --info-l:#E0EDFF;
+  --lgrey:#EBEBEB; --mgrey:#ABABAB; --pblue:#C8EEF9; --pgreen:#BCD7A2; --plav:#D9DBFF; --porange:#FFBAA5; --pyellow:#FDE592; --sky:#60B5F8;
+  --v2:#EFF0F6; --v4:#D2DBF1; --v6:#E5E9FD; --v8:#B1B6D4;
+  --m8:#4D59FA; --m6:#749EF2; --m1:#EBF2FF; --m05:#F6F8FE;
+  --sh-h:0 2px 8px rgba(52,58,126,.16); --sh-pop:0 6px 24px rgba(133,134,138,.18);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --top:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font-family:"Fira Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.35;-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--p);text-decoration:none}
+mark{background:var(--warn-l);color:inherit;border-radius:2px;padding:0 1px;box-shadow:inset 0 -2px 0 var(--warn)}
+.mut{color:var(--t2)} .sm{font-size:12px} .xs{font-size:11px}
+.b5{font-weight:500} .b6{font-weight:600}
+.row{display:flex;align-items:center;gap:8px} .col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- top bar ---------- */
+#top{position:fixed;inset:0 0 auto 0;height:var(--top);background:#fff;box-shadow:var(--sh-h);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:50}
+#top .brand{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--p);white-space:nowrap}
+#top .brand .logo{width:28px;height:28px;border-radius:8px;background:var(--p);display:grid;place-items:center}
+#top .brand small{font-weight:400;color:var(--t2);font-size:12px}
+#nav{display:flex;gap:2px;flex:1;min-width:0;overflow:hidden;justify-content:safe center;align-items:center;height:40px}
+#nav button{border:0;background:transparent;padding:6px 9px;border-radius:8px;cursor:pointer;color:var(--g8);white-space:nowrap;font-size:13px;display:flex;align-items:center;gap:6px;transition:background .25s var(--ease)}
+#nav button .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lgrey);font-size:11px;font-weight:600;color:var(--g8)}
+#nav button:hover{background:rgba(0,0,0,.04)}
+#nav button.on{background:var(--p-l);color:var(--p);font-weight:500}
+#nav button.on .n{background:var(--p);color:#fff}
+#nav button.is-stand .n{background:var(--s-l);color:var(--s)}
+#nav button.is-stand.on .n{background:var(--s);color:#fff}
+.tb-right{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.icobtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--g3);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--p)}
+.icobtn:hover{background:var(--v2)} .icobtn:disabled{opacity:.4;cursor:default}
+#counter{font-size:12px;color:var(--t2);min-width:44px;text-align:center}
+#prog{position:fixed;top:var(--top);left:0;height:3px;background:var(--s);z-index:51;transition:width .35s var(--ease)}
+
+/* ---------- slides ---------- */
+#deck{position:fixed;top:var(--top);left:0;right:0;bottom:0}
+.slide{position:absolute;inset:0;padding:18px 28px 12px;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.sl-in{max-width:1380px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--s)}
+h1.ttl{font-size:30px;line-height:36px;font-weight:600;margin:2px 0 0}
+h2.ttl{font-size:24px;line-height:28px;font-weight:600;margin:2px 0 0}
+.lead{font-size:15px;color:var(--g8);max-width:1000px;margin:4px 0 0}
+.paper{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 2px rgba(52,58,126,.06)}
+.paper.bd{border:1px solid var(--g3);box-shadow:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:100px;font-size:11px;font-weight:500;white-space:nowrap;background:var(--lgrey);color:var(--t)}
+.chip.blue{background:var(--pblue)} .chip.green{background:var(--pgreen)} .chip.lav{background:var(--plav)} .chip.yel{background:var(--pyellow)} .chip.or{background:var(--porange);color:#fff} .chip.grey{background:var(--lgrey)} .chip.mg{background:var(--mgrey);color:#fff}
+.chip.neutral{background:#fff;border:1px solid var(--g3)} .chip.special{background:#fff;border:1px solid var(--s);color:var(--s)}
+.chip.ok{background:var(--ok-l);color:var(--ok)} .chip.warn{background:var(--warn-l);color:#8a6a00} .chip.err{background:var(--err-l);color:#b21a0b} .chip.info{background:var(--info-l);color:var(--info)}
+.chip.magic{background:linear-gradient(290deg,var(--m8),var(--m6));color:#fff}
+.btn{height:32px;padding:0 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .25s var(--ease),opacity .25s}
+.btn.pri{background:var(--s);color:#fff} .btn.pri:hover{background:var(--s-d)}
+.btn.out{background:#fff;color:var(--s);border-color:var(--s)} .btn.out:hover{background:var(--s-l)}
+.btn.blue{background:var(--p);color:#fff} .btn.blue:hover{background:var(--p-d)}
+.btn.ghost{background:transparent;color:var(--p)} .btn.ghost:hover{background:var(--v2)}
+.btn.lg{height:40px;border-radius:12px;padding:0 20px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.magic{background:linear-gradient(290deg,var(--m8),var(--m6));color:#fff}
+.seg{display:inline-flex;border:1px solid var(--p);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--p);padding:6px 14px;cursor:pointer;font-weight:500;font-size:13px}
+.seg button+button{border-left:1px solid var(--p)}
+.seg button.on{background:var(--p);color:#fff}
+.note{display:flex;gap:8px;align-items:flex-start;background:var(--m05);border:1px solid var(--m1);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--g8)}
+.note b{color:var(--t)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;font-size:11px;background:var(--v2);color:var(--p);font-weight:500;white-space:nowrap}
+code,.mono{font-family:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+code{background:var(--v2);padding:1px 5px;border-radius:4px;color:var(--p)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.dots{margin:0;padding-left:18px} ul.dots li{margin:3px 0}
+
+/* title slide */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center;flex:1}
+.hero h1{font-size:38px;line-height:44px;font-weight:600;margin:8px 0 10px;letter-spacing:-.2px}
+.hero h1 em{font-style:normal;color:var(--s)}
+.vs{display:grid;grid-template-rows:auto auto;gap:12px}
+.vs .side{border-radius:8px;padding:14px 16px;border:1px solid var(--g3);background:#fff}
+.vs .side.bp{border:2px solid var(--p);background:linear-gradient(180deg,#fff, var(--v2))}
+.vs .side h4{margin:0 0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.flow .f{border:1px solid var(--g3);background:#fff;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:500}
+.flow .f.bp{border-color:var(--p);color:var(--p)} .flow .f.hot{border-color:var(--s);color:var(--s)}
+.flow .f.gap{border-style:dashed;color:var(--t2)}
+.flow .ar{color:var(--t2);font-size:14px}
+.kpi{border-radius:8px;background:#fff;padding:14px;border:1px solid var(--g3)}
+.kpi .v{font-size:26px;font-weight:600;color:var(--p);line-height:30px}
+.kpi .d{font-size:12.5px;color:var(--g8);margin-top:4px}
+
+/* matrix */
+table.mx{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--g3)}
+table.mx th{background:var(--v8);color:var(--t);text-align:left;font-weight:500;font-size:13px;padding:8px 12px}
+table.mx td{padding:8px 12px;vertical-align:top;border-top:1px solid var(--lgrey);font-size:12.8px;line-height:1.38}
+table.mx tr:nth-child(even) td{background:#FAFAFC}
+table.mx td:first-child{font-weight:500;width:15%}
+table.mx td.bp{background:rgba(231,231,240,.45)!important}
+table.mx .win{display:inline-block;margin-top:4px}
+table.mx tr{cursor:default} table.mx tbody tr:hover td{background:var(--v2)!important}
+
+/* architecture */
+.arch-wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;flex:1;min-height:0}
+.svgbox{background:#fff;border-radius:8px;border:1px solid var(--g3);padding:10px;display:flex;align-items:center;justify-content:center}
+.svgbox svg{width:100%;height:auto;max-height:100%}
+.facts{display:flex;flex-direction:column;gap:10px}
+.fact{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:10px 12px}
+.fact h5{margin:0 0 4px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.fact p{margin:0;font-size:12.6px;color:var(--g8);line-height:1.42}
+.fact .nm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--p);color:#fff;font-size:11px}
+.cta-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* svg diagram styles */
+.dg text{font-family:"Fira Sans",Arial,sans-serif}
+.dg .bx{fill:#fff;stroke:var(--g3);stroke-width:1}
+.dg .bx.p{fill:var(--v2);stroke:var(--p);stroke-width:1.4}
+.dg .bx.s{fill:var(--s-l);stroke:var(--s);stroke-width:1.4}
+.dg .bx.m{fill:var(--m1);stroke:var(--m6);stroke-width:1.2}
+.dg .bx.g{fill:#FAFAFC;stroke:var(--g3)}
+.dg .ln{stroke:var(--p-d);stroke-width:1.4;fill:none}
+.dg .ln.s{stroke:var(--s)} .dg .ln.d{stroke-dasharray:4 3}
+.dg .t1{font-size:13px;font-weight:600;fill:var(--t)}
+.dg .t2{font-size:11px;fill:var(--g8)}
+.dg .t3{font-size:10px;fill:var(--t2)}
+.dg .tw{font-size:12px;font-weight:600;fill:#fff}
+.dg .cap{font-size:10.5px;font-weight:600;fill:var(--s);letter-spacing:.06em}
+
+/* ---------- BP stand frame ---------- */
+.stand{flex:1 1 auto;height:calc(100vh - var(--top) - 104px);min-height:540px;display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--g3);background:var(--bg);box-shadow:var(--sh-pop);position:relative}
+.st-side{width:52px;background:var(--p);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;flex-shrink:0}
+.st-side .lg{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;margin-bottom:8px}
+.st-side .it{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#D9DBFF}
+.st-side .it.on{background:rgba(255,255,255,.16);color:#fff}
+.st-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-top{height:46px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--lgrey)}
+.crumbs{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.crumbs b{color:var(--t);font-weight:500}
+.sysq{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid var(--g3);border-radius:8px;height:30px;padding:0 10px;width:230px;color:var(--t2);font-size:12px;background:#fff}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--porange);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+.st-head{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
+.st-head h3{margin:0;font-size:20px;font-weight:500;line-height:24px}
+.xbtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--s);color:var(--s);display:grid;place-items:center;background:#fff;flex-shrink:0}
+.st-body{flex:1;min-height:0;padding:0 16px 14px;display:flex;gap:12px}
+.panel{background:#fff;border-radius:8px;display:flex;flex-direction:column;min-height:0}
+.scroll{overflow:auto;min-height:0}
+.toast{position:absolute;top:8px;left:50%;transform:translate(-50%,-20px);opacity:0;background:var(--ok-l);border:1px solid var(--pgreen);color:#2f5a07;padding:8px 14px;border-radius:8px;font-weight:500;font-size:13px;box-shadow:var(--sh-pop);transition:all .3s var(--ease);z-index:20;display:flex;gap:8px;align-items:center;pointer-events:none;max-width:80%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* search stand */
+.sq-big{display:flex;align-items:center;gap:8px;border:2px solid var(--p);border-radius:10px;height:42px;padding:0 12px;background:#fff;flex:1}
+.sq-big input{border:0;outline:0;flex:1;font-size:16px;background:transparent}
+.presets{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 8px;align-items:center}
+.pre{border:1px solid var(--g3);background:#fff;border-radius:100px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--p);font-weight:500}
+.pre:hover{border-color:var(--p)} .pre.on{background:var(--p);color:#fff;border-color:var(--p)}
+.cats{width:208px;flex-shrink:0;padding:4px 0}
+.cat{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--lgrey);font-size:13px}
+.cat:hover{background:rgba(0,0,0,.04)} .cat.on{background:rgba(0,0,0,.08);font-weight:500}
+.cat .cnt{font-size:11px;min-width:20px;height:18px;border-radius:9px;display:grid;place-items:center;color:var(--g8)}
+.res{flex:1;min-width:0;border:1px solid var(--g3)}
+.res-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--lgrey)}
+.grp-t{padding:10px 12px 6px;font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px}
+table.ut{width:100%;border-collapse:collapse;table-layout:fixed}
+table.ut th{background:var(--v8);text-align:left;font-weight:500;font-size:12px;padding:7px 10px;position:sticky;top:0;z-index:1}
+table.ut td{padding:7px 10px;border-bottom:1px solid var(--lgrey);font-size:12.5px;vertical-align:top}
+table.ut tr:nth-child(even) td{background:#FAFAFC}
+table.ut tbody tr{cursor:pointer} table.ut tbody tr:hover td{background:var(--v2)}
+.hitname{color:var(--p);font-weight:500}
+.why{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:4px;font-size:10.5px;font-weight:500;white-space:nowrap;margin:0 4px 3px 0}
+.why.sys{background:var(--plav);color:var(--p)} .why.txt{background:var(--pblue);color:#0b4f66} .why.wiki{background:var(--pgreen);color:#2f5a07} .why.sem{background:var(--m1);color:var(--m8)} .why.gr{background:var(--lgrey);color:var(--g8)} .why.ref{background:var(--pyellow);color:#6b5300}
+.snip{font-size:12px;color:var(--g8);line-height:1.4}
+.acl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--g8);padding:8px 12px;background:var(--warn-l);border-top:1px solid var(--lgrey)}
+.empty{padding:40px;text-align:center;color:var(--t2)}
+.sidepage{position:absolute;top:0;right:0;bottom:0;width:min(520px,46%);background:#fff;box-shadow:-8px 0 24px rgba(52,58,126,.18);transform:translateX(105%);transition:transform .3s var(--ease);z-index:15;display:flex;flex-direction:column}
+.sidepage.on{transform:none}
+.sp-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--lgrey)}
+.sp-h h4{margin:0;font-size:17px;font-weight:500;flex:1;line-height:21px}
+.sp-b{padding:14px 16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.sp-f{padding:10px 16px;border-top:1px solid var(--lgrey);display:flex;gap:8px;justify-content:flex-end;box-shadow:0 -2px 8px rgba(52,58,126,.08)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px}
+.kv .k{color:var(--t2)}
+.matr{border:1px dashed var(--v8);border-radius:8px;padding:10px 12px;font-size:12.5px;background:var(--v2)}
+.matr div{padding:2px 0}
+.dim{position:absolute;inset:0;background:rgba(5,8,25,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:14}
+.dim.on{opacity:1;pointer-events:auto}
+.role{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
+.role select{height:30px;border:1px solid var(--g3);border-radius:8px;padding:0 8px;background:#fff;color:var(--t)}
+
+/* import stand */
+.files{width:270px;flex-shrink:0;padding:12px;gap:8px}
+.fcard{flex-shrink:0;border:1px solid var(--g3);border-radius:8px;padding:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;background:#fff;transition:border-color .2s}
+.fcard:hover{border-color:var(--p-d)} .fcard.on{border:2px solid var(--p);padding:9px;background:var(--v2)}
+.ficon{width:34px;height:40px;border-radius:4px;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0}
+.ficon.pdf{background:#E5483B} .ficon.xls{background:#1E7D45} .ficon.wd{background:#2B5CB8}
+.pipe{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.pstep{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--t2)}
+.pstep .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--g3);flex-shrink:0;display:grid;place-items:center;font-size:10px;margin-top:1px}
+.pstep.run{color:var(--t)} .pstep.run .dot{border-color:var(--s);border-top-color:transparent;animation:spin 0.8s linear infinite}
+.pstep.done{color:var(--t)} .pstep.done .dot{border-color:var(--ok);background:var(--ok);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pstep small{display:block;color:var(--t2);font-size:11px}
+.docview{flex:1.15;min-width:0;padding:0;border:1px solid var(--g3)}
+.doc{background:#fff;margin:14px auto;width:92%;max-width:620px;padding:22px 26px;box-shadow:0 1px 6px rgba(0,0,0,.12);font-family:"Times New Roman",Georgia,serif;font-size:12.5px;line-height:1.45;color:#111}
+.doc h5{font-family:inherit;text-align:center;font-size:15px;margin:4px 0 2px;letter-spacing:.04em}
+.doc .c{text-align:center}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px}
+.doc td,.doc th{border:1px solid #666;padding:3px 5px;text-align:left}
+.doc .hw{font-family:"Segoe Script","Comic Sans MS",cursive;color:#1f3fb0;font-size:12px}
+.hx{border-radius:2px;transition:background .3s, box-shadow .3s;padding:0 1px}
+.doc.scanned{background:#fbfaf4;filter:contrast(1.02)}
+.hx.lit{background:rgba(255,87,34,.18);box-shadow:0 0 0 2px rgba(255,87,34,.55)}
+.hx.ok{background:rgba(89,156,22,.12)} .hx.att{background:rgba(252,202,37,.28)}
+.fields{flex:1;min-width:0;border:1px solid var(--g3)}
+.ftabs{display:grid;grid-template-columns:1fr 1fr;margin:0 12px;border:1px solid var(--g3);border-radius:8px;overflow:hidden}
+.ftabs button{border:0;background:#fff;padding:7px;cursor:pointer;font-size:12.5px;font-weight:500}
+.ftabs button.on{background:var(--v2)}
+.ftabs .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--lgrey);font-size:11px;margin-left:4px}
+.ftabs .on .cnt{background:#fff}
+.fld{border:1px solid var(--lgrey);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;cursor:default;transition:border-color .2s}
+.fld:hover{border-color:var(--p-d)}
+.fld.att{border-color:var(--warn);background:#FFFCF2}
+.fld label{font-size:11.5px;color:var(--t2)}
+.fld .val{font-size:13px;font-weight:500}
+.fld input,.fld select{height:28px;border:1px solid var(--g3);border-radius:6px;padding:0 8px;width:100%;background:#fff}
+.fld .src{grid-column:1 / -1;font-size:11px;color:var(--t2)}
+.ring{--v:80;width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--c,var(--ok)) calc(var(--v)*1%),var(--lgrey) 0);display:grid;place-items:center;flex-shrink:0}
+.ring span{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:600}
+.match{font-size:11.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1 / -1}
+.ebp{border:2px solid var(--p);border-radius:10px;overflow:hidden;background:#fff}
+.ebp-h{padding:10px 12px;background:var(--v2);display:flex;align-items:center;gap:8px}
+.stages{display:flex;gap:4px;padding:10px 12px;flex-wrap:wrap}
+.stg{padding:4px 10px;border-radius:6px;font-size:11.5px;background:var(--lgrey);color:var(--g8);position:relative}
+.stg.cur{background:#fff;border:2px solid var(--s);color:var(--s);font-weight:600;box-shadow:0 0 0 3px rgba(255,87,34,.15)}
+.stg.done{background:var(--pgreen);color:#2f5a07}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--lgrey);padding:0 12px}
+.tabs button{border:0;background:transparent;padding:8px 10px;cursor:pointer;font-size:12.5px;color:var(--g8);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--p);border-bottom-color:var(--s);font-weight:500}
+
+/* wiki stand */
+.tree{width:270px;flex-shrink:0;padding:8px 6px}
+.tn{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn:hover{background:rgba(0,0,0,.04)} .tn.on{background:rgba(0,0,0,.08);font-weight:500}
+.tn.sp{font-weight:600;color:var(--p);margin-top:6px} .tn .chip{flex-shrink:0}
+.tn .car{width:12px;color:var(--t2);flex-shrink:0;text-align:center}
+.art{flex:1;min-width:0;padding:16px 20px}
+.art h4{margin:0;font-size:20px;font-weight:500}
+.art .sec{margin-top:12px}
+.art .sec h6{font-size:14px;margin:0 0 4px;font-weight:600}
+.art .sec p{margin:0 0 6px;font-size:13px;line-height:1.5}
+.art table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}
+.art table th{background:var(--v2);text-align:left;font-weight:500;padding:5px 8px}
+.art table td{border-bottom:1px solid var(--lgrey);padding:5px 8px}
+.meta{width:250px;flex-shrink:0;padding:12px;gap:10px;font-size:12.5px}
+.meta h6{margin:0 0 6px;font-size:12px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.doccard{border:1px solid var(--g3);border-radius:8px;padding:7px 9px;display:flex;gap:8px;align-items:center;font-size:12px}
+.ver{display:flex;justify-content:space-between;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:12px}
+.ver:hover{background:rgba(0,0,0,.04)} .ver.on{background:var(--v2);font-weight:500}
+ins.d{background:var(--ok-l);text-decoration:none;box-shadow:inset 0 -2px 0 var(--pgreen)} del.d{background:var(--err-l);color:#8b1a0e}
+.dossier{flex:1;min-width:0;padding:12px 14px;gap:10px}
+.dgrp{border:1px solid var(--g3);border-radius:8px;overflow:hidden}
+.dgrp-h{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.dgrp table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dgrp th{text-align:left;font-weight:500;padding:6px 12px;border-bottom:1px solid var(--g3);font-size:12px}
+.dgrp td{padding:6px 12px;border-bottom:1px solid var(--lgrey)}
+.dgrp tr.click{cursor:pointer} .dgrp tr.click:hover td{background:var(--v2)}
+.gate{border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
+.gate.no{background:var(--warn-l);border:1px solid var(--warn)} .gate.yes{background:var(--ok-l);border:1px solid var(--pgreen)}
+.frm label{display:block;font-size:12px;color:var(--t2);margin:10px 0 4px}
+.frm input,.frm select{width:100%;height:34px;border:1px solid var(--g3);border-radius:8px;padding:0 10px;background:#fff}
+.secrow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.ck{width:16px;height:16px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-size:10px;flex-shrink:0}
+.ck.off{background:#fff;border:1.5px solid var(--g3)}
+.stepper{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.stepper .sn{width:18px;height:18px;border-radius:50%;background:var(--g3);color:#fff;display:grid;place-items:center;font-size:11px}
+.stepper .on .sn{background:var(--p)} .stepper .on{color:var(--t);font-weight:500}
+
+/* E2E */
+.e2e-svg .nd{cursor:pointer} .e2e-svg .nd:hover rect{stroke:var(--s);stroke-width:2}
+.e2e-svg .nd.lit rect{stroke:var(--s);stroke-width:2.4;filter:drop-shadow(0 0 6px rgba(255,87,34,.45))}
+.e2e-svg .fl{stroke-dasharray:6 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.stepcap{min-height:58px}
+
+/* final */
+.arg{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.arg .ico{width:34px;height:34px;border-radius:8px;background:var(--v2);color:var(--p);display:grid;place-items:center}
+.arg h5{margin:0;font-size:15px;font-weight:600}
+.arg p{margin:0;font-size:12.8px;color:var(--g8);line-height:1.45}
+
+@media (max-width:1360px){
+  table.mx td{padding:6px 10px;font-size:12px;line-height:1.32} table.mx th{padding:6px 10px}
+  .note{padding:8px 10px;font-size:12.5px}
+  #nav{gap:0} #nav button{padding:5px 5px;font-size:12px;gap:4px} #top{gap:8px;padding:0 10px} #top .brand small{display:none}
+  .hero h1{font-size:33px;line-height:39px}
+  .slide{padding:14px 20px 10px} .sl-in{gap:10px}
+  .files{width:240px} .tree{width:240px} .meta{width:220px} .cats{width:190px}
+}
+@media (max-width:1180px){ #nav button .lbl{display:none} }
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M5 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H23v9.1c0 5.3-3.9 8.9-9 8.9S5 17.4 5 12.1z" transform="translate(-2 0)"/></svg></div>BusinessPad <small>для АО «АВК»</small></div>
+  <nav id="nav"></nav>
+  <div class="tb-right">
+    <button class="icobtn" id="prev" title="Назад (←)"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <span id="counter">1 / 10</span>
+    <button class="icobtn" id="next" title="Вперёд (→)"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+  </div>
+</div>
+<div id="prog"></div>
+<main id="deck">
+
+<!-- 1. Тезис -->
+<section class="slide" data-title="Тезис" data-short="Тезис">
+ <div class="sl-in">
+  <div class="hero">
+   <div class="col" style="justify-content:center;gap:12px">
+    <div class="kicker">Контр-предложение к справке Корпорации ЭЛАР · АО «АВК» · декабрь 2026</div>
+    <h1>Документ в BusinessPad не ложится в архив: <em>он сразу запускает процесс</em></h1>
+    <p class="lead" style="font-size:16px">ЭЛАР предлагает АВК отдельный электронный архив и СЭД, из которых данные потом передаются в учётную систему. BusinessPad (BP3) закрывает ту же задачу внутри единой операционной платформы: <b>ИИ Импорт</b> превращает файл в экземпляр бизнес-процесса, <b>Корпоративная Вики</b> хранит документы как управляемые артефакты этапов, а <b>Глобальный поиск</b> находит любую сущность системы по реквизитам и по содержимому.</p>
+    <div class="grid3" style="margin-top:6px">
+     <div class="kpi"><div class="v">1 контур</div><div class="d">вместо связки «архив + поточная обработка + учётная система + мосты интеграции»</div></div>
+     <div class="kpi"><div class="v">0 двойного ввода</div><div class="d">распознанные поля сразу становятся параметрами инициации экземпляра БП</div></div>
+     <div class="kpi"><div class="v">Все сущности</div><div class="d">в одном поиске: ЭБП, справочники, файлы и статьи Вики с учётом прав роли</div></div>
+    </div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">
+     <button class="btn pri lg" data-go="3">Открыть стенд «Глобальный поиск»</button>
+     <button class="btn out lg" data-go="5">Стенд «ИИ Импорт»</button>
+     <button class="btn out lg" data-go="7">Стенд «Вики и Артефакты»</button>
+    </div>
+   </div>
+   <div class="vs">
+    <div class="side">
+     <h4><span class="chip grey">ЭЛАР</span> Отдельный архив сбоку</h4>
+     <div class="flow">
+      <span class="f">Скан / файл</span><span class="ar">→</span>
+      <span class="f">ЭЛАР Документопоток</span><span class="ar">→</span>
+      <span class="f">Архив ЭЛАР Контекст</span><span class="ar">→</span>
+      <span class="f gap">интеграция</span><span class="ar">→</span>
+      <span class="f">Учётная система</span>
+     </div>
+     <ul class="dots sm mut" style="margin-top:10px">
+      <li>Документ и процесс живут в разных системах, статусы расходятся</li>
+      <li>Поиск видит только архив, а не сделки, платежи и справочники</li>
+      <li>Знания лежат в папках, не связаны с этапами и шлюзами процессов</li>
+     </ul>
+    </div>
+    <div class="side bp">
+     <h4><span class="chip" style="background:var(--p);color:#fff">BusinessPad</span> Единая операционная платформа</h4>
+     <div class="flow">
+      <span class="f">Файл</span><span class="ar">→</span>
+      <span class="f hot">ИИ Импорт</span><span class="ar">→</span>
+      <span class="f bp">Экземпляр БП на полотне</span><span class="ar">+</span>
+      <span class="f bp">Артефакт в Вики</span><span class="ar">→</span>
+      <span class="f bp">Глобальный поиск</span>
+     </div>
+     <ul class="dots sm" style="margin-top:10px;color:var(--g8)">
+      <li>Распознанный счёт, тендер, выписка или паспорт качества сразу рождают Сделку, ФО, Тендер, Закупку или Артефакт</li>
+      <li>Один запрос находит сделку, документ, контрагента и регламент, и ведёт в живой контекст</li>
+      <li>Одна ролевая модель, один AI-стек, одна трасса от скана до оплаты</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2. Матрица -->
+<section class="slide" data-title="Сравнение" data-short="ЭЛАР vs BP">
+ <div class="sl-in">
+  <div><div class="kicker">Сравнительная матрица</div><h2 class="ttl">ЭЛАР vs BusinessPad по критериям АО «АВК»</h2></div>
+  <table class="mx">
+   <thead><tr><th>Критерий</th><th style="width:27%">Корпорация ЭЛАР (по справке для АВК)</th><th style="width:37%">BusinessPad (BP3)</th><th>Что получает АВК</th></tr></thead>
+   <tbody>
+    <tr><td>Архитектура</td><td>Три продукта: ЭЛАР Контекст (архив и СЭД), ЭЛАР Документопоток (поточная ИИ-обработка), ЭЛАР НСМ (оптическое хранение). Данные передаются в учётную систему интеграцией.</td><td class="bp">Одна платформа: BPM-движок экземпляров БП, справочники, Вики W2, ИИ Импорт и Глобальный поиск на общей модели данных и за общим шлюзом BFF.</td><td>Нет моста «архив → учётка», нет расхождения статусов. <span class="chip green win">BP</span></td></tr>
+    <tr><td>Охват поиска</td><td>Весь архив документов: текст, реквизиты, морфология, смысл запроса.</td><td class="bp">Все сущности тенанта: ЭБП (Сделки, Тендеры, ФО, Договоры, Закупки), справочники (Контрагенты, Товары, Сотрудники), файлы и вложения, статьи и Артефакты Вики.</td><td>Запрос «КТ-14» отдаёт сделку, тендер, паспорт качества, товар и регламент сразу. <span class="chip green win">BP</span></td></tr>
+    <tr><td>Как ищем</td><td>Полнотекстовый и смысловой поиск по файлам архива.</td><td class="bp">Гибрид: лексический индекс BM25 с морфологией, векторный поиск по чанкам, обход графа «документ ↔ контрагент ↔ экземпляр ↔ этап», поиск по подписям справочников, а не по id. Бейдж «Найдено по» у каждого хита.</td><td>Видно, почему объект найден: по номеру, по тексту файла или по статье Вики. <span class="chip green win">BP</span></td></tr>
+    <tr><td>После распознавания</td><td>Документ ложится в архив, извлечённые данные уходят в учётную систему или СЭД.</td><td class="bp">ИИ Импорт заполняет параметры инициации и создаёт экземпляр БП нужного типа (Сделка, ФО, Тендер, Закупка, Мат поток, Артефакт) со связью с родителем, после проверки человеком.</td><td>Файл сразу становится работой на нужном этапе, а не записью в реестре. <span class="chip green win">BP</span></td></tr>
+    <tr><td>Сверка со справочниками</td><td>Сверка извлечённых данных со справочниками.</td><td class="bp">Entity Resolution по живым справочникам BP: ИНН и КПП точно, ОКПД2, смысл позиции, ФО этой сделки через «объект учёта». Уровни «Полное / Частичное / Нет» и уверенность поля.</td><td>Нет дублей контрагентов и товаров; недостающее создаётся следующим шагом мастера. <span class="chip green win">BP</span></td></tr>
+    <tr><td>Знания и документы</td><td>Карточки и папки архива, версии, маршруты согласования СЭД.</td><td class="bp">Корпоративная Вики: пространства, шаблоны, разделы в MD с версиями и вложениями; Артефакт как экземпляр процесса с этапами, проверкой и шлюзом в Досье ЭБП.</td><td>Регламент и паспорт качества управляют этапом процесса, а не лежат в папке. <span class="chip green win">BP</span></td></tr>
+    <tr><td>Права и безопасность</td><td>Права доступа в архиве; реестр ПО № 12298, Linux, PostgreSQL, ФСТЭК.</td><td class="bp">Одна ролевая модель на процессы, справочники, Вики и поиск; ACL роли применяется внутри поискового запроса. Развёртывание в контуре заказчика, интеграции и экспорт только в контуре BP, трассы Langfuse внутри контура.</td><td>Недоступный документ не попадает ни в выдачу, ни в ответ ИИ. <span class="chip lav win">паритет+</span></td></tr>
+    <tr><td>Кейсы АВК</td><td>Архив техдокументации, архив Самарского завода катализаторов с 1998 года, архив документов качества.</td><td class="bp">Те же кейсы как рабочие процессы: локализация оборудования как Закупка с досье РД, модернизация СЗК как проект с Артефактами и шлюзами, паспорт качества как артефакт в досье Сделки и условие отгрузки.</td><td>Архив оживает внутри процессов и даёт управляемость, а не только хранение. <span class="chip green win">BP</span></td></tr>
+   </tbody>
+  </table>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="var(--m8)" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg><div><b>Честно о сильной стороне ЭЛАР:</b> поточное сканирование и долговременное оптическое хранение (НСМ до 1036 ТБ, архив до 100 лет). Это холодное хранилище, и BusinessPad его не подменяет. Рабочий контур документов, знаний и процессов АВК эффективнее строить в BusinessPad: оцифрованный архив загружается через ИИ Импорт и сразу становится доступен поиску, Вики и процессам.</div></div>
+ </div>
+</section>
+<!-- 3. Поиск: архитектура -->
+<section class="slide" data-title="Глобальный поиск: архитектура" data-short="Поиск">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 1 · Глобальный поиск BP · технология</div><h2 class="ttl">Один поисковый конвейер по всем объектам платформы</h2></div><button class="btn pri" data-go="3">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Архитектура Глобального поиска BP">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
+ <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
+ <text class="cap" x="12" y="18">ИСТОЧНИКИ BP3</text><text class="cap" x="232" y="18">ИНДЕКСАЦИЯ ПО СОБЫТИЮ</text><text class="cap" x="478" y="18">ЗАПРОС · МС ПОИСКА ЗА BFF</text><text class="cap" x="748" y="18">ВЫДАЧА</text>
+ <!-- sources -->
+ <g><rect class="bx p" x="10" y="30" width="190" height="104" rx="8"/><text class="t1" x="22" y="52">Экземпляры БП</text><text class="t2" x="22" y="70">Сделки, Тендеры, ФО,</text><text class="t2" x="22" y="85">Договоры, Закупки, Мат поток</text><text class="t3" x="22" y="104">номер, этап, статус,</text><text class="t3" x="22" y="118">переменные, объекты учёта</text></g>
+ <g><rect class="bx p" x="10" y="146" width="190" height="104" rx="8"/><text class="t1" x="22" y="168">Справочники</text><text class="t2" x="22" y="186">Контрагенты, Товары,</text><text class="t2" x="22" y="201">Сотрудники, Подразделения</text><text class="t3" x="22" y="220">ИНН/КПП, ОКПД2, ТУ,</text><text class="t3" x="22" y="234">подписи вместо id</text></g>
+ <g><rect class="bx p" x="10" y="262" width="190" height="104" rx="8"/><text class="t1" x="22" y="284">Файлы и вложения</text><text class="t2" x="22" y="302">PDF, DOCX, XLSX, сканы TIFF</text><text class="t2" x="22" y="317">чертежи, выписки, паспорта</text><text class="t3" x="22" y="336">File Manager,</text><text class="t3" x="22" y="350">object storage S3-совместимое</text></g>
+ <g><rect class="bx p" x="10" y="378" width="190" height="104" rx="8"/><text class="t1" x="22" y="400">Вики W2 и Артефакты</text><text class="t2" x="22" y="418">Пространства, статьи,</text><text class="t2" x="22" y="433">разделы документов ЭБП</text><text class="t3" x="22" y="452">MD-блоки, версии,</text><text class="t3" x="22" y="466">вложения, Досье</text></g>
+ <!-- indexing -->
+ <g><rect class="bx" x="230" y="30" width="220" height="104" rx="8"/><text class="t1" x="242" y="52">Операционный индекс</text><text class="t2" x="242" y="70">атрибуты и подписи сущностей:</text><text class="t2" x="242" y="85">№, код, ИНН, тип, пресет, этап</text><text class="t3" x="242" y="104">событие изменения ЭБП →</text><text class="t3" x="242" y="118">переиндексация за минуту</text></g>
+ <g><rect class="bx" x="230" y="146" width="220" height="104" rx="8"/><text class="t1" x="242" y="168">Граф связей</text><text class="t2" x="242" y="186">документ ↔ контрагент ↔</text><text class="t2" x="242" y="201">экземпляр ↔ этап ↔ статья</text><text class="t3" x="242" y="220">проваливание в экземпляр-</text><text class="t3" x="242" y="234">ребёнка по объекту учёта</text></g>
+ <g><rect class="bx" x="230" y="262" width="220" height="104" rx="8"/><text class="t1" x="242" y="284">OCR и парсинг → sidecar</text><text class="t2" x="242" y="302">текст, layout, таблицы, формулы</text><text class="t2" x="242" y="317">в .bpmd рядом с файлом</text><text class="t3" x="242" y="336">один OCR-контур для поиска</text><text class="t3" x="242" y="350">и импорта (AI-ADR-00)</text></g>
+ <g><rect class="bx" x="230" y="378" width="220" height="104" rx="8"/><text class="t1" x="242" y="400">Чанки + embeddings</text><text class="t2" x="242" y="418">разделы Вики и текст файлов</text><text class="t2" x="242" y="433">векторная БД отдельно от S3</text><text class="t3" x="242" y="452">санитизация чанков против</text><text class="t3" x="242" y="466">prompt injection</text></g>
+ <line class="ln" x1="200" y1="82" x2="228" y2="82" marker-end="url(#ar)"/><line class="ln" x1="200" y1="198" x2="228" y2="198" marker-end="url(#ar)"/><line class="ln" x1="200" y1="314" x2="228" y2="314" marker-end="url(#ar)"/><line class="ln" x1="200" y1="430" x2="228" y2="430" marker-end="url(#ar)"/>
+ <path class="ln d" d="M200 110 C215 140,215 170,228 180" marker-end="url(#ar)"/><path class="ln d" d="M200 226 C214 214,214 214,228 210"/>
+ <!-- query engine -->
+ <rect class="bx s" x="476" y="30" width="244" height="452" rx="10"/>
+ <g font-size="11">
+  <rect class="bx" x="488" y="44" width="220" height="40" rx="6"/><text class="t1" x="498" y="61" style="font-size:12px">1 · Контекст BFF</text><text class="t3" x="498" y="76">tenant_id, role, screen_id, entity_id</text>
+  <rect class="bx" x="488" y="92" width="220" height="40" rx="6"/><text class="t1" x="498" y="109" style="font-size:12px">2 · Разбор запроса</text><text class="t3" x="498" y="124">морфология, коды и номера, ИНН, даты</text>
+  <rect class="bx p" x="488" y="140" width="106" height="52" rx="6"/><text class="t1" x="496" y="158" style="font-size:11.5px">3a · BM25</text><text class="t3" x="496" y="172">лексика +</text><text class="t3" x="496" y="184">морфология</text>
+  <rect class="bx m" x="602" y="140" width="106" height="52" rx="6"/><text class="t1" x="610" y="158" style="font-size:11.5px">3b · kNN</text><text class="t3" x="610" y="172">семантика</text><text class="t3" x="610" y="184">по чанкам</text>
+  <rect class="bx p" x="488" y="200" width="220" height="40" rx="6"/><text class="t1" x="498" y="217" style="font-size:12px">3c · Обход графа</text><text class="t3" x="498" y="232">документ → экземпляр → контрагент</text>
+  <rect class="bx" x="488" y="248" width="220" height="48" rx="6" style="stroke:#F32A16;stroke-width:1.4"/><text class="t1" x="498" y="266" style="font-size:12px">4 · ACL-фильтр роли</text><text class="t3" x="498" y="281">внутри запроса к индексу, до ранжирования</text><text class="t3" x="498" y="292">и до контекста LLM</text>
+  <rect class="bx" x="488" y="304" width="220" height="40" rx="6"/><text class="t1" x="498" y="321" style="font-size:12px">5 · Слияние RRF + rerank</text><text class="t3" x="498" y="336">вес реквизита выше вхождения в текст</text>
+  <rect class="bx" x="488" y="352" width="220" height="40" rx="6"/><text class="t1" x="498" y="369" style="font-size:12px">6 · Цитата и подсветка</text><text class="t3" x="498" y="384">сниппет из sidecar или блока Вики</text>
+  <rect class="bx" x="488" y="400" width="220" height="70" rx="6"/><text class="t1" x="498" y="417" style="font-size:12px">7 · Объяснение совпадения</text><text class="t3" x="498" y="432">«Найдено по»: системному названию,</text><text class="t3" x="498" y="445">реквизиту, тексту файла, статье Вики,</text><text class="t3" x="498" y="458">семантической близости</text>
+ </g>
+ <path class="ln" d="M450 82 H470" marker-end="url(#ar)"/><path class="ln" d="M450 198 H470" marker-end="url(#ar)"/><path class="ln" d="M450 314 H470" marker-end="url(#ar)"/><path class="ln" d="M450 430 H470" marker-end="url(#ar)"/>
+ <!-- output -->
+ <g><rect class="bx p" x="746" y="30" width="146" height="186" rx="8"/><text class="t1" x="756" y="52">Расширенный поиск</text><text class="t2" x="756" y="72">категории + «Все»</text><text class="t2" x="756" y="88">таблица с цитатой</text><text class="t2" x="756" y="104">и подсветкой</text><text class="t2" x="756" y="128">deep link в карточку</text><text class="t2" x="756" y="144">и в экземпляр БП</text><text class="t3" x="756" y="168">«матрёшка»: документ →</text><text class="t3" x="756" y="181">сделка → контрагент</text><text class="t3" x="756" y="200">экспресс-меню из шапки</text></g>
+ <g><rect class="bx m" x="746" y="228" width="146" height="112" rx="8"/><text class="t1" x="756" y="250">Magic Pad</text><text class="t2" x="756" y="270">ответ «как сделать»</text><text class="t2" x="756" y="286">с цитатой версии</text><text class="t2" x="756" y="302">и блока Вики</text><text class="t3" x="756" y="324">только из разрешённого</text></g>
+ <g><rect class="bx g" x="746" y="352" width="146" height="130" rx="8"/><text class="t1" x="756" y="374">Наблюдаемость</text><text class="t2" x="756" y="394">Langfuse: search_query_id,</text><text class="t2" x="756" y="410">hit_count, graph_path,</text><text class="t2" x="756" y="426">citation_ids</text><text class="t3" x="756" y="448">эталонный набор</text><text class="t3" x="756" y="462">EVAL-10 на регресс</text></g>
+ <path class="ln s" d="M720 120 H742" marker-end="url(#ars)"/><path class="ln s" d="M720 284 H742" marker-end="url(#ars)"/><path class="ln s d" d="M720 420 H742" marker-end="url(#ars)"/>
+ <rect x="10" y="496" width="882" height="34" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="517"><tspan font-weight="600" fill="#343A7E">Закрытый контур:</tspan> индекс, OCR, векторная БД, модели и трассы разворачиваются в контуре заказчика; фронт ходит только в BFF, BFF проксирует в МС поиска.</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Два слоя совпадений в одном запросе</h5><p><b>Системный:</b> номер извещения, код продукта КТ-14, ИНН, название экземпляра, подписи справочников и объектов учёта. <b>Содержательный:</b> текст внутри PDF, скана, DOCX и XLSX и разделы статей Вики. У каждого хита бейдж «Найдено по».</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Гибридное ранжирование</h5><p>BM25 с русской морфологией (падежи, числа) для точных реквизитов, векторный kNN по чанкам для смысла запроса, обход графа связей для «соседей». Слияние RRF, затем rerank: совпадение в реквизите весит больше, чем вхождение в текст.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Права до ранжирования, а не после</h5><p>BFF передаёт роль и тенант в МС поиска, фильтр применяется внутри запроса к индексу. Скрытый документ не всплывает ни в выдаче, ни в счётчиках категорий, ни в контексте LLM Magic Pad.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Переход в живой бизнес-контекст</h5><p>Клик по хиту открывает карточку объекта и его экземпляр процесса (этап, ответственный, связанные ФО), а не файл в папке. Новый ЭБП из ИИ Импорта и новая версия статьи попадают в индекс по событию.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. Поиск: стенд -->
+<section class="slide" data-title="Стенд: Глобальный поиск" data-short="Стенд Поиска" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 1 · Живой стенд</div><h2 class="ttl">Глобальный поиск BP: все сущности, реквизиты и содержимое</h2></div>
+   <div class="row sm mut" style="gap:10px"><span class="why sys">системное название / реквизит</span><span class="why txt">текст файла</span><span class="why wiki">статья Вики</span><span class="why sem">смысл запроса</span></div></div>
+  <div class="stand" id="searchStand"></div>
+ </div>
+</section>
+<!-- 5. Импорт: архитектура -->
+<section class="slide" data-title="ИИ Импорт: архитектура" data-short="ИИ Импорт">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 2 · Инициация экземпляров БП через ИИ Импорт · технология</div><h2 class="ttl">Конвейер «файл → экземпляр БП»: один механизм, разные типы процессов</h2></div><button class="btn pri" data-go="5">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Конвейер ИИ Импорта">
+ <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker><marker id="ar2s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
+ <g>
+  <rect class="bx p" x="10" y="28" width="200" height="118" rx="8"/><text class="t1" x="22" y="50">1 · Ingestion</text><text class="t2" x="22" y="68">вкладка «Документы» ЭБП,</text><text class="t2" x="22" y="83">Magic Pad, почта BP3, этап БП,</text><text class="t2" x="22" y="98">API площадок и банка</text><text class="t3" x="22" y="118">пустой объект + file_id,</text><text class="t3" x="22" y="131">загрузка по ссылке BFF в S3</text>
+  <rect class="bx p" x="236" y="28" width="200" height="118" rx="8"/><text class="t1" x="248" y="50">2 · OCR · Layout · VLM</text><text class="t2" x="248" y="68">текст, таблицы, печати,</text><text class="t2" x="248" y="83">рукописные пометки, формулы,</text><text class="t2" x="248" y="98">сборка многостраничных</text><text class="t3" x="248" y="118">sidecar .bpmd, один OCR-</text><text class="t3" x="248" y="131">контур с поиском</text>
+  <rect class="bx p" x="462" y="28" width="200" height="118" rx="8"/><text class="t1" x="474" y="50">3 · Классификация типа</text><text class="t2" x="474" y="68">сначала тип, потом поля</text><text class="t2" x="474" y="83">(Type before fields),</text><text class="t2" x="474" y="98">тип процесса из контекста</text><text class="t3" x="474" y="118">договор → агент AI-06,</text><text class="t3" x="474" y="131">тендер → профиль «Тендер»</text>
+  <rect class="bx p" x="688" y="28" width="202" height="118" rx="8"/><text class="t1" x="700" y="50">4 · Structured Extraction</text><text class="t2" x="700" y="68">JSON по схеме параметров</text><text class="t2" x="700" y="83">инициации процесса + MD-</text><text class="t2" x="700" y="98">описание документа</text><text class="t3" x="700" y="118">Variables API и Semantic</text><text class="t3" x="700" y="131">API канона W1</text>
+  <path class="ln" d="M210 87H232" marker-end="url(#ar2)"/><path class="ln" d="M436 87H458" marker-end="url(#ar2)"/><path class="ln" d="M662 87H684" marker-end="url(#ar2)"/>
+  <path class="ln" d="M790 146V166" marker-end="url(#ar2)"/>
+  <rect class="bx" x="688" y="170" width="202" height="118" rx="8"/><text class="t1" x="700" y="192">5 · Entity Resolution</text><text class="t2" x="700" y="210">ИНН и КПП точно, ОКПД2,</text><text class="t2" x="700" y="225">смысл позиции, договор,</text><text class="t2" x="700" y="240">ФО сделки по объекту учёта</text><text class="t3" x="700" y="260">справочник не грузится в LLM:</text><text class="t3" x="700" y="273">резолв через BFF по именам</text>
+  <rect class="bx" x="462" y="170" width="200" height="118" rx="8"/><text class="t1" x="474" y="192">6 · Confidence Scoring</text><text class="t2" x="474" y="210">двойная уверенность:</text><text class="t2" x="474" y="225">тип документа + поле</text><text class="t2" x="474" y="240">«Полное / Частичное / Нет»</text><text class="t3" x="474" y="260">ниже 70 % → вкладка</text><text class="t3" x="474" y="273">«Требуют внимания»</text>
+  <rect class="bx s" x="236" y="170" width="200" height="118" rx="8"/><text class="t1" x="248" y="192">7 · Human-in-the-Loop</text><text class="t2" x="248" y="210">оверлей: документ слева,</text><text class="t2" x="248" y="225">поля справа, подсветка</text><text class="t2" x="248" y="240">источника в документе</text><text class="t3" x="248" y="260">«Добавить поле» с повторным</text><text class="t3" x="248" y="273">OCR по выделенному фрагменту</text>
+  <rect class="bx s" x="10" y="170" width="200" height="118" rx="8"/><text class="t1" x="22" y="192">8 · Инициация ЭБП</text><text class="t2" x="22" y="210">по параметрам инициации:</text><text class="t2" x="22" y="225">черновик или сразу этап 1/2/3</text><text class="t2" x="22" y="240">(Init by rules)</text><text class="t3" x="22" y="260">создание через BFF, связь</text><text class="t3" x="22" y="273">с родителем, автосценарии</text>
+  <path class="ln" d="M688 229H666" marker-end="url(#ar2)"/><path class="ln" d="M462 229H440" marker-end="url(#ar2)"/><path class="ln s" d="M236 229H214" marker-end="url(#ar2s)"/>
+ </g>
+ <text class="cap" x="12" y="318">ОДИН МЕХАНИЗМ · РАЗНЫЕ ТИПЫ ЭКЗЕМПЛЯРОВ БП</text>
+ <path class="ln s" d="M110 288V330" marker-end="url(#ar2s)"/>
+ <g>
+  <rect class="bx" x="10" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="20" y="356">Сделка</text><text class="t3" x="20" y="374">из тендера после</text><text class="t3" x="20" y="387">ревью условий лида</text><text class="t3" x="20" y="406">«Подтвердить»</text>
+  <rect class="bx" x="138" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="148" y="356">Финансовая</text><text class="t1" x="148" y="372">операция</text><text class="t3" x="148" y="390">счёт, строка</text><text class="t3" x="148" y="403">банковской выписки</text>
+  <rect class="bx" x="266" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="276" y="356">Тендер</text><text class="t3" x="276" y="374">извещение + ТЗ,</text><text class="t3" x="276" y="387">позиции, НМЦК,</text><text class="t3" x="276" y="400">обеспечение</text>
+  <rect class="bx" x="394" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="404" y="356">Закупка</text><text class="t3" x="404" y="374">спецификация,</text><text class="t3" x="404" y="387">счёт поставщика</text><text class="t3" x="404" y="400">(эталон EVAL-04-01)</text>
+  <rect class="bx" x="522" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="532" y="356">Договор</text><text class="t3" x="532" y="374">общий ingest,</text><text class="t3" x="532" y="387">сверка агентом</text><text class="t3" x="532" y="400">AI-06</text>
+  <rect class="bx" x="650" y="334" width="120" height="86" rx="8" style="stroke:#343A7E"/><text class="t1" x="660" y="356">Мат поток</text><text class="t3" x="660" y="374">товарная накладная,</text><text class="t3" x="660" y="387">приёмка товара,</text><text class="t3" x="660" y="400">новые товары</text>
+  <rect class="bx p" x="778" y="334" width="112" height="86" rx="8"/><text class="t1" x="788" y="356">Артефакт</text><text class="t3" x="788" y="374">паспорт качества,</text><text class="t3" x="788" y="387">РД, протокол →</text><text class="t3" x="788" y="400">Досье ЭБП + Вики</text>
+ </g>
+ <rect x="10" y="436" width="436" height="94" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/>
+ <text class="t1" x="22" y="458" style="fill:#343A7E">Analyze always</text><text class="t2" x="22" y="476">каждый загруженный файл даёт JSON + MD + запись в индексе</text><text class="t2" x="22" y="492">поиска и семантике Вики, даже если экземпляр не создаётся</text><text class="t3" x="22" y="514">Run / Chain / Draft: предсказуемый прогон, цепочка на ошибки,</text><text class="t3" x="22" y="526">изменение модели только через Настройщик</text>
+ <rect x="454" y="436" width="436" height="94" rx="8" fill="#FAFAFC" stroke="#D9DADF"/>
+ <text class="t1" x="466" y="458">Безопасная запись</text><text class="t2" x="466" y="476">mapper-микросервис не пишет в монолит: экземпляр создаёт</text><text class="t2" x="466" y="492">фронт ручками BP через BFF только после подтверждения</text><text class="t3" x="466" y="514">DAG атомарных шагов вместо «комбайна»; трасса Langfuse:</text><text class="t3" x="466" y="526">orchestrator_session_id + agent_id = AI-04</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Схема извлечения = модель процесса</h5><p>Поля берутся не из шаблона распознавания, а из параметров инициации конкретного процесса BP и MD-инструкций этапа и переменных. Поменяли процесс в Настройщике: импорт сразу извлекает новые поля.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Сопоставление с живыми справочниками</h5><p>ИНН и КПП подставляют контрагента точно, позиции сверяются с товарами по ОКПД2 и смыслу наименования, счёт привязывается к ФО именно этой сделки через переменную «объект учёта». Недостающий контрагент или товар создаётся следующим циклом мастера.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Человек проверяет только сомнительное</h5><p>Поля с уверенностью ниже порога уходят во вкладку «Требуют внимания» с подсветкой источника в документе. Остальное уже в «Распознано». Без обязательных полей создаётся только черновик, дальше движок не пускает.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Результат: экземпляр на полотне, а не запись в архиве</h5><p>Созданный ЭБП сразу стоит на нужном этапе BPM-полотна, связан с родителем (сделка, проект), запускает автосценарии (ФО к оплате, шлюз качества) и мгновенно находится Глобальным поиском.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 6. Импорт: стенд -->
+<section class="slide" data-title="Стенд: ИИ Импорт" data-short="Стенд Импорта" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 2 · Живой стенд</div><h2 class="ttl">ИИ Импорт: выберите входной файл АВК и создайте экземпляр БП</h2></div>
+   <div class="row sm mut" style="gap:8px"><span class="chip ok">Полное</span><span class="chip warn">Частичное</span><span class="chip err">Нет</span><span>уровень совпадения со справочником BP</span></div></div>
+  <div class="stand" id="importStand"></div>
+ </div>
+</section>
+
+<!-- 7. Вики: архитектура -->
+<section class="slide" data-title="Вики и Артефакты: архитектура" data-short="Вики">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 3 · Корпоративная Вики BP и Артефакты · технология</div><h2 class="ttl">Единая библиотека документов в корпоративном формате, встроенная в процессы</h2></div><button class="btn pri" data-go="7">Перейти к живому стенду →</button></div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+<svg class="dg" viewBox="0 0 900 540" role="img" aria-label="Архитектура Вики BP">
+ <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker></defs>
+ <text class="cap" x="12" y="18">ВХОД</text><text class="cap" x="214" y="18">TENANT KNOWLEDGE HUB · W2</text><text class="cap" x="716" y="18">ГДЕ РАБОТАЕТ</text>
+ <rect class="bx p" x="10" y="30" width="176" height="96" rx="8"/><text class="t1" x="22" y="52">Входящие документы</text><text class="t2" x="22" y="70">DOCX, PDF, сканы, XLSX</text><text class="t2" x="22" y="85">регламенты, РД, паспорта,</text><text class="t2" x="22" y="100">архив СЗК с 1998 года</text>
+ <rect class="bx s" x="10" y="146" width="176" height="128" rx="8"/><text class="t1" x="22" y="168">ИИ Импорт → MD</text><text class="t2" x="22" y="186">распознавание, структура</text><text class="t2" x="22" y="201">заголовков и таблиц,</text><text class="t2" x="22" y="216">раскладка по разделам</text><text class="t2" x="22" y="231">корпоративного шаблона</text><text class="t3" x="22" y="252">оригинал остаётся</text><text class="t3" x="22" y="265">вложением к статье</text>
+ <rect class="bx g" x="10" y="294" width="176" height="96" rx="8"/><text class="t1" x="22" y="316">Шаблоны АВК</text><text class="t2" x="22" y="334">MD-шаблоны разделов:</text><text class="t2" x="22" y="349">регламент, РД, паспорт,</text><text class="t2" x="22" y="364">протокол, ТЗ</text>
+ <path class="ln" d="M98 126V142" marker-end="url(#ar3)"/><path class="ln d" d="M98 294V278" marker-end="url(#ar3)"/>
+ <rect x="206" y="30" width="490" height="440" rx="10" fill="#FFFFFF" stroke="#343A7E" stroke-width="1.4"/>
+ <rect class="bx p" x="222" y="46" width="220" height="196" rx="8"/><text class="t1" x="234" y="68">Проекты «Регламенты»</text><text class="t2" x="234" y="88">дерево статей и разделов</text><text class="t2" x="234" y="104">статья = MD-блоки + вложения</text><text class="t2" x="234" y="120">каждое сохранение = версия</text><text class="t2" x="234" y="136">публикация, архив, перенос</text><text class="t2" x="234" y="152">роли проекта, матрица прав</text><text class="t2" x="234" y="168">поиск в проекте (SCR-REG-03)</text><text class="t3" x="234" y="192">ENT-REG-1 Проект → ENT-REG-2</text><text class="t3" x="234" y="205">Статья → ENT-REG-3 Версия</text><text class="t3" x="234" y="226">пример: «Техдокументация»</text>
+ <rect class="bx p" x="458" y="46" width="222" height="196" rx="8"/><text class="t1" x="470" y="68">Пространство БП bp:{id}</text><text class="t2" x="470" y="88">одно на процесс, создаёт BFF</text><text class="t2" x="470" y="104">узел ЭБП node:{id} повторяет</text><text class="t2" x="470" y="120">цепочку экземпляров</text><text class="t2" x="470" y="136">раздел документа =</text><text class="t2" x="470" y="152">вики-переменная экземпляра</text><text class="t2" x="470" y="168">условие показа по типу</text><text class="t3" x="470" y="192">ENT-REG-5 → ENT-REG-6 →</text><text class="t3" x="470" y="205">ENT-REG-7 Раздел → ENT-REG-8</text><text class="t3" x="470" y="226">роль процесса «Смотрит вики»</text>
+ <rect class="bx s" x="222" y="258" width="458" height="118" rx="8"/><text class="t1" x="234" y="280">Процесс «Артефакт» и Досье ЭБП</text><text class="t2" x="234" y="300">документ = экземпляр процесса «Артефакт» (ENT-REG-11): тип, категория,</text><text class="t2" x="234" y="316">владелец и проверяющий, этапы Черновик → На проверке → Утверждён → Устарел</text><text class="t2" x="234" y="332">Досье (ENT-REG-12) группирует артефакты в карточке ЭБП, шлюз К1…К5</text><text class="t2" x="234" y="348">пропускает этап только при утверждённых обязательных документах</text><text class="t3" x="234" y="367">SCR-REG-14 Досье · SCR-REG-15 Создание по шаблону · SCR-REG-10 Исполнить</text>
+ <rect class="bx m" x="222" y="392" width="458" height="64" rx="8"/><text class="t1" x="234" y="414">W1 System Wiki: канон модели BP и семантика</text><text class="t2" x="234" y="432">термины, типы процессов и переменных, по которым Импорт и Поиск</text><text class="t2" x="234" y="447">понимают документы (Semantic API)</text>
+ <path class="ln" d="M186 210H218" marker-end="url(#ar3)"/>
+ <rect class="bx" x="716" y="30" width="176" height="92" rx="8"/><text class="t1" x="728" y="52">Этап БП</text><text class="t2" x="728" y="70">форма «Исполнить»</text><text class="t2" x="728" y="85">проверяет заполненность</text><text class="t2" x="728" y="100">разделов документа</text>
+ <rect class="bx" x="716" y="134" width="176" height="92" rx="8"/><text class="t1" x="728" y="156">Досье ЭБП</text><text class="t2" x="728" y="174">группы артефактов,</text><text class="t2" x="728" y="189">статусы, шлюз,</text><text class="t2" x="728" y="204">«Создать артефакт»</text>
+ <rect class="bx" x="716" y="238" width="176" height="92" rx="8"/><text class="t1" x="728" y="260">Глобальный поиск</text><text class="t2" x="728" y="278">статьи и разделы</text><text class="t2" x="728" y="293">в общей выдаче,</text><text class="t2" x="728" y="308">цитата блока</text>
+ <rect class="bx m" x="716" y="342" width="176" height="92" rx="8"/><text class="t1" x="728" y="364">Magic Pad</text><text class="t2" x="728" y="382">ответ по документу</text><text class="t2" x="728" y="397">с цитатой версии</text><text class="t2" x="728" y="412">и блока</text>
+ <path class="ln" d="M696 76H712" marker-end="url(#ar3)"/><path class="ln" d="M696 180H712" marker-end="url(#ar3)"/><path class="ln" d="M696 284H712" marker-end="url(#ar3)"/><path class="ln" d="M696 388H712" marker-end="url(#ar3)"/>
+ <rect x="10" y="486" width="882" height="44" rx="8" fill="#F6F8FE" stroke="#EBF2FF"/><text class="t2" x="22" y="504"><tspan font-weight="600" fill="#343A7E">Отличие от папки СЭД:</tspan> документ в BP имеет владельца, этап, проверяющего и шлюз; он наследуется в связанные процессы</text><text class="t2" x="22" y="520">и управляет движением экземпляра. Папка архива хранит файл, артефакт BP управляет работой.</text>
+</svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Распознавание в корпоративный формат</h5><p>Входящий DOCX, PDF или скан проходит тот же OCR-контур, что и импорт, и раскладывается в MD-разделы корпоративного шаблона АВК: заголовки, таблицы параметров, реквизиты. Оригинал хранится вложением, извлечённые метаданные становятся полями.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Строгая версионность и цитата</h5><p>Каждое сохранение раздела создаёт новую версию с автором и временем. Поиск и Magic Pad цитируют конкретную версию и блок, ссылка открывает то же место документа.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Документ как управляемый артефакт</h5><p>Процесс «Артефакт» несёт виды документов, условие показа оставляет на экране разделы своего вида, проверяющий утверждает документ, шлюз этапа ЭБП пропускает дальше только при утверждённых обязательных артефактах.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Права из процесса</h5><p>Пространство БП создаётся одно на процесс, читать разделы может роль с действием «Смотрит вики». Права Вики, процессов и поиска одни и те же.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8. Вики: стенд -->
+<section class="slide" data-title="Стенд: Вики и Артефакты" data-short="Стенд Вики" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">Блок 3 · Живой стенд</div><h2 class="ttl">Корпоративная Вики АВК: библиотека документов и Досье экземпляра БП</h2></div>
+   <div class="seg" id="wikiMode"><button data-m="lib" class="on">Библиотека документов</button><button data-m="dos">Досье ЭБП</button></div></div>
+  <div class="stand" id="wikiStand"></div>
+ </div>
+</section>
+<!-- 9. Сквозной сценарий -->
+<section class="slide" data-title="Сквозной сценарий АВК" data-short="Сквозной сценарий">
+ <div class="sl-in">
+  <div class="cta-row"><div><div class="kicker">End-to-End Architecture · кейс «Документы качества продукции»</div><h2 class="ttl">Паспорт качества катализатора: от скана до отгрузки и оплаты в одном контуре</h2></div>
+   <div class="row"><button class="btn out" id="e2eReset">Сбросить</button><button class="btn pri" id="e2ePlay">▶ Проиграть сценарий</button></div></div>
+  <div class="svgbox" style="padding:8px 10px">
+<svg class="dg e2e-svg" viewBox="0 0 1000 400" style="max-height:calc(100vh - 370px);min-height:300px" role="img" aria-label="Сквозной сценарий">
+ <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker></defs>
+ <rect x="150" y="8" width="842" height="384" rx="14" fill="#F6F8FE" stroke="#343A7E" stroke-dasharray="6 4"/>
+ <text class="cap" x="166" y="28" style="fill:#343A7E">ЗАКРЫТЫЙ КОНТУР АО «АВК» · BusinessPad: BFF · ACL · object storage · OCR · модели · Langfuse</text>
+ <path class="ln s fl" d="M132 200H170" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M330 200H362" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M520 200 C545 200,545 110,568 110" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M520 200 C545 200,545 300,568 300" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M760 110H788" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M760 300H788" marker-end="url(#ar4)"/>
+ <path class="ln s fl" d="M664 150V258" marker-end="url(#ar4)"/>
+ <path class="ln d" d="M884 150V256" stroke="#5D6198"/>
+ <g class="nd" data-n="1"><rect x="10" y="140" width="122" height="120" rx="10" fill="#fff" stroke="#D9DADF"/><text class="t1" x="22" y="164">1 · Вход</text><text class="t2" x="22" y="184">Паспорт качества</text><text class="t2" x="22" y="199">КТ-14, партия 204</text><text class="t3" x="22" y="219">скан PDF из ОТК СЗК,</text><text class="t3" x="22" y="232">почта, сканер, ЭДО</text></g>
+ <g class="nd" data-n="2"><rect x="172" y="140" width="158" height="120" rx="10" fill="#FFEBE4" stroke="#FF5722"/><text class="t1" x="184" y="164">2 · ИИ Импорт</text><text class="t2" x="184" y="184">OCR + VLM, тип</text><text class="t2" x="184" y="199">«Паспорт качества»,</text><text class="t2" x="184" y="214">11 полей по схеме</text><text class="t3" x="184" y="234">товар КТ-14: Полное</text><text class="t3" x="184" y="247">сделка по партии 204</text></g>
+ <g class="nd" data-n="3"><rect x="364" y="140" width="156" height="120" rx="10" fill="#FFEBE4" stroke="#FF5722"/><text class="t1" x="376" y="164">3 · Проверка ОТК</text><text class="t2" x="376" y="184">HITL: 2 поля</text><text class="t2" x="376" y="199">«Требуют внимания»</text><text class="t2" x="376" y="214">(рукописная правка)</text><text class="t3" x="376" y="234">остальные 9 уже</text><text class="t3" x="376" y="247">в «Распознано»</text></g>
+ <g class="nd" data-n="4"><rect x="570" y="52" width="190" height="98" rx="10" fill="#EFF0F6" stroke="#343A7E"/><text class="t1" x="582" y="76">4 · Экземпляр БП</text><text class="t2" x="582" y="95">Артефакт в Досье сделки</text><text class="t2" x="582" y="110">С-2026-0418, этап</text><text class="t2" x="582" y="125">«Утверждён», шлюз К2</text><text class="t3" x="582" y="141">сделка переходит к «Отгрузке»</text></g>
+ <g class="nd" data-n="5"><rect x="570" y="260" width="190" height="98" rx="10" fill="#EFF0F6" stroke="#343A7E"/><text class="t1" x="582" y="284">5 · Корпоративная Вики</text><text class="t2" x="582" y="303">статья в «Качество и</text><text class="t2" x="582" y="318">сертификация»: MD-разделы</text><text class="t2" x="582" y="333">+ оригинал, версия v1</text><text class="t3" x="582" y="349">связь с товаром и сделкой</text></g>
+ <g class="nd" data-n="6"><rect x="790" y="52" width="190" height="98" rx="10" fill="#fff" stroke="#D9DADF"/><text class="t1" x="802" y="76">6 · Автосценарий ФО</text><text class="t2" x="802" y="95">ФО «Оплата отгрузки»</text><text class="t2" x="802" y="110">заявлена к оплате,</text><text class="t2" x="802" y="125">экономист видит её</text><text class="t3" x="802" y="141">на рабочем месте</text></g>
+ <g class="nd" data-n="7"><rect x="790" y="260" width="190" height="98" rx="10" fill="#fff" stroke="#D9DADF"/><text class="t1" x="802" y="284">7 · Глобальный поиск</text><text class="t2" x="802" y="303">индекс за минуту:</text><text class="t2" x="802" y="318">«партия 204» находит</text><text class="t2" x="802" y="333">паспорт, сделку, ФО,</text><text class="t3" x="802" y="349">товар и регламент ОТК</text></g>
+</svg>
+  </div>
+  <div class="paper bd stepcap" id="e2eCap" style="padding:10px 14px;font-size:13px"><b>Нажмите «Проиграть сценарий»</b> или кликните на шаг схемы. Тот же путь работает для кейса «Архив СЗК»: скан проекта реконструкции → ИИ Импорт → Артефакт в досье проекта модернизации → статья в пространстве «Самарский завод катализаторов» → поиск по рукописным пометкам и формулам.</div>
+  <div class="grid3">
+   <div class="fact"><h5>Кейс ЭЛАР 1 · Техдокументация на оборудование</h5><p>В BP: РД и чертежи по локализации импортного оборудования становятся артефактами Закупки «Локализация насоса НД-160», регламент локализации живёт в Вики, поиск находит документ по номеру чертежа и по тексту РД.</p></div>
+   <div class="fact"><h5>Кейс ЭЛАР 2 · Архив Самарского завода катализаторов</h5><p>В BP: архив с 1998 года загружается пакетно через ИИ Импорт в пространство СЗК, проекты модернизации ведутся как ЭБП с досье и шлюзами, история реконструкций доступна поиску и Magic Pad с цитатой.</p></div>
+   <div class="fact"><h5>Кейс ЭЛАР 3 · Документы качества продукции</h5><p>В BP: паспорта, сертификаты и протоколы испытаний катализаторов, присадок и реагентов не просто хранятся, а являются условием отгрузки по сделке и автоматически привязываются к товару и партии.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 10. Итог -->
+<section class="slide" data-title="Итог" data-short="Итог">
+ <div class="sl-in" style="justify-content:center">
+  <div><div class="kicker">Итог для руководства АО «АВК»</div><h2 class="ttl">Почему BusinessPad, а не отдельный электронный архив</h2></div>
+  <div class="grid5">
+   <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></div><h5>Нет зоопарка систем</h5><p>Архив, поточная обработка, СЭД и учёт не нужно связывать мостами: Поиск, Вики, ИИ Импорт и BPM работают на одной модели данных BP3.</p></div>
+   <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div><h5>Нет двойного ввода</h5><p>Распознанные поля сразу становятся параметрами инициации Сделки, ФО, Тендера, Закупки или Артефакта, с проверкой человеком только сомнительных полей.</p></div>
+   <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h5>Сквозная трассируемость</h5><p>От скана паспорта качества до сделки, отгрузки и ФО к оплате: каждый шаг связан, виден в Досье и находится одним запросом в поиске.</p></div>
+   <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z"/></svg></div><h5>Единый AI-стек и права</h5><p>Один OCR-контур, одна семантика W1/W2, одна ролевая модель для процессов, Вики и поиска; трассы Langfuse на каждый запрос и каждый импорт.</p></div>
+   <div class="arg"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg></div><h5>Готовность к закрытому контуру</h5><p>Хранилище, OCR, индексы, модели и трассы разворачиваются в контуре АВК, фронт ходит только через BFF, интеграции и экспорт остаются в контуре BP.</p></div>
+  </div>
+  <div class="grid2">
+   <div class="paper bd"><div class="b6" style="margin-bottom:8px">Что показать АВК на следующей встрече</div>
+    <ul class="dots" style="font-size:13px;color:var(--g8)">
+     <li><b>Глобальный поиск</b> на данных стенда АВК: «КТ-14», номер извещения тендера, ИНН покупателя, фраза из паспорта качества</li>
+     <li><b>ИИ Импорт</b> реальных файлов АВК: тендерная документация → Тендер → Сделка, банковская выписка → разнесение по ФО, паспорт качества → Артефакт</li>
+     <li><b>Вики и Досье</b>: регламент входного контроля в корпоративном шаблоне и шлюз «Отгрузка», который не пускает сделку без утверждённого паспорта</li>
+    </ul></div>
+   <div class="paper bd" style="background:linear-gradient(180deg,#fff,var(--v2))"><div class="b6" style="margin-bottom:8px">Позиция в одном абзаце</div>
+    <p style="margin:0;font-size:14px;line-height:1.5">ЭЛАР хорошо хранит документы. BusinessPad заставляет документы работать: файл рождает экземпляр процесса, знание управляет этапом, а поиск видит всю компанию сразу, с учётом прав. Если АВК нужно холодное хранение на десятилетия, оно остаётся отдельным слоем, а рабочий контур документов и процессов живёт в BusinessPad.</p>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-go="3">Повторить стенд Поиска</button><button class="btn out" data-go="5">Стенд Импорта</button><button class="btn out" data-go="7">Стенд Вики</button></div></div>
+  </div>
+  <div class="sm mut">Демо-данные стендов условные и подготовлены для показа. Источники BP: спецификации AI-10 «ИИ Поиск», AI-04 «Документооборот / Импорт», AI-01 «Семантика и Wiki», AI-ADR-00/04/10, аналитика Wiki Hub 03 «Регламенты и проекты» (SCR-REG-01, 03, 06, 10, 14, 15), макеты ИИ Импорта и Поиска BP-CPQ-AI, прототипы «Тендеры» и «Выписка».</div>
+ </div>
+</section>
+
+</main>
+<div id="toastG" class="toast"></div>
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={
+ search:'<path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/>',
+ close:'<path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/>',
+ task:'<path fill="currentColor" d="M19 3h-4.2a3 3 0 0 0-5.6 0H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 14-4-4 1.4-1.4 2.6 2.6 6.6-6.6L18 9z"/>',
+ proc:'<path fill="currentColor" d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>',
+ book:'<path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 4h2v5l-1-.8L9 9z"/>',
+ ref:'<path fill="currentColor" d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0h-1c1.2.8 2 2 2 3.5V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/>',
+ gear:'<path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>',
+ magic:'<path fill="currentColor" d="m19 9 1.3-2.7L23 5l-2.7-1.3L19 1l-1.3 2.7L15 5l2.7 1.3zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12zM19 15l-1.3 2.7L15 19l2.7 1.3L19 23l1.3-2.7L23 19l-2.7-1.3z"/>',
+ doc:'<path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/>',
+ check:'<path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+ plus:'<path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>',
+ arrow:'<path fill="currentColor" d="m12 4-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/>',
+ lock:'<path fill="currentColor" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/>',
+ info:'<path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/>',
+ edit:'<path fill="currentColor" d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/>',
+ attach:'<path fill="currentColor" d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6z"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+function shell(active,crumbs,inner){
+ const items=[['task','Задачи'],['proc','Процессы'],['book','Вики'],['ref','Справочники'],['gear','Настройки']];
+ return `<div class="st-side"><div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M3 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H21v9.1c0 5.3-3.9 8.9-9 8.9s-9-3.6-9-8.9z"/></svg></div>${items.map(([i,t])=>`<div class="it ${t===active?'on':''}" title="${t}">${ic(i,20)}</div>`).join('')}</div>
+ <div class="st-main"><div class="st-top"><div class="crumbs">${crumbs}</div><div class="sysq">${ic('search',16)}<span>Поиск по системе</span></div><div class="icobtn" style="background:linear-gradient(290deg,#4D59FA,#749EF2);color:#fff;border:0" title="Magic Pad">${ic('magic',16)}</div><div class="avatar">АУ</div></div>${inner}</div>`;
+}
+function standToast(stand,msg){
+ let t=stand.querySelector('.toast'); if(!t){t=document.createElement('div');t.className='toast';stand.appendChild(t)}
+ t.innerHTML=ic('check',16)+'<span>'+msg+'</span>'; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),3200);
+}
+const chipCls={'Черновик':'grey','На проверке':'yel','Утверждён':'green','Зарегистрирован':'blue','Устарел':'mg','Отгрузка':'yel','Разбор тендера':'lav','Ожидает оплаты':'or','Подбор поставщика':'blue','Согласование':'blue','Проектирование':'lav','Действует':'green','Опубликована':'green','Исполнена':'green','Заявленная':'lav','На исполнении':'yel','Плановая':'or','Активный':'green','Подготовка к отгрузке':'blue'};
+const chip=s=>`<span class="chip ${chipCls[s]||'grey'}">${esc(s)}</span>`;
+
+/* ================= deck ================= */
+const slides=$$('.slide'); let cur=0;
+const nav=$('#nav');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.className=s.dataset.stand?'is-stand':'';b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${esc(s.dataset.short)}</span>`;b.title=s.dataset.title;b.onclick=()=>go(i);nav.appendChild(b)});
+function go(i){
+ i=Math.max(0,Math.min(slides.length-1,i)); cur=i;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ $$('#nav button').forEach((b,k)=>b.classList.toggle('on',k===i));
+ $('#counter').textContent=(i+1)+' / '+slides.length;
+ $('#prog').style.width=((i+1)/slides.length*100)+'%';
+ $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
+ if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+ slides[i].scrollTop=0;
+ document.dispatchEvent(new CustomEvent('slide',{detail:i}));
+}
+$('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g){go(+g.dataset.go)}});
+document.addEventListener('keydown',e=>{
+ const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+ else if(e.key==='Home'){go(0)} else if(e.key==='End'){go(slides.length-1)}
+});
+</script>
+<script>
+"use strict";
+/* ================= Global search ================= */
+const ALL=['dir','otk','sales'];
+const SDATA=[
+ {id:'e1',cat:'ebp',type:'Сделка',title:'С-2026-0418 · Поставка катализатора гидроочистки КТ-14, 42 т',sys:'Сделка С-2026-0418 КТ-14 АО «Волганефтехим» ИНН 6330012345 партия 204 договор Д-112/2026',text:'',st:'Подготовка к отгрузке',upd:'15.12.2026',roles:ALL,
+  kv:[['Процесс','Сделка (пресет «Оптовая торговля»)'],['Покупатель','АО «Волганефтехим»'],['Товар','Катализатор гидроочистки КТ-14'],['Объём','42 т, партия 204'],['Сумма','96 600 000,00 ₽'],['Этап','Подготовка к отгрузке, шлюз К2'],['Ответственный','Анна Белова, менеджер по продажам']],rel:['d1','d2','e3','r1','r3','w3']},
+ {id:'e2',cat:'ebp',type:'Тендер',title:'Тендер 0142300025926000227 · Катализаторы риформинга и гидроочистки',sys:'Тендер 0142300025926000227 извещение ОКПД2 20.59.56.110 ПАО «Средневолжский НПЗ» ИНН 6311098765 КТ-14 КР-110 НМЦК 48 600 000',text:'',st:'Разбор тендера',upd:'14.12.2026',roles:ALL,
+  kv:[['Процесс','Тендер'],['Площадка','Тендерплан, лот 1'],['Заказчик','ПАО «Средневолжский НПЗ»'],['НМЦК','48 600 000,00 ₽'],['Срок подачи','26.12.2026 10:00 МСК'],['Совпадение продукта','КТ-14: Полное, КР-110: Нет'],['Этап','Разбор тендера']],rel:['d6','r7','r3']},
+ {id:'e3',cat:'ebp',type:'Финансовая операция',title:'ФО-2026-1187 · Поступление по счёту № 318 (С-2026-0418)',sys:'ФО-2026-1187 счёт 318 от 02.12.2026 АО «Волганефтехим» КТ-14 партия 204 48 300 000',text:'',st:'Ожидает оплаты',upd:'15.12.2026',roles:['dir','sales'],
+  kv:[['Процесс','Финансовая операция'],['Тип операции','Поступление от покупателя'],['Сумма','48 300 000,00 ₽'],['Основание','Счёт № 318 от 02.12.2026'],['Объект учёта','Сделка С-2026-0418'],['Статус','Ожидает оплаты']],rel:['e1','d7','r1']},
+ {id:'e4',cat:'ebp',type:'Закупка',title:'З-2026-0077 · Локализация насоса-дозатора НД-160',sys:'Закупка З-2026-0077 насос НД-160 локализация импортозамещение ООО «ТехноХимМаш» ИНН 6319054321',text:'',st:'Подбор поставщика',upd:'11.12.2026',roles:ALL,
+  kv:[['Процесс','Закупка'],['Предмет','Отечественный аналог насоса-дозатора НД-160'],['Поставщик (кандидат)','ООО «ТехноХимМаш»'],['Этап','Подбор поставщика'],['Досье','РД, ТЗ на локализацию, протокол испытаний']],rel:['d5','w1','w5','r2']},
+ {id:'e5',cat:'ebp',type:'Договор',title:'Д-77/2026 · Поставка оборудования линии прокалки СЗК',sys:'Договор Д-77/2026 ООО «ТехноХимМаш» Самарский завод катализаторов СЗК печь прокалки ПП-3',text:'',st:'Действует',upd:'10.12.2026',roles:['dir'],
+  kv:[['Процесс','Договор'],['Контрагент','ООО «ТехноХимМаш»'],['Предмет','Оборудование линии прокалки, этап 2'],['Сумма','52 960 000,00 ₽'],['Статус','Действует']],rel:['e6','d8','r2']},
+ {id:'e6',cat:'ebp',type:'Проект',title:'ПР-СЗК-2026-02 · Модернизация СЗК: линия прокалки, этап 2',sys:'Проект ПР-СЗК-2026-02 Самарский завод катализаторов СЗК модернизация реконструкция цех № 3',text:'',st:'Проектирование',upd:'16.12.2026',roles:ALL,
+  kv:[['Процесс','Проект модернизации'],['Площадка','Самарский завод катализаторов, цех № 3'],['Руководитель','Олег Миронов, главный механик'],['Этап','Проектирование, шлюз К2'],['Досье','ТЗ, спецификации, чертежи 1998 года']],rel:['e5','d4','w4','r6']},
+ {id:'d1',cat:'doc',type:'PDF · скан, 2 стр.',title:'Паспорт качества КТ-14, партия 204.pdf',sys:'Паспорт качества № 204/12-26 вложение Сделка С-2026-0418',text:'ПАСПОРТ КАЧЕСТВА № 204/12-26. Катализатор гидроочистки КТ-14, партия 204, масса нетто 42 000 кг. Изготовитель: Самарский завод катализаторов. Массовая доля никеля 3,2 %, оксида молибдена 12,8 %. Насыпная плотность 0,72 г/см³. Прочность на раздавливание 1,9 кг/мм. Продукция соответствует ТУ 2175-014-05766480-2024. Начальник ОТК И. Захарова.',st:'Утверждён',upd:'12.12.2026',roles:ALL,parent:'e1',kv:[['Файл','PDF, 1,2 МБ, 2 стр., скан'],['Распознан','OCR + VLM, sidecar .bpmd'],['Привязка','Сделка С-2026-0418, Артефакт «Паспорт качества»']],rel:['e1','w3','r3']},
+ {id:'d2',cat:'doc',type:'PDF, 4 стр.',title:'Протокол испытаний № 88-ИЛ, КТ-14, партия 204.pdf',sys:'Протокол испытаний 88-ИЛ',text:'Протокол испытаний катализатора КТ-14 партии 204 в испытательной лаборатории Самарского завода катализаторов: активность в реакции гидрообессеривания 97,4 %, истираемость 0,3 %, содержание влаги 0,8 %. Образцы отобраны по акту отбора проб № 204-П.',st:'На проверке',upd:'13.12.2026',roles:ALL,parent:'e1',kv:[['Файл','PDF, 4 стр.'],['Привязка','Сделка С-2026-0418, шлюз К2']],rel:['e1','r5']},
+ {id:'d3',cat:'doc',type:'PDF, 2 стр.',title:'Сертификат соответствия, присадка ПМ-3.pdf',sys:'Сертификат соответствия ПМ-3',text:'Сертификат соответствия требованиям технического регламента. Продукция: присадка моющая ПМ-3 к дизельному топливу. Изготовитель: АО «АВК». Срок действия до 11.2028.',st:'Утверждён',upd:'02.12.2026',roles:ALL,kv:[['Файл','PDF, 2 стр.'],['Привязка','Товар «Присадка моющая ПМ-3»']],rel:['r4']},
+ {id:'d4',cat:'doc',type:'TIFF · скан 1998 года',title:'Чертёж Р-2-ТО-001, теплообменник Т-201 (архив СЗК).tif',sys:'Р-2-ТО-001 скан 1998 архив СЗК',text:'Самарский завод катализаторов. Проект реконструкции цеха № 3, 1998 г. Теплообменник Т-201 реакторного блока Р-2. Рукописная пометка: «заменить прокладку на паронит ПОН-Б, согласовано гл. механиком». Формула расчёта теплового потока: Q = k·F·Δt.',st:'Зарегистрирован',upd:'09.12.2026',roles:['dir','otk'],parent:'e6',kv:[['Файл','TIFF, 600 dpi, калька'],['Распознано','печатный текст, рукописная пометка, формула'],['Привязка','Проект ПР-СЗК-2026-02']],rel:['e6','w4','r6']},
+ {id:'d5',cat:'doc',type:'DOCX, 18 стр.',title:'РД локализации насоса НД-160.docx',sys:'РД НД-160',text:'Рабочая документация на локализацию насоса-дозатора НД-160 взамен импортного аналога. Состав: габаритный чертёж, спецификация уплотнений, программа и методика испытаний. Выполняется по регламенту локализации импортного оборудования, раздел 4.',st:'На проверке',upd:'11.12.2026',roles:ALL,parent:'e4',kv:[['Файл','DOCX, 18 стр.'],['Привязка','Закупка З-2026-0077']],rel:['e4','w1']},
+ {id:'d6',cat:'doc',type:'PDF, 36 стр.',title:'Тендерная документация_0142300025926000227.pdf',sys:'0142300025926000227 извещение',text:'Извещение о проведении закупки № 0142300025926000227. Заказчик: ПАО «Средневолжский НПЗ». Предмет: поставка катализаторов риформинга и гидроочистки. Требуется паспорт качества на каждую партию. НМЦК 48 600 000 руб., обеспечение заявки 2 %.',st:'Зарегистрирован',upd:'14.12.2026',roles:ALL,parent:'e2',kv:[['Файл','PDF, 36 стр.'],['Привязка','Тендер 0142300025926000227']],rel:['e2']},
+ {id:'d7',cat:'doc',type:'XLSX, 5 строк',title:'Банковская выписка АВК 15.12.2026.xlsx',sys:'выписка 15.12.2026 расчётный счёт',text:'Поступление 48 300 000,00 от АО «Волганефтехим», назначение: оплата по счёту 318 за катализатор КТ-14, партия 204. Списание 1 250 000,00 ООО «ТехноХимМаш»: аванс по договору Д-77/2026.',st:'Зарегистрирован',upd:'15.12.2026',roles:['dir'],kv:[['Файл','XLSX, 5 строк'],['Разнесение','ИИ Импорт → ФО']],rel:['e3']},
+ {id:'d8',cat:'doc',type:'DOCX, 6 стр.',title:'Спецификация № 2 к договору Д-77/2026.docx',sys:'Спецификация 2 Д-77/2026',text:'Спецификация № 2 к договору Д-77/2026: проектная документация линии прокалки, Самарский завод катализаторов, этап 2.',st:'Утверждён',upd:'01.12.2026',roles:['dir','otk'],parent:'e5',kv:[['Файл','DOCX, 6 стр.']],rel:['e5']},
+ {id:'w1',cat:'wiki',type:'Статья · Техдокументация оборудования',title:'Регламент локализации импортного оборудования',sys:'Регламент РГ-ТО-04 версия 6',text:'1. Назначение: порядок замены импортного оборудования отечественными аналогами. 4. Рабочая документация: комплект РД, чертежи, программа испытаний. 5. Шлюз приёмки: локализация считается завершённой после утверждения протокола испытаний.',st:'Опубликована',upd:'12.12.2026',roles:ALL,wiki:'w1',kv:[['Пространство','Техдокументация оборудования'],['Версия','v6 от 12.12.2026'],['Связь с процессом','Закупка']],rel:['e4','d5']},
+ {id:'w2',cat:'wiki',type:'Статья · Качество и сертификация',title:'Регламент входного и выходного контроля качества катализаторов',sys:'Регламент РГ-КК-02 версия 3',text:'Паспорт качества оформляется на каждую партию. Отгрузка партии без утверждённого паспорта качества и протокола испытаний не допускается (шлюз К2 «Отгрузка»).',st:'Опубликована',upd:'05.12.2026',roles:ALL,wiki:'w2',kv:[['Пространство','Качество и сертификация'],['Версия','v3'],['Связь с процессом','Сделка, шлюз К2']],rel:['e1','w3']},
+ {id:'w3',cat:'wiki',type:'Артефакт · Досье сделки',title:'Паспорт качества · КТ-14 · партия 204',sys:'Артефакт Паспорт качества КТ-14 партия 204 шлюз К2',text:'Идентификация партии: КТ-14, партия 204, 42 000 кг. Показатели качества: никель 3,2 %, оксид молибдена 12,8 %, насыпная плотность 0,72 г/см³. Заключение ОТК: соответствует ТУ.',st:'Утверждён',upd:'12.12.2026',roles:ALL,wiki:'w3',kv:[['Процесс','Артефакт, вид «Паспорт качества»'],['Досье','Сделка С-2026-0418, группа «Качество»'],['Шлюз','К2 «Отгрузка»']],rel:['e1','d1']},
+ {id:'w4',cat:'wiki',type:'Статья · Самарский завод катализаторов',title:'СЗК: проекты реконструкции и модернизации 1998-2026',sys:'История СЗК',text:'Самарский завод катализаторов, хронология. 1998: проект реконструкции цеха № 3 и реакторного блока Р-2. 2011: модернизация линии прокалки. 2026: проект модернизации линии прокалки, этап 2 (печь ПП-3). Архив чертежей распознан, рукописные пометки и формулы доступны поиску.',st:'Опубликована',upd:'16.12.2026',roles:ALL,wiki:'w4',kv:[['Пространство','Самарский завод катализаторов'],['Версия','v2']],rel:['e6','d4']},
+ {id:'w5',cat:'wiki',type:'Артефакт · Досье закупки',title:'ТЗ на локализацию · насос НД-160',sys:'Артефакт ТЗ НД-160 шлюз К1',text:'Требования к отечественному аналогу: подача 160 л/ч, давление нагнетания 10 МПа, материал проточной части 12Х18Н10Т, соответствие регламенту локализации.',st:'На проверке',upd:'11.12.2026',roles:ALL,wiki:'w1',kv:[['Процесс','Артефакт, вид «ТЗ»'],['Досье','Закупка З-2026-0077']],rel:['e4','w1']},
+ {id:'r1',cat:'ref',type:'Контрагент',title:'АО «Волганефтехим»',sys:'Волганефтехим ИНН 6330012345 КПП 633001001 покупатель',text:'',st:'Активный',upd:'03.11.2026',roles:ALL,kv:[['ИНН / КПП','6330012345 / 633001001'],['Роль','Покупатель'],['Экземпляры','Сделка С-2026-0418, ФО-2026-1187']],rel:['e1','e3']},
+ {id:'r2',cat:'ref',type:'Контрагент',title:'ООО «ТехноХимМаш»',sys:'ТехноХимМаш ИНН 6319054321 поставщик оборудования',text:'',st:'Активный',upd:'10.12.2026',roles:ALL,kv:[['ИНН','6319054321'],['Роль','Поставщик оборудования']],rel:['e4','e5']},
+ {id:'r7',cat:'ref',type:'Контрагент',title:'ПАО «Средневолжский НПЗ»',sys:'Средневолжский НПЗ ИНН 6311098765 заказчик',text:'',st:'Активный',upd:'14.12.2026',roles:ALL,kv:[['ИНН','6311098765'],['Роль','Заказчик тендера']],rel:['e2']},
+ {id:'r3',cat:'ref',type:'Товар',title:'Катализатор гидроочистки КТ-14',sys:'КТ-14 ОКПД2 20.59.56.110 ТУ 2175-014-05766480 катализатор',text:'',st:'Активный',upd:'20.10.2026',roles:ALL,kv:[['Код','КТ-14'],['ОКПД2','20.59.56.110'],['ТУ','2175-014-05766480-2024'],['Производство','Самарский завод катализаторов']],rel:['e1','e2','d1']},
+ {id:'r4',cat:'ref',type:'Товар',title:'Присадка моющая ПМ-3',sys:'ПМ-3 присадка ОКПД2 20.59.42',text:'',st:'Активный',upd:'02.12.2026',roles:ALL,kv:[['Код','ПМ-3'],['ОКПД2','20.59.42']],rel:['d3']},
+ {id:'r5',cat:'ref',type:'Сотрудник',title:'Ирина Захарова',sys:'Захарова начальник ОТК Самарский завод катализаторов СЗК качество',text:'',st:'Активный',upd:'01.09.2026',roles:ALL,kv:[['Должность','Начальник ОТК'],['Подразделение','Самарский завод катализаторов']],rel:['d1','d2']},
+ {id:'r6',cat:'ref',type:'Сотрудник',title:'Олег Миронов',sys:'Миронов главный механик Самарский завод катализаторов СЗК',text:'',st:'Активный',upd:'01.09.2026',roles:ALL,kv:[['Должность','Главный механик'],['Подразделение','Самарский завод катализаторов']],rel:['e6','d4']},
+ {id:'r8',cat:'ref',type:'Подразделение',title:'Самарский завод катализаторов (СЗК)',sys:'Самарский завод катализаторов СЗК площадка',text:'',st:'Активный',upd:'01.01.2026',roles:ALL,kv:[['Тип','Производственная площадка'],['Пространство Вики','Самарский завод катализаторов']],rel:['e6','w4','r5','r6']}
+];
+const CATS=[['all','Все'],['ebp','Экземпляры БП'],['doc','Документы и вложения'],['wiki','Вики и Артефакты'],['ref','Справочники']];
+const ROLES={dir:'Руководитель (полный доступ)',otk:'Инженер ОТК СЗК',sales:'Менеджер по продажам'};
+const PRESETS=['КТ-14','паспорт качества партия 204','Самарский завод','регламент локализации','0142300025926000227'];
+const STOP=new Set(['и','в','во','на','по','для','с','со','о','об','к','из','от','за','не','все','всё']);
+const ENDS=['иями','ями','ами','ого','его','ому','ему','ыми','ими','ией','иях','ах','ях','ов','ев','ей','ой','ий','ый','ая','яя','ое','ее','ые','ие','ую','юю','ом','ем','ам','ям','ии','ия','ию','ы','и','а','я','о','е','у','ю','ь'];
+const SYN={'сзк':['самарск'],'самарск':['сзк'],'локализац':['импортозамещ','аналог'],'импортозамещ':['локализац'],'паспорт':['сертификат'],'сертификат':['паспорт'],'качеств':['отк'],'регламент':['порядок'],'оплат':['поступлен','фо-'],'тендер':['извещен','закупк']};
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е');
+function stem(t){ if(/\d/.test(t)||t.length<=4) return t; for(const e of ENDS){ if(t.endsWith(e)&&t.length-e.length>=4) return t.slice(0,-e.length);} return t;}
+function qTokens(q){ return norm(q).replace(/[«»"(),.;:!?]/g,' ').split(/\s+/).filter(t=>t&&!STOP.has(t)).map(stem); }
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function hl(text,stems){ let h=esc(text); if(!stems.length) return h; const re=new RegExp('('+stems.map(s=>reEsc(esc(s))).join('|')+')','gi'); return h.replace(re,'<mark>$1</mark>'); }
+function snippet(text,stems){ const n=norm(text); let p=-1; for(const s of stems){const k=n.indexOf(s); if(k>=0&&(p<0||k<p)) p=k;} if(p<0) return ''; const a=Math.max(0,p-70), b=Math.min(text.length,p+110); return (a>0?'… ':'')+hl(text.slice(a,b),stems)+(b<text.length?' …':''); }
+function searchAll(q,role){
+ const toks=qTokens(q); if(!toks.length) return [];
+ const out=[];
+ for(const o of SDATA){
+  if(!o.roles.includes(role)) continue;
+  const S=norm(o.title+' '+o.sys), T=norm(o.text); let score=0, why=new Set(), semUsed=[], ok=true;
+  for(const t of toks){
+   let hit=false;
+   if(S.includes(t)){ score+= (norm(o.title).includes(t)?4:3); why.add(o.cat==='ref'?'ref':'sys'); hit=true; }
+   if(T.includes(t)){ score+=1; why.add(o.cat==='wiki'?'wiki':'txt'); hit=true; }
+   if(!hit){ const syn=(SYN[t]||[]).find(x=>S.includes(x)||T.includes(x)); if(syn){ score+=.5; why.add('sem'); semUsed.push(syn); hit=true; } }
+   if(!hit){ok=false;break;}
+  }
+  if(!ok) continue;
+  if(norm(o.title).includes(norm(q).trim())) score+=3;
+  if(o.fresh) score+=2;
+  const st=toks.concat(semUsed);
+  let snip=''; if(why.has('txt')||why.has('wiki')||(why.has('sem')&&o.text)) snip=snippet(o.text,st);
+  if(!snip) snip=hl(o.sys,st);
+  out.push({o,score,why:[...why],snip,stems:st});
+ }
+ const have=new Set(out.map(r=>r.o.id));
+ for(const r of out.slice()){ const p=r.o.parent&&byId(r.o.parent); if(p&&!have.has(p.id)&&p.roles.includes(role)){ have.add(p.id); out.push({o:p,score:.4,why:['graph'],snip:'Связан в графе с документом «'+esc(r.o.title)+'»',stems:toks}); } }
+ return out.sort((a,b)=>b.score-a.score);
+}
+const WHY={sys:['sys','системное название / реквизит'],ref:['ref','реквизит справочника'],txt:['txt','внутренний текст файла'],wiki:['wiki','текст статьи Вики'],sem:['sem','смысл запроса'],graph:['gr','связь в графе']};
+const S_ST={q:'КТ-14',cat:'all',role:'dir',open:null};
+const SS=$('#searchStand');
+function renderSearchShell(){
+ SS.innerHTML=shell('Задачи','<span>Сделки</span><span>›</span><b>Поиск</b>',`
+  <div class="st-head"><div class="xbtn">${ic('close',16)}</div><div class="sq-big">${ic('search',20)}<input id="sq" autocomplete="off" placeholder="Номер, код, ИНН, фраза из документа или статьи" value="${esc(S_ST.q)}"/><span class="chip magic" title="Гибридный поиск">BM25 + kNN + граф</span></div>
+   <div class="role">Роль ${'<select id="srole">'+Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===S_ST.role?'selected':''}>${v}</option>`).join('')+'</select>'}</div></div>
+  <div class="presets"><span class="sm mut">Запросы АВК:</span>${PRESETS.map(p=>`<button class="pre" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  <div class="st-body"><div class="panel cats" id="scats"></div><div class="panel res" id="sres"></div></div>`)+
+  `<div class="dim" id="sdim"></div><div class="sidepage" id="sside"></div>`;
+ let tmr; $('#sq').addEventListener('input',e=>{clearTimeout(tmr);tmr=setTimeout(()=>{S_ST.q=e.target.value;S_ST.cat='all';renderResults()},110)});
+ $('#srole').onchange=e=>{S_ST.role=e.target.value;renderResults()};
+ $$('.pre',SS).forEach(b=>b.onclick=()=>{S_ST.q=b.dataset.q;S_ST.cat='all';$('#sq').value=S_ST.q;renderResults()});
+ $('#sdim').onclick=closeSide;
+ renderResults();
+}
+function renderResults(){
+ const res=searchAll(S_ST.q,S_ST.role), full=searchAll(S_ST.q,'dir');
+ $$('.pre',SS).forEach(b=>b.classList.toggle('on',b.dataset.q===S_ST.q));
+ const by=c=>res.filter(r=>c==='all'||r.o.cat===c);
+ $('#scats').innerHTML=CATS.map(([k,v])=>`<div class="cat ${S_ST.cat===k?'on':''}" data-c="${k}"><span>${v}</span><span class="cnt">${k==='all'?res.length:by(k).length}</span></div>`).join('')+
+  `<div style="padding:12px" class="xs mut">Тип сущности, совпадение и права считаются в одном запросе к индексу через BFF.</div>`;
+ $$('.cat',SS).forEach(c=>c.onclick=()=>{S_ST.cat=c.dataset.c;renderResults()});
+ const box=$('#sres');
+ if(!S_ST.q.trim()){box.innerHTML=`<div class="empty">Введите запрос или выберите пример выше</div>`;return}
+ let html=`<div class="res-h"><div class="b5" style="font-size:16px">Результаты поиска по «${esc(S_ST.q)}»</div><span class="mut sm">Найдено: ${res.length}</span></div><div class="scroll" style="flex:1">`;
+ if(!res.length) html+=`<div class="empty">Ничего не найдено по «${esc(S_ST.q)}». Попробуйте номер документа, код продукта или ИНН.</div>`;
+ const cats=S_ST.cat==='all'?CATS.slice(1):CATS.filter(c=>c[0]===S_ST.cat);
+ for(const [k,v] of cats){
+  const rows=by(k); if(!rows.length) continue;
+  const show=S_ST.cat==='all'?rows.slice(0,4):rows;
+  html+=`<div class="grp-t">${v}<span class="chip neutral">${rows.length}</span>${S_ST.cat==='all'&&rows.length>4?`<a href="#" class="sm" data-more="${k}">Показать все</a>`:''}</div>
+  <table class="ut"><thead><tr><th style="width:34%">Название</th><th style="width:15%">Статус</th><th>Найдено по · совпадение</th><th style="width:86px">Обновлено</th></tr></thead><tbody>`+
+  show.map(r=>`<tr data-id="${r.o.id}"><td><div class="hitname">${hl(r.o.title,r.stems)}</div><div class="xs mut">${esc(r.o.type)}${r.o.fresh?' · <span class="chip special" style="height:16px">создан ИИ Импортом</span>':''}</div></td><td>${chip(r.o.st)}</td><td>${r.why.map(w=>`<span class="why ${WHY[w][0]}">${WHY[w][1]}</span>`).join('')}<div class="snip">${r.snip}</div></td><td class="sm mut">${r.o.upd}</td></tr>`).join('')+`</tbody></table>`;
+ }
+ html+='</div>';
+ const hidden=full.length-res.length;
+ html+=`<div class="acl">${ic('lock',16)}<span>${hidden>0?`Права роли «${ROLES[S_ST.role]}» применены в запросе: ${hidden} объект(а) недоступны и не участвуют в выдаче и счётчиках. <span class="mut">(Демо-подсказка, пользователь её не видит.)</span>`:'ACL роли применён внутри запроса к индексу. Смените роль, чтобы увидеть, как выдача сужается.'}</span></div>`;
+ box.innerHTML=html;
+ $$('[data-more]',box).forEach(a=>a.onclick=e=>{e.preventDefault();S_ST.cat=a.dataset.more;renderResults()});
+ $$('tbody tr',box).forEach(tr=>tr.onclick=()=>openSide(tr.dataset.id));
+}
+const byId=id=>SDATA.find(o=>o.id===id);
+const CATN={ebp:'Экземпляр БП',doc:'Документ',wiki:'Вики',ref:'Справочник'};
+function openSide(id){
+ const o=byId(id); if(!o) return; S_ST.open=id;
+ const st=qTokens(S_ST.q);
+ const par=o.parent?byId(o.parent):null; const par2=par&&par.rel?par.rel.map(byId).find(x=>x&&x.cat==='ref'&&x.type==='Контрагент'):null;
+ const rel=(o.rel||[]).map(byId).filter(x=>x&&x.roles.includes(S_ST.role));
+ const sp=$('#sside');
+ sp.innerHTML=`<div class="sp-h"><div class="col grow"><span class="xs mut">${CATN[o.cat]} · ${esc(o.type)}</span><h4>${esc(o.title)}</h4></div>${chip(o.st)}<button class="icobtn" id="spx" title="Закрыть">${ic('close',16)}</button></div>
+ <div class="sp-b">
+  <div class="kv">${o.kv.map(([k,v])=>`<div class="k">${esc(k)}</div><div>${esc(v)}</div>`).join('')}</div>
+  ${o.text?`<div><div class="sm mut" style="margin-bottom:4px">${o.cat==='wiki'?'Текст статьи (раздел)':'Распознанный текст (sidecar .bpmd)'}</div><div class="paper bd sm" style="line-height:1.5">${hl(o.text,st)}</div></div>`:''}
+  ${par?`<div><div class="sm mut" style="margin-bottom:4px">Живой контекст («матрёшка»)</div><div class="matr"><div>${ic('doc',14)} ${esc(o.title)}</div><div style="padding-left:16px">└ ${ic('proc',14)} <a href="#" data-open="${par.id}">${esc(par.type)} ${esc(par.title)}</a> · ${esc(par.st)}</div>${par2?`<div style="padding-left:34px">└ ${ic('ref',14)} <a href="#" data-open="${par2.id}">${esc(par2.title)}</a></div>`:''}</div></div>`:''}
+  ${rel.length?`<div><div class="sm mut" style="margin-bottom:6px">Связанные объекты</div><div class="col" style="gap:6px">${rel.map(r=>`<a href="#" data-open="${r.id}" class="doccard" style="color:inherit"><span class="tag">${CATN[r.cat]}</span><span class="grow ell">${esc(r.title)}</span>${chip(r.st)}</a>`).join('')}</div></div>`:''}
+  <div class="note">${ic('info',16)}<div>Клик по результату в BP ведёт сразу в карточку объекта (deep link). Здесь карточка открыта сайдпейджем, чтобы показать связи в рамках демо.</div></div>
+ </div>
+ <div class="sp-f">${o.wiki?`<button class="btn out" id="spwiki">Открыть в Вики</button>`:''}${par?`<button class="btn out" data-open="${par.id}">Открыть экземпляр БП</button>`:''}<button class="btn pri" id="spgo">Открыть ${o.cat==='ref'?'карточку':o.cat==='doc'?'документ':o.cat==='wiki'?'статью':'экземпляр'}</button></div>`;
+ sp.classList.add('on'); $('#sdim').classList.add('on');
+ $('#spx').onclick=closeSide;
+ $$('[data-open]',sp).forEach(a=>a.onclick=e=>{e.preventDefault();openSide(a.dataset.open)});
+ $('#spgo').onclick=()=>standToast(SS,'Переход по deep link: '+o.title);
+ const w=$('#spwiki'); if(w) w.onclick=()=>{closeSide(); WIKI_API.openArticle(o.wiki); go(7)};
+}
+function closeSide(){ $('#sside').classList.remove('on'); $('#sdim').classList.remove('on'); S_ST.open=null; }
+const SEARCH_API={ run(q){ S_ST.q=q; S_ST.cat='all'; S_ST.role='dir'; renderSearchShell(); }, add(o){ const i=SDATA.findIndex(x=>x.id===o.id); if(i>=0) SDATA.splice(i,1); SDATA.unshift(o);} };
+renderSearchShell();
+</script>
+<script>
+"use strict";
+/* ================= AI Import ================= */
+const F=(id,label,value,conf,src,m,extra)=>Object.assign({id,label,value,conf,src,m},extra||{});
+const IMP_FILES=[
+ {id:'pass',name:'Паспорт качества катализатора КТ-14.pdf',kind:'pdf',ext:'PDF',meta:'1,2 МБ · 2 стр. · скан с правкой',docType:'Паспорт качества',tconf:97,proc:'Артефакт · вид «Паспорт качества»',ctx:'Досье сделки С-2026-0418, группа «Качество»',
+  stages:['Черновик','На проверке','Утверждён','Устарел'],stOk:1,
+  fields:[F('num','Номер паспорта','204/12-26',98,'стр. 1, шапка',['ok','реквизит документа']),
+   F('prod','Продукт','Катализатор гидроочистки КТ-14',96,'стр. 1, строка 2',['ok','Товар «КТ-14» · ОКПД2 20.59.56.110']),
+   F('lot','Партия','204',99,'стр. 1, строка 2',['ok','партия в ФО отгрузки сделки С-2026-0418']),
+   F('mass','Масса нетто','42 000 кг',95,'стр. 1, строка 3',['ok','совпадает с объёмом сделки']),
+   F('mfr','Изготовитель','Самарский завод катализаторов',97,'стр. 1, строка 4',['ok','Подразделение «СЗК»']),
+   F('ni','Массовая доля никеля','3,2 %',93,'таблица показателей, стр. 1',['ok','норма ТУ 2,8-3,6 %']),
+   F('mo','Массовая доля MoO₃','12,8 %',91,'таблица показателей, стр. 1',['ok','норма ТУ 12,0-14,0 %']),
+   F('dens','Насыпная плотность','0,72 г/см³',88,'таблица показателей, стр. 1',['ok','норма ТУ 0,68-0,78']),
+   F('str','Прочность на раздавливание','1,9 кг/мм',62,'таблица, рукописная правка поверх «1,7»',['part','рукописная правка: подтвердите значение'],{att:1,input:1}),
+   F('tu','Технические условия','ТУ 2175-014-05766480-2024',68,'стр. 2, заключение',['part','в карточке товара ТУ ред. 2021'],{att:1,opts:['ТУ 2175-014-05766480-2024 (из документа, обновить товар)','ТУ 2175-014-05766480-2021 (из справочника)']}),
+   F('deal','Сделка-родитель','С-2026-0418 · АО «Волганефтехим»',94,'по партии 204 и покупателю',['ok','объект учёта: Сделка'])],
+  doc:`<div class="c xs">АО «АВК» · Самарский завод катализаторов · Отдел технического контроля</div><h5>ПАСПОРТ КАЧЕСТВА № <span class="hx" data-f="num">204/12-26</span></h5><div class="c xs">дата выдачи 08.12.2026</div>
+  <p>Наименование продукции: <span class="hx" data-f="prod">Катализатор гидроочистки КТ-14</span>, партия № <span class="hx" data-f="lot">204</span><br/>Масса нетто: <span class="hx" data-f="mass">42 000 кг</span> · Упаковка: биг-бэги, 84 шт.<br/>Изготовитель: <span class="hx" data-f="mfr">Самарский завод катализаторов</span><br/>Получатель: <span class="hx" data-f="deal">АО «Волганефтехим», договор Д-112/2026</span></p>
+  <table><tr><th>Показатель</th><th>Норма по ТУ</th><th>Факт</th></tr><tr><td>Массовая доля никеля, %</td><td>2,8-3,6</td><td><span class="hx" data-f="ni">3,2</span></td></tr><tr><td>Массовая доля MoO₃, %</td><td>12,0-14,0</td><td><span class="hx" data-f="mo">12,8</span></td></tr><tr><td>Насыпная плотность, г/см³</td><td>0,68-0,78</td><td><span class="hx" data-f="dens">0,72</span></td></tr><tr><td>Прочность на раздавливание, кг/мм</td><td>не менее 1,6</td><td><span class="hx" data-f="str"><s>1,7</s> <span class="hw">1,9</span></span></td></tr></table>
+  <p>Заключение: продукция соответствует <span class="hx" data-f="tu">ТУ 2175-014-05766480-2024</span>.</p><p>Начальник ОТК ____ <span class="hw">Захарова</span> &nbsp; М.П.</p>`,
+  scanned:1, result:{type:'Артефакт',title:'Паспорт качества · КТ-14 · партия 204',cat:'wiki',sys:'Артефакт Паспорт качества 204/12-26 КТ-14 партия 204',q:'партия 204',tabs:['Основное','Разделы документа','Документы','Связи'],
+   links:[['Сделка С-2026-0418','Досье · Качество, шлюз К2'],['Товар КТ-14','ТУ обновлены'],['Вики: Качество и сертификация','статья в MD + оригинал PDF']]}},
+ {id:'tnd',name:'Тендерная документация_0142300025926000227.pdf',kind:'pdf',ext:'PDF',meta:'3,4 МБ · 36 стр. · извещение + ТЗ',docType:'Тендерная документация',tconf:96,proc:'Тендер',ctx:'Реестр тендеров, источник «Документы тендера»',
+  stages:['Разбор тендера','Подготовка заявки','Подача','Итоги','Сделка'],stOk:0,
+  fields:[F('num','Номер извещения','0142300025926000227',99,'стр. 1, шапка',['ok','ключ торга, дубликатов нет']),
+   F('cust','Заказчик','ПАО «Средневолжский НПЗ», ИНН 6311098765',97,'стр. 1, раздел «Заказчик»',['ok','Контрагент найден по ИНН и КПП']),
+   F('subj','Предмет закупки','Поставка катализаторов риформинга и гидроочистки',95,'стр. 1',['ok','направление «Катализаторы»']),
+   F('nmck','НМЦК','48 600 000,00 ₽',96,'стр. 2, п. 4',['ok','']),
+   F('dl','Окончание подачи заявок','26.12.2026 10:00 МСК',94,'стр. 2, п. 7',['ok','задача ответственному за 3 дня']),
+   F('sec','Обеспечение заявки','2 % (972 000,00 ₽)',90,'стр. 3, п. 12',['ok','ФО «Обеспечение заявки» будет плановой']),
+   F('p1','Позиция 1','Катализатор риформинга КР-110, 24 т',58,'ТЗ, таблица 1, строка 1',['no','нет в справочнике «Товары»'],{att:1,opts:['Создать товар «КР-110» следующим шагом мастера','Сопоставить с «Катализатор риформинга КР-104» (аналог)']}),
+   F('p2','Позиция 2','Катализатор гидроочистки КТ-14 или эквивалент, 18 т',92,'ТЗ, таблица 1, строка 2',['ok','Товар «КТ-14» · Полное']),
+   F('okpd','ОКПД2','20.59.56.110',74,'стр. 1',['part','Частичное: код совпал для позиции 2']),
+   F('req','Требование к поставке','Паспорт качества на каждую партию',88,'ТЗ, п. 5.3',['ok','условие лида → шлюз К2 будущей Сделки'])],
+  doc:`<h5>ИЗВЕЩЕНИЕ О ПРОВЕДЕНИИ ЗАКУПКИ</h5><div class="c">№ <span class="hx" data-f="num">0142300025926000227</span></div>
+  <p><b>1. Заказчик:</b> <span class="hx" data-f="cust">ПАО «Средневолжский НПЗ», ИНН 6311098765</span>, КПП 631101001.<br/><b>2. Предмет:</b> <span class="hx" data-f="subj">поставка катализаторов риформинга и гидроочистки</span>, ОКПД2 <span class="hx" data-f="okpd">20.59.56.110</span>.<br/><b>4. НМЦК:</b> <span class="hx" data-f="nmck">48 600 000,00 руб.</span> с НДС.<br/><b>7. Окончание подачи заявок:</b> <span class="hx" data-f="dl">26.12.2026 в 10:00 (МСК)</span>.<br/><b>12. Обеспечение заявки:</b> <span class="hx" data-f="sec">2 % от НМЦК</span>.</p>
+  <p><b>Техническое задание, таблица 1</b></p><table><tr><th>№</th><th>Наименование</th><th>Кол-во</th></tr><tr><td>1</td><td><span class="hx" data-f="p1">Катализатор риформинга КР-110</span></td><td>24 т</td></tr><tr><td>2</td><td><span class="hx" data-f="p2">Катализатор гидроочистки КТ-14 или эквивалент</span></td><td>18 т</td></tr></table>
+  <p>5.3. Поставщик предоставляет <span class="hx" data-f="req">паспорт качества на каждую партию</span> продукции.</p>`,
+  result:{type:'Тендер',title:'Тендер 0142300025926000227 · Катализаторы риформинга и гидроочистки',cat:'ebp',sys:'Тендер 0142300025926000227 ПАО «Средневолжский НПЗ» КТ-14 КР-110',q:'0142300025926000227',tabs:['Основное','Позиции','Условия лида','Документы'],
+   links:[['Контрагент ПАО «Средневолжский НПЗ»','найден по ИНН'],['Товар КТ-14','позиция 2, Полное'],['Сделка (по кнопке «Подтвердить»)','предзаполнение из условий лида']]}},
+ {id:'vyp',name:'Банковская выписка_АВК.xlsx',kind:'xls',ext:'XLSX',meta:'48 КБ · 5 строк · 15.12.2026',docType:'Банковская выписка',tconf:99,proc:'Финансовая операция · разнесение строк',ctx:'Финансовый канал «Счёт-1», рабочее место финансиста',
+  stages:['Плановая','Заявленная','На исполнении','Исполнена'],stOk:3,
+  fields:[F('r1','Строка 1 · поступление','48 300 000,00 ₽ · АО «Волганефтехим»',98,'«Оплата по счёту 318 за катализатор КТ-14, партия 204»',['ok','ФО-2026-1187 · счёт 318 · сделка С-2026-0418']),
+   F('r2','Строка 2 · списание','1 250 000,00 ₽ · ООО «ТехноХимМаш»',95,'«Аванс по договору Д-77/2026, спецификация 3»',['ok','ФО-2026-1192 · договор Д-77/2026']),
+   F('r3','Строка 3 · поступление','312 400,00 ₽ · АО «Химреактив-Поволжье»',66,'«Оплата за присадку ПМ-3» (номер счёта не указан)',['part','2 кандидата с той же суммой'],{att:1,opts:['ФО-2026-1201 · счёт 344 от 01.12 · 312 400,00','ФО-2026-1205 · счёт 351 от 08.12 · 312 400,00']}),
+   F('r4','Строка 4 · списание','86 000,00 ₽ · ООО «ЛабСервис»',41,'«Поверка хроматографа ИЛ СЗК, акт 77»',['no','новый контрагент, ФО не найдена'],{att:1,opts:['Создать ФО «Расход: поверка оборудования» и контрагента ООО «ЛабСервис»','Оставить строку на ручное разнесение']}),
+   F('r5','Строка 5 · комиссия','9 870,00 ₽ · Банк',99,'«Комиссия за ведение счёта, декабрь»',['ok','ФО «Банковские комиссии · декабрь»'])],
+  doc:`<table style="font-family:Arial,sans-serif"><tr><th colspan="5" style="background:#1E7D45;color:#fff">Выписка по счёту 40702810…4471 за 15.12.2026 · АО «АВК»</th></tr><tr><th>№</th><th>Контрагент</th><th>Приход</th><th>Расход</th><th>Назначение платежа</th></tr>
+  <tr><td>1</td><td><span class="hx" data-f="r1">АО «Волганефтехим»</span></td><td>48 300 000,00</td><td></td><td>Оплата по счёту 318 за катализатор КТ-14, партия 204</td></tr>
+  <tr><td>2</td><td><span class="hx" data-f="r2">ООО «ТехноХимМаш»</span></td><td></td><td>1 250 000,00</td><td>Аванс по договору Д-77/2026, спецификация 3</td></tr>
+  <tr><td>3</td><td><span class="hx" data-f="r3">АО «Химреактив-Поволжье»</span></td><td>312 400,00</td><td></td><td>Оплата за присадку ПМ-3</td></tr>
+  <tr><td>4</td><td><span class="hx" data-f="r4">ООО «ЛабСервис»</span></td><td></td><td>86 000,00</td><td>Поверка хроматографа ИЛ СЗК, акт 77</td></tr>
+  <tr><td>5</td><td><span class="hx" data-f="r5">Банк</span></td><td></td><td>9 870,00</td><td>Комиссия за ведение счёта, декабрь</td></tr></table>
+  <p style="font-family:Arial,sans-serif;font-size:11px;color:#555">Входящий остаток 214 600 112,40 · Исходящий остаток 261 554 642,40</p>`,
+  result:{type:'Финансовые операции',title:'Разнесение выписки 15.12.2026 · 5 строк',cat:'ebp',sys:'выписка 15.12.2026 ФО-2026-1187 ФО-2026-1192 Волганефтехим ЛабСервис',q:'Волганефтехим',tabs:['Строки и ФО','Основное','Документы'],
+   links:[['ФО-2026-1187','Исполнена, сделка С-2026-0418'],['ФО-2026-1192','Исполнена, договор Д-77/2026'],['Контрагент ООО «ЛабСервис»','создаётся по выбору в строке 4']]}},
+ {id:'spec',name:'Спецификация_СЗК_модернизация.docx',kind:'wd',ext:'DOCX',meta:'220 КБ · 7 стр.',docType:'Спецификация к договору',tconf:95,proc:'Закупка',ctx:'Проект ПР-СЗК-2026-02 «Модернизация СЗК: линия прокалки, этап 2»',
+  stages:['Черновик','Согласование','Заказ','Поставка','Приёмка'],stOk:1,
+  fields:[F('num','Номер спецификации','№ 3 от 10.12.2026',97,'стр. 1, шапка',['ok','']),
+   F('dog','Договор','Д-77/2026',96,'стр. 1',['ok','ЭБП «Договор» Д-77/2026 найден']),
+   F('sup','Поставщик','ООО «ТехноХимМаш», ИНН 6319054321',98,'стр. 1, реквизиты',['ok','Контрагент найден по ИНН']),
+   F('p1','Позиция 1','Печь прокалки ПП-3, 1 шт., 38 400 000 ₽',71,'таблица, строка 1',['part','Частичное: в справочнике модель ПП-2']),
+   F('p2','Позиция 2','Футеровка муллитокремнезёмистая, 46 м³',55,'таблица, строка 2',['no','нет в справочнике «Товары»'],{att:1,opts:['Создать товар следующим шагом мастера','Сопоставить с «Футеровка МКРР-130» (аналог)']}),
+   F('p3','Позиция 3','Система газоочистки СГО-12, 1 компл.',93,'таблица, строка 3',['ok','Товар «СГО-12» · Полное']),
+   F('sum','Сумма','52 960 000,00 ₽ с НДС',95,'таблица, итог',['ok','в лимите договора Д-77/2026']),
+   F('term','Срок поставки','до 30.04.2027',92,'п. 3',['ok','']),
+   F('obj','Объект','Самарский завод катализаторов, линия прокалки, этап 2',89,'п. 1',['ok','Проект ПР-СЗК-2026-02 (родитель)'])],
+  doc:`<h5>СПЕЦИФИКАЦИЯ <span class="hx" data-f="num">№ 3 от 10.12.2026</span></h5><div class="c">к договору поставки № <span class="hx" data-f="dog">Д-77/2026</span></div>
+  <p>Поставщик: <span class="hx" data-f="sup">ООО «ТехноХимМаш», ИНН 6319054321</span>. Покупатель: АО «АВК».<br/>1. Объект поставки: <span class="hx" data-f="obj">Самарский завод катализаторов, линия прокалки, этап 2</span>.</p>
+  <table><tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Сумма, руб.</th></tr><tr><td>1</td><td><span class="hx" data-f="p1">Печь прокалки ПП-3</span></td><td>1 шт.</td><td>38 400 000,00</td></tr><tr><td>2</td><td><span class="hx" data-f="p2">Футеровка муллитокремнезёмистая</span></td><td>46 м³</td><td>6 310 000,00</td></tr><tr><td>3</td><td><span class="hx" data-f="p3">Система газоочистки СГО-12</span></td><td>1 компл.</td><td>8 250 000,00</td></tr><tr><td colspan="3"><b>Итого с НДС</b></td><td><span class="hx" data-f="sum">52 960 000,00</span></td></tr></table>
+  <p>3. Срок поставки: <span class="hx" data-f="term">до 30.04.2027</span>.</p>`,
+  result:{type:'Закупка',title:'З-2026-0091 · Линия прокалки СЗК: спецификация № 3',cat:'ebp',sys:'Закупка З-2026-0091 спецификация 3 Д-77/2026 ПП-3 СГО-12 футеровка ТехноХимМаш Самарский завод',q:'ПП-3',tabs:['Основное','Позиции','Документы','Связи'],
+   links:[['Проект ПР-СЗК-2026-02','родительский экземпляр'],['Договор Д-77/2026','лимит и сумма сверены'],['Вики: Самарский завод катализаторов','спецификация в MD + оригинал DOCX']]}}
+];
+const PIPE=f=>[
+ ['Загрузка','объект + file_id, байты в object storage по ссылке BFF'],
+ ['OCR, layout и таблицы',f.scanned?'скан: печатный текст, таблица, рукописная правка, печать':'текст, структура, таблицы → sidecar .bpmd'],
+ ['Классификация',`тип «${f.docType}», уверенность ${f.tconf} %`],
+ ['Извлечение JSON + MD',`${f.fields.length} полей по схеме процесса «${f.proc.split(' · ')[0]}»`],
+ ['Сопоставление со справочниками','ИНН/КПП, ОКПД2, товары, договоры, ФО'],
+ ['Оценка уверенности',`${f.fields.filter(x=>x.att).length} поля требуют внимания`]];
+const I_ST={file:'pass',phase:'pick',step:0,tab:'att',fields:null,created:null,rtab:0};
+const IS=$('#importStand');
+let pipeTimer=null;
+function cloneFields(f){return f.fields.map(x=>Object.assign({},x,{done:false,choice:x.opts?x.opts[0]:null}))}
+function curFile(){return IMP_FILES.find(x=>x.id===I_ST.file)}
+function mlvl(l){return l==='ok'?'<span class="chip ok">Полное</span>':l==='part'?'<span class="chip warn">Частичное</span>':'<span class="chip err">Нет</span>'}
+function ringColor(c){return c>=85?'var(--ok)':c>=70?'#E0A800':'var(--err)'}
+function renderImport(){
+ const f=curFile();
+ const left=`<div class="panel files col scroll"><div class="b5">Входные файлы АВК</div><div class="xs mut" style="margin-bottom:2px">Вкладка «Документы» ЭБП, почта, Magic Pad или этап БП</div>
+  ${IMP_FILES.map(x=>`<div class="fcard ${x.id===I_ST.file?'on':''}" data-file="${x.id}"><div class="ficon ${x.kind}">${x.ext}</div><div class="grow"><div class="b5 sm" style="word-break:break-word">${esc(x.name)}</div><div class="xs mut">${esc(x.meta)}</div></div></div>`).join('')}
+  <button class="btn pri" id="impRun" style="justify-content:center;margin-top:4px" ${I_ST.phase==='run'?'disabled':''}>${ic('magic',16)} ${I_ST.phase==='pick'?'Обработать в ИИ Импорте':'Обработать заново'}</button>
+  ${I_ST.phase!=='pick'?`<div class="pipe">${PIPE(f).map((p,i)=>`<div class="pstep ${i<I_ST.step?'done':i===I_ST.step&&I_ST.phase==='run'?'run':''}"><span class="dot">${i<I_ST.step?'✓':''}</span><div>${p[0]}<small>${esc(p[1])}</small></div></div>`).join('')}</div>`:''}
+ </div>`;
+ let center='';
+ if(I_ST.phase==='pick'){
+  center=`<div class="panel grow" style="border:1px solid var(--g3);align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px"><div style="width:64px;height:64px;border-radius:16px;background:var(--m1);color:var(--m8);display:grid;place-items:center">${ic('magic',32)}</div><div class="b6" style="font-size:17px">Выберите файл и нажмите «Обработать в ИИ Импорте»</div><div class="mut" style="max-width:520px">Импорт определит тип документа, извлечёт поля по схеме нужного процесса, сопоставит их со справочниками BP и предложит экземпляр БП: Артефакт, Тендер, Финансовые операции или Закупку.</div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap;justify-content:center">${IMP_FILES.map(x=>`<span class="chip neutral">${esc(x.docType)} → ${esc(x.result.type)}</span>`).join('')}</div></div>`;
+ } else if(I_ST.phase==='run'){
+  center=`<div class="panel docview scroll"><div class="doc ${f.scanned?'scanned':''}" style="opacity:.55">${f.doc}</div></div><div class="panel fields" style="align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center"><div class="ring" style="--v:${Math.round(I_ST.step/6*100)};--c:var(--m8)"><span>${Math.round(I_ST.step/6*100)}%</span></div><div class="b5">${esc(PIPE(f)[Math.min(I_ST.step,5)][0])}…</div><div class="sm mut">${esc(PIPE(f)[Math.min(I_ST.step,5)][1])}</div></div>`;
+ } else if(I_ST.phase==='review'){
+  const fl=I_ST.fields, att=fl.filter(x=>x.att&&!x.done), okf=fl.filter(x=>!x.att||x.done);
+  const list=I_ST.tab==='att'?att:okf;
+  center=`<div class="panel docview scroll" id="docv"><div class="doc ${f.scanned?'scanned':''}">${f.doc}</div></div>
+  <div class="panel fields col">
+   <div style="padding:12px 12px 8px"><div class="row"><div class="b5" style="font-size:17px">Распознанные поля</div><span class="grow"></span><span class="chip lav">${esc(f.docType)} · ${f.tconf} %</span></div>
+    <div class="xs mut" style="margin-top:4px">Процесс: <b style="color:var(--t)">${esc(f.proc)}</b> · ${esc(f.ctx)}</div></div>
+   <div class="ftabs"><button data-t="att" class="${I_ST.tab==='att'?'on':''}">Требуют внимания<span class="cnt">${att.length}</span></button><button data-t="ok" class="${I_ST.tab==='ok'?'on':''}">Распознано<span class="cnt">${okf.length}</span></button></div>
+   <div class="row xs mut" style="padding:6px 12px;justify-content:space-between"><span>Поля схемы процесса</span><span>Уверенность ниже 70 % → проверка</span></div>
+   <div class="scroll col" style="gap:6px;padding:0 12px 10px;flex:1">${list.length?list.map(x=>fieldHtml(x)).join(''):`<div class="empty" style="padding:24px">${I_ST.tab==='att'?'Все сомнительные поля проверены. Можно создавать экземпляр.':'Нет полей'}</div>`}</div>
+   <div class="sp-f" style="justify-content:space-between;align-items:center"><span class="xs mut" style="max-width:48%">${att.length?`Осталось проверить: ${att.length}. Без проверки создаётся только черновик.`:`Обязательные поля заполнены: экземпляр встанет на этап «${esc(f.stages[f.stOk])}».`}</span><div class="row"><button class="btn out" id="impCancel">Отменить</button><button class="btn pri" id="impCreate">${att.length?'Создать черновик ЭБП':'Создать экземпляр БП'}</button></div></div>
+  </div>`;
+ } else if(I_ST.phase==='done'){
+  center=createdHtml(f);
+ }
+ IS.innerHTML=shell('Задачи',`<span>Процессы</span><span>›</span><span>${esc(f.result.type)}</span><span>›</span><b>ИИ Импорт</b>`,`<div class="st-head"><div class="xbtn">${ic('close',16)}</div><h3>${I_ST.phase==='done'?'Экземпляр создан':'Импорт документа'}</h3>${I_ST.phase==='review'?'<span class="chip special">HITL</span>':''}<span class="grow"></span><span class="chip magic">AI-04 · DAG атомарных шагов</span></div><div class="st-body">${left}${center}</div>`);
+ bindImport();
+ if(I_ST.phase==='review') markDoc();
+}
+function fieldHtml(x){
+ const conf=x.done?100:x.conf;
+ const input=x.att&&!x.done?(x.opts?`<select data-sel="${x.id}">${x.opts.map(o=>`<option ${o===x.choice?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input data-inp="${x.id}" value="${esc(x.value)}"/>`):`<div class="val">${esc(x.done&&x.opts?x.choice:x.value)}</div>`;
+ return `<div class="fld ${x.att&&!x.done?'att':''}" data-hf="${x.id}"><div class="col" style="gap:3px;min-width:0"><label>${esc(x.label)}</label>${input}</div><div class="ring" style="--v:${conf};--c:${ringColor(conf)}"><span>${conf}%</span></div>
+  <div class="match">${x.done?'<span class="chip ok">проверено человеком</span>':mlvl(x.m[0])}${x.m[1]?`<span class="xs mut">${esc(x.m[1])}</span>`:''}${x.att&&!x.done?`<span class="grow"></span><button class="btn blue" style="height:26px;padding:0 10px" data-ok="${x.id}">Подтвердить</button>`:''}</div>
+  <div class="src">Источник: ${esc(x.src)}</div></div>`;
+}
+function createdHtml(f){
+ const c=I_ST.created, stIdx=c.stage;
+ const tabs=f.result.tabs; const t=I_ST.rtab;
+ let body='';
+ const fl=I_ST.fields;
+ if(f.id==='vyp'&&t===0){
+  body=`<table class="ut"><thead><tr><th>Строка выписки</th><th>Финансовая операция</th><th style="width:120px">Статус ФО</th></tr></thead><tbody>${fl.map(x=>`<tr><td><div class="b5">${esc(x.value)}</div><div class="xs mut">${esc(x.src)}</div></td><td>${esc(x.opts?x.choice:x.m[1])}</td><td>${x.att&&!x.done?chip('Черновик'):x.id==='r4'?chip('Плановая'):chip('Исполнена')}</td></tr>`).join('')}</tbody></table>`;
+ } else if(tabs[t]==='Позиции'){
+  const ps=fl.filter(x=>/^p\d/.test(x.id));
+  body=`<table class="ut"><thead><tr><th>Позиция</th><th style="width:120px">Совпадение</th><th>Справочник BP</th></tr></thead><tbody>${ps.map(x=>`<tr><td>${esc(x.value)}</td><td>${x.done?'<span class="chip ok">проверено</span>':mlvl(x.m[0])}</td><td class="sm">${esc(x.done&&x.opts?x.choice:x.m[1])}</td></tr>`).join('')}</tbody></table>`;
+ } else if(tabs[t]==='Документы'){
+  body=`<div class="col" style="gap:8px;padding:12px"><div class="doccard"><div class="ficon ${f.kind}" style="width:26px;height:32px;font-size:8px">${f.ext}</div><div class="grow"><div class="b5">${esc(f.name)}</div><div class="xs mut">оригинал, вложение экземпляра</div></div></div><div class="doccard"><div class="ficon wd" style="width:26px;height:32px;font-size:8px;background:var(--p)">MD</div><div class="grow"><div class="b5">${esc(f.docType)} · описание.md</div><div class="xs mut">MD-описание для HITL, аудита и Вики</div></div></div><div class="doccard"><div class="ficon wd" style="width:26px;height:32px;font-size:8px;background:var(--g6)">JSON</div><div class="grow"><div class="b5">extraction.json</div><div class="xs mut">поля → Variables API, трасса Langfuse</div></div></div></div>`;
+ } else if(tabs[t]==='Связи'||tabs[t]==='Условия лида'){
+  body=`<div class="col" style="gap:8px;padding:12px">${f.result.links.map(l=>`<div class="doccard">${ic('arrow',16)}<div class="grow"><div class="b5">${esc(l[0])}</div><div class="xs mut">${esc(l[1])}</div></div></div>`).join('')}</div>`;
+ } else if(tabs[t]==='Разделы документа'){
+  body=`<div class="col" style="gap:6px;padding:12px">${[['Идентификация партии','4 из 4'],['Показатели качества','4 из 4'],['Заключение ОТК','1 из 1']].map(s=>`<div class="secrow"><span class="ck">✓</span><b>${s[0]}</b><span class="grow"></span><span class="xs mut">обязательные заполнены: ${s[1]}</span></div>`).join('')}<div class="note">${ic('info',16)}<div>Разделы документа это вики-переменные экземпляра «Артефакт». Статья доступна в пространстве «Качество и сертификация», цитируется поиском и Magic Pad с версией.</div></div></div>`;
+ } else {
+  body=`<div class="kv" style="padding:12px;grid-template-columns:200px 1fr">${fl.slice(0,9).map(x=>`<div class="k">${esc(x.label)}</div><div>${esc(x.done&&x.opts?x.choice:x.value)}${x.att&&!x.done?' <span class="chip warn">требует проверки</span>':''}</div>`).join('')}</div>`;
+ }
+ return `<div class="panel grow col" style="border:1px solid var(--g3);min-width:0"><div class="scroll" style="flex:1;padding:12px">
+  <div class="ebp"><div class="ebp-h"><span class="tag">${esc(f.result.type)}</span><div class="b6 grow ell" style="font-size:15px">${esc(f.result.title)}</div>${chip(f.stages[stIdx])}</div>
+   <div class="stages">${f.stages.map((s,i)=>`<span class="stg ${i<stIdx?'done':i===stIdx?'cur':''}">${esc(s)}</span>`).join('<span class="mut">›</span>')}</div>
+   <div class="xs mut" style="padding:0 12px 8px">Полотно процесса «${esc(f.proc.split(' · ')[0])}»: экземпляр инициирован по параметрам инициации${c.draft?', обязательные поля не подтверждены, поэтому черновик':''}. ${esc(f.ctx)}.</div>
+   <div class="tabs">${tabs.map((x,i)=>`<button data-rt="${i}" class="${i===t?'on':''}">${esc(x)}</button>`).join('')}</div>
+   <div>${body}</div></div>
+  <div class="grid3" style="margin-top:12px">
+   <div class="fact"><h5>${ic('search',16)} Уже в Глобальном поиске</h5><p>Экземпляр и текст файла проиндексированы по событию создания.</p><button class="btn out" style="margin-top:8px" id="toSearch">Найти «${esc(f.result.q)}»</button></div>
+   <div class="fact"><h5>${ic('book',16)} В Вики и Досье</h5><p>${f.id==='pass'?'Артефакт лёг в Досье сделки и в пространство «Качество и сертификация».':f.id==='spec'?'Спецификация доступна в пространстве «Самарский завод катализаторов».':'MD-описание документа доступно семантике Вики и Magic Pad.'}</p><button class="btn out" style="margin-top:8px" id="toWiki">${f.id==='pass'?'Открыть Досье сделки':'Открыть Вики'}</button></div>
+   <div class="fact"><h5>${ic('proc',16)} Дальше по процессу</h5><p>${f.id==='tnd'?'После ревью условий лида «Подтвердить» создаёт Сделку с предзаполнением.':f.id==='vyp'?'ФО сдвинуты в «Исполнена», экономист видит итог на рабочем месте.':f.id==='pass'?'Проверяющий утверждает паспорт, шлюз К2 пропускает отгрузку.':'Закупка уходит на согласование, недостающий товар создаётся следующим циклом.'}</p>${f.id==='tnd'?'<button class="btn pri" style="margin-top:8px" id="mkDeal">Подтвердить и создать Сделку</button>':''}</div>
+  </div></div>
+  <div class="sp-f"><button class="btn out" id="impAgain">Импортировать другой файл</button></div></div>`;
+}
+function bindImport(){
+ $$('[data-file]',IS).forEach(c=>c.onclick=()=>{ if(I_ST.phase==='run') return; I_ST.file=c.dataset.file; I_ST.phase='pick'; I_ST.step=0; I_ST.created=null; renderImport(); });
+ const run=$('#impRun'); if(run) run.onclick=startPipe;
+ $$('.ftabs button',IS).forEach(b=>b.onclick=()=>{I_ST.tab=b.dataset.t;renderImport()});
+ $$('[data-hf]',IS).forEach(el=>{ el.onmouseenter=()=>lit(el.dataset.hf,true); el.onmouseleave=()=>lit(el.dataset.hf,false); });
+ $$('[data-inp]',IS).forEach(i=>i.oninput=()=>{const x=I_ST.fields.find(z=>z.id===i.dataset.inp); x.value=i.value;});
+ $$('[data-sel]',IS).forEach(s=>s.onchange=()=>{const x=I_ST.fields.find(z=>z.id===s.dataset.sel); x.choice=s.value;});
+ $$('[data-ok]',IS).forEach(b=>b.onclick=()=>{const x=I_ST.fields.find(z=>z.id===b.dataset.ok); x.done=true; renderImport(); standToast(IS,'Поле «'+x.label+'» подтверждено');});
+ const cr=$('#impCreate'); if(cr) cr.onclick=createEbp;
+ const cc=$('#impCancel'); if(cc) cc.onclick=()=>{I_ST.phase='pick';I_ST.step=0;renderImport()};
+ $$('[data-rt]',IS).forEach(b=>b.onclick=()=>{I_ST.rtab=+b.dataset.rt;renderImport()});
+ const ag=$('#impAgain'); if(ag) ag.onclick=()=>{I_ST.phase='pick';I_ST.step=0;I_ST.created=null;renderImport()};
+ const ts=$('#toSearch'); if(ts) ts.onclick=()=>{SEARCH_API.run(curFile().result.q); go(3)};
+ const tw=$('#toWiki'); if(tw) tw.onclick=()=>{ const f=curFile(); if(f.id==='pass'){WIKI_API.openDossier()} else if(f.id==='spec'){WIKI_API.openArticle('spec3')} else {WIKI_API.openArticle('w2')} go(7); };
+ const md=$('#mkDeal'); if(md) md.onclick=()=>{ SEARCH_API.add({id:'new-deal',cat:'ebp',type:'Сделка',title:'С-2026-0431 · Тендер 0142300025926000227: Сделка',sys:'Сделка С-2026-0431 тендер 0142300025926000227 ПАО «Средневолжский НПЗ» КТ-14',text:'',st:'Черновик',upd:'17.12.2026',roles:ALL,fresh:1,kv:[['Процесс','Сделка'],['Источник','Тендер 0142300025926000227'],['Покупатель','ПАО «Средневолжский НПЗ»'],['Этап','Черновик, предзаполнено из условий лида']],rel:['e2','r7','r3']}); md.disabled=true; md.textContent='Сделка С-2026-0431 создана'; standToast(IS,'Сделка создана из тендера 0142300025926000227'); };
+}
+function lit(id,on){ const el=$(`#docv .hx[data-f="${id}"]`); if(!el) return; el.classList.toggle('lit',on); if(on){ const box=$('#docv'); const r=el.getBoundingClientRect(), b=box.getBoundingClientRect(); if(r.top<b.top||r.bottom>b.bottom) box.scrollTop+= r.top-b.top-80; } }
+function startPipe(){
+ const f=curFile(); I_ST.phase='run'; I_ST.step=0; I_ST.fields=cloneFields(f); I_ST.tab='att'; I_ST.rtab=0; renderImport();
+ clearInterval(pipeTimer);
+ pipeTimer=setInterval(()=>{ I_ST.step++; if(I_ST.step>=6){ clearInterval(pipeTimer); I_ST.phase='review'; renderImport(); markDoc(); } else renderImport(); },520);
+}
+function markDoc(){ I_ST.fields.forEach(x=>{const el=$(`#docv .hx[data-f="${x.id}"]`); if(el) el.classList.add(x.att&&!x.done?'att':'ok');}); }
+function createEbp(){
+ const f=curFile(); const att=I_ST.fields.filter(x=>x.att&&!x.done).length;
+ I_ST.created={stage:att?0:f.stOk,draft:!!att}; I_ST.phase='done'; I_ST.rtab=0;
+ SEARCH_API.add({id:'new-'+f.id,cat:f.result.cat,type:f.result.type+' · создан ИИ Импортом',title:f.result.title,sys:f.result.sys,text:I_ST.fields.map(x=>x.label+': '+x.value).join('. '),st:f.stages[I_ST.created.stage],upd:'17.12.2026',roles:ALL,fresh:1,wiki:f.id==='pass'?'w3':f.id==='spec'?'spec3':null,
+  kv:[['Процесс',f.proc],['Контекст',f.ctx],['Источник',f.name],['Этап',f.stages[I_ST.created.stage]]],rel:f.id==='pass'?['e1','d1','r3']:f.id==='tnd'?['e2','r7','r3']:f.id==='spec'?['e6','e5','r2']:['e3','d7']});
+ if(f.id==='spec') WIKI_API.addSpec();
+ renderImport();
+ standToast(IS,(att?'Создан черновик экземпляра процесса «':'Создан экземпляр процесса «')+f.result.title+'»');
+}
+const IMPORT_API={reset(){I_ST.phase='pick';I_ST.step=0;renderImport()}};
+renderImport();
+</script>
+<script>
+"use strict";
+/* ================= Wiki & Artifacts ================= */
+const ARTS={
+ w1:{space:'Техдокументация оборудования',title:'Регламент локализации импортного оборудования',ver:'v6',date:'12.12.2026 14:20',author:'Олег Миронов',proc:'Закупка',src:'Регламент_локализации_2019.docx',recog:'7 разделов, 2 таблицы, 1 схема согласования',tpl:'Регламент АВК',
+  meta:[['Код','РГ-ТО-04'],['Владелец','Олег Миронов, главный механик'],['Введён','01.03.2019'],['Пересмотр','ежегодно, декабрь'],['Применяется','Закупка: этап «Подбор поставщика», шлюз К1']],
+  secs:[['1. Назначение','Регламент устанавливает порядок замены импортного оборудования и запасных частей отечественными аналогами на площадках АО «АВК», включая Самарский завод катализаторов.'],
+   ['2. Инициация локализации','Инициатор создаёт экземпляр процесса «Закупка» с типом «Локализация». К экземпляру прикладывается паспорт импортного оборудования и техническое задание на аналог по шаблону «ТЗ на локализацию».'],
+   ['4. Рабочая документация','Комплект РД включает габаритный чертёж, спецификацию уплотнений и программу и методику испытаний. Документы ведутся как артефакты в досье закупки.'],
+   ['5. Шлюз приёмки','Локализация считается завершённой после утверждения протокола испытаний. Шлюз К2 не пропускает закупку на этап «Заказ» без утверждённого протокола.']],
+  table:{h:['Вид документа','Категория','Шлюз','Проверяющий'],r:[['ТЗ на локализацию','Техдокументация','К1','Главный механик'],['РД аналога','Техдокументация','К2','Главный механик'],['Протокол испытаний','Качество','К2','Начальник ОТК']]},
+  att:[['DOCX','Регламент_локализации_2019.docx','оригинал, 214 КБ'],['PDF','Схема согласования.pdf','вложение, 88 КБ']],
+  vers:[['v6','12.12.2026','Олег Миронов'],['v5','03.10.2026','Олег Миронов'],['v4','14.03.2026','Ирина Захарова'],['v3','20.12.2025','Олег Миронов']],
+  diff:{sec:3,del:'Локализация считается завершённой после подписания акта.',ins:'Локализация считается завершённой после утверждения протокола испытаний.'},
+  links:[['Закупка З-2026-0077','Локализация насоса НД-160'],['Артефакт','ТЗ на локализацию · насос НД-160']],q:'регламент локализации'},
+ w2:{space:'Качество и сертификация',title:'Регламент входного и выходного контроля качества катализаторов',ver:'v3',date:'05.12.2026 10:05',author:'Ирина Захарова',proc:'Сделка',src:'РГ-КК-02_контроль_качества.pdf',recog:'6 разделов, 1 таблица показателей',tpl:'Регламент АВК',
+  meta:[['Код','РГ-КК-02'],['Владелец','Ирина Захарова, начальник ОТК'],['Применяется','Сделка: шлюз К2 «Отгрузка»']],
+  secs:[['1. Область применения','Регламент распространяется на катализаторы, присадки и реагенты, выпускаемые и закупаемые АО «АВК».'],
+   ['3. Паспорт качества','Паспорт качества оформляется на каждую партию по шаблону «Паспорт качества АВК». Показатели сверяются с нормами ТУ товара из справочника BP.'],
+   ['4. Отгрузка','Отгрузка партии без утверждённого паспорта качества и протокола испытаний не допускается: это проверяет шлюз К2 «Отгрузка» в досье сделки.']],
+  table:{h:['Показатель КТ-14','Норма ТУ','Метод'],r:[['Никель, %','2,8-3,6','ГОСТ 13047'],['MoO₃, %','12,0-14,0','ГОСТ 13047'],['Насыпная плотность, г/см³','0,68-0,78','ГОСТ 16190']]},
+  att:[['PDF','РГ-КК-02_контроль_качества.pdf','оригинал, 1,1 МБ']],
+  vers:[['v3','05.12.2026','Ирина Захарова'],['v2','11.06.2026','Ирина Захарова'],['v1','02.02.2026','Ирина Захарова']],
+  diff:{sec:2,del:'Отгрузка без паспорта допускается по решению директора.',ins:'Отгрузка партии без утверждённого паспорта качества и протокола испытаний не допускается: это проверяет шлюз К2 «Отгрузка» в досье сделки.'},
+  links:[['Сделка С-2026-0418','шлюз К2'],['Товар КТ-14','нормы ТУ']],q:'паспорт качества'},
+ w3:{space:'Качество и сертификация',title:'Паспорт качества · КТ-14 · партия 204',ver:'v2',date:'12.12.2026 16:40',author:'Ирина Захарова',proc:'Артефакт',artifact:1,src:'Паспорт качества катализатора КТ-14.pdf (скан)',recog:'OCR + VLM: 11 полей, таблица показателей, рукописная правка',tpl:'Паспорт качества АВК',
+  meta:[['Тип артефакта','Паспорт качества'],['Категория','Качество'],['Этап','Утверждён'],['Проверяется на шлюзе','К2'],['Владелец','Ирина Захарова'],['Проверяющий','Олег Миронов']],
+  secs:[['Идентификация партии','Катализатор гидроочистки КТ-14, партия 204, масса нетто 42 000 кг. Получатель: АО «Волганефтехим», договор Д-112/2026.'],
+   ['Заключение ОТК','Продукция соответствует ТУ 2175-014-05766480-2024. Прочность на раздавливание подтверждена повторным замером: 1,9 кг/мм.']],
+  table:{h:['Показатель','Норма ТУ','Факт','Статус'],r:[['Никель, %','2,8-3,6','3,2','в норме'],['MoO₃, %','12,0-14,0','12,8','в норме'],['Насыпная плотность','0,68-0,78','0,72','в норме'],['Прочность, кг/мм','не менее 1,6','1,9','в норме']]},
+  att:[['PDF','Паспорт качества КТ-14, партия 204.pdf','оригинал скана, 1,2 МБ']],
+  vers:[['v2','12.12.2026','Ирина Захарова'],['v1','12.12.2026','ИИ Импорт']],
+  diff:{sec:1,del:'Прочность на раздавливание: 1,7 кг/мм.',ins:'Прочность на раздавливание подтверждена повторным замером: 1,9 кг/мм.'},
+  links:[['Сделка С-2026-0418','Досье · Качество'],['Товар КТ-14','ТУ ред. 2024']],q:'партия 204'},
+ w4:{space:'Самарский завод катализаторов',title:'СЗК: проекты реконструкции и модернизации 1998-2026',ver:'v2',date:'16.12.2026 09:12',author:'Олег Миронов',proc:'Проект модернизации',src:'Архив СЗК, 1 240 сканов (1998-2011)',recog:'пакетный импорт: текст, рукописные пометки, формулы, кальки',tpl:'Историческая справка АВК',
+  meta:[['Площадка','Самарский завод катализаторов'],['Документов в архиве','1 240'],['Распознано','рукописные пометки, формулы, кальки и синьки']],
+  secs:[['1998 · Реконструкция цеха № 3','Проект реконструкции цеха № 3 и реакторного блока Р-2. Чертёж Р-2-ТО-001 теплообменника Т-201 с рукописной пометкой о замене прокладки.'],
+   ['2011 · Модернизация линии прокалки','Замена печи прокалки, система газоочистки первой очереди.'],
+   ['2026 · Линия прокалки, этап 2','Экземпляр процесса «Проект модернизации» ПР-СЗК-2026-02: договор Д-77/2026, спецификации, досье артефактов со шлюзами К1 и К2.']],
+  att:[['TIFF','Р-2-ТО-001 теплообменник Т-201.tif','скан 1998, 600 dpi'],['PDF','Проект реконструкции цеха 3 (1998).pdf','142 стр.']],
+  vers:[['v2','16.12.2026','Олег Миронов'],['v1','01.12.2026','ИИ Импорт']],
+  diff:{sec:2,del:'',ins:'Экземпляр процесса «Проект модернизации» ПР-СЗК-2026-02: договор Д-77/2026, спецификации, досье артефактов со шлюзами К1 и К2.'},
+  links:[['Проект ПР-СЗК-2026-02','модернизация, этап 2'],['Договор Д-77/2026','ООО «ТехноХимМаш»']],q:'Самарский завод'},
+ nd160:{space:'Техдокументация оборудования',title:'Насос НД-160 · рабочая документация',ver:'v3',date:'11.12.2026 12:30',author:'Олег Миронов',proc:'Закупка',src:'РД локализации насоса НД-160.docx',recog:'18 стр.: 5 разделов, 4 таблицы, 2 чертежа',tpl:'РД оборудования АВК',
+  meta:[['Оборудование','Насос-дозатор НД-160'],['Импортный аналог','LEWA, снят с поставки'],['Экземпляр','Закупка З-2026-0077']],
+  secs:[['1. Назначение','Рабочая документация на локализацию насоса-дозатора НД-160 взамен импортного аналога.'],['3. Требования','Подача 160 л/ч, давление нагнетания 10 МПа, материал проточной части 12Х18Н10Т.']],
+  att:[['DOCX','РД локализации насоса НД-160.docx','оригинал, 2,4 МБ'],['PDF','Габаритный чертёж НД-160.pdf','чертёж']],
+  vers:[['v3','11.12.2026','Олег Миронов'],['v2','28.11.2026','Олег Миронов'],['v1','20.11.2026','ИИ Импорт']],
+  diff:{sec:1,del:'давление нагнетания 6 МПа',ins:'давление нагнетания 10 МПа'},links:[['Закупка З-2026-0077','досье РД']],q:'НД-160'},
+ tpl:{space:'Качество и сертификация',title:'Шаблоны документов АВК',ver:'v5',date:'01.12.2026 08:00',author:'Ирина Захарова',proc:'Артефакт',src:'',recog:'',tpl:'',
+  meta:[['Назначение','корпоративный формат входящих и создаваемых документов']],
+  secs:[['Как работают шаблоны','Каждый шаблон задаёт MD-разделы документа, обязательные поля и шлюз проверки. ИИ Импорт раскладывает распознанный файл по разделам шаблона, а форма «Исполнить» проверяет заполненность обязательных разделов.']],
+  table:{h:['Шаблон','Разделы','Шлюз'],r:[['Паспорт качества АВК','Идентификация, Показатели, Заключение ОТК','К2'],['Протокол испытаний','Образцы, Результаты, Заключение','К2'],['ТЗ на локализацию','Назначение, Требования, Испытания','К1'],['Регламент АВК','Назначение, Порядок, Ответственность','публикация']]},
+  att:[],vers:[['v5','01.12.2026','Ирина Захарова']],diff:null,links:[],q:'шаблон'},
+ node:{space:'Самарский завод катализаторов',title:'Узел ЭБП · ПР-СЗК-2026-02 Модернизация СЗК, этап 2',ver:'узел',date:'16.12.2026',author:'система',proc:'Проект модернизации',node:1,src:'',recog:'',tpl:'',
+  meta:[['Ключ узла','node:ПР-СЗК-2026-02'],['Пространство БП','bp:Проект модернизации'],['Роль','«Смотрит вики»']],
+  secs:[['Документы экземпляра','Узел повторяет цепочку экземпляров от корня до экземпляра с разделами: договор Д-77/2026, спецификации, ТЗ и чертежи. Разделы документов это вики-переменные экземпляров, их видят роли с действием «Смотрит вики».']],
+  table:{h:['Документ','Этап','Шлюз'],r:[['ТЗ на линию прокалки, этап 2','Утверждён','К1'],['Спецификация № 2 к Д-77/2026','Утверждён','К1'],['Чертёж Р-2-ТО-001 (архив 1998)','Зарегистрирован','']]},
+  att:[],vers:[],diff:null,links:[['Проект ПР-СЗК-2026-02','экземпляр БП']],q:'СЗК'}
+};
+const TREE=[
+ {sp:'Техдокументация оборудования',kind:'Проект',items:[['w1','Регламент локализации импортного оборудования'],['nd160','Насос НД-160 · рабочая документация']]},
+ {sp:'Самарский завод катализаторов',kind:'Проект',items:[['w4','Проекты реконструкции 1998-2026'],['node','Узел ЭБП · Модернизация СЗК, этап 2']]},
+ {sp:'Качество и сертификация',kind:'Проект',items:[['w2','Регламент контроля качества катализаторов'],['w3','Паспорт качества · КТ-14 · партия 204'],['tpl','Шаблоны документов АВК']]},
+ {sp:'Пространство БП «Сделка»',kind:'Процесс',items:[['dos','С-2026-0418 · Досье сделки']]}
+];
+const DOS={title:'С-2026-0418 Поставка катализатора КТ-14, 42 т',stage:'Подготовка к отгрузке',groups:[
+ {name:'Досье · Качество',rows:[{t:'Паспорт качества · КТ-14 · партия 204',st:'Утверждён',g:'К2',art:'w3'},{t:'Протокол испытаний № 88-ИЛ · партия 204',st:'На проверке',g:'К2',exec:1},{t:'Акт отбора проб № 204-П',st:'Утверждён',g:'К2'}]},
+ {name:'Досье · Коммерция',rows:[{t:'Договор поставки Д-112/2026',st:'Утверждён',g:'К1'},{t:'Счёт № 318 от 02.12.2026',st:'Зарегистрирован',g:''}]},
+ {name:'Досье · Отгрузка',rows:[{t:'Спецификация отгрузки партии 204',st:'Черновик',g:'К3'}]}]};
+const W_ST={mode:'lib',art:'w1',ver:0,dtab:1,side:null,step:1,form:{}};
+const WS=$('#wikiStand');
+const gateOk=()=>DOS.groups.every(g=>g.rows.every(r=>r.g!=='К2'||r.st==='Утверждён'));
+function treeHtml(){
+ return `<div class="panel tree scroll"><div class="row" style="padding:4px 6px 8px"><div class="sysq" style="margin:0;width:100%">${ic('search',14)}<span>Найти в дереве</span></div></div>`+
+ TREE.map(s=>`<div class="tn sp" title="${esc(s.sp)}"><span class="car">▾</span><span class="ell grow">${esc(s.sp)}</span><span class="chip neutral" style="height:16px;font-size:10px">${s.kind}</span></div>`+s.items.map(([id,t])=>{const on=(id==='dos'&&W_ST.mode==='dos')||(W_ST.mode==='lib'&&W_ST.art===id);return `<div class="tn ${on?'on':''}" data-art="${id}" style="padding-left:24px" title="${esc(t)}">${ic(id==='dos'||id==='node'?'proc':'doc',14)}<span class="ell">${esc(t)}</span></div>`}).join('')).join('')+`</div>`;
+}
+function articleHtml(){
+ const a=ARTS[W_ST.art]; const v=a.vers[W_ST.ver]; const old=W_ST.ver>0&&a.diff;
+ const secs=a.secs.map((s,i)=>`<div class="sec"><h6>${esc(s[0])}</h6><p>${old&&a.diff.sec===i?`${a.diff.del?`<del class="d">${esc(a.diff.del)}</del> `:''}<ins class="d">${esc(a.diff.ins)}</ins>`:s[1]}</p></div>`).join('');
+ const tbl=a.table?`<div class="sec"><table><thead><tr>${a.table.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${a.table.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ return `<div class="panel art scroll">
+  <div class="crumbs" style="margin-bottom:6px"><span>${esc(a.space)}</span><span>/</span><b>${esc(a.title)}</b></div>
+  <div class="row" style="flex-wrap:wrap"><h4>${esc(a.title)}</h4>${a.vers.length?`<span class="xs mut">${esc(v[0])} · ${esc(v[1])}</span>`:''}${a.artifact?chip('Утверждён'):''}<span class="grow"></span><button class="btn out" style="height:28px" id="wEdit">${ic('edit',14)} Редактировать</button></div>
+  <div class="row xs mut" style="margin-top:6px;flex-wrap:wrap">Связь с процессом: <span class="chip neutral">${esc(a.proc)}</span>${a.tpl?` Шаблон: <span class="chip neutral">${esc(a.tpl)}</span>`:''}</div>
+  ${old?`<div class="gate no" style="margin-top:10px">${ic('info',16)}<span>Просмотр версии ${esc(v[0])}: изменения относительно текущей подсвечены. <a href="#" id="wCur">Вернуться к текущей</a></span></div>`:''}
+  ${a.src?`<div class="note" style="margin-top:10px;background:linear-gradient(290deg,#F6F8FE,#EBF2FF)">${ic('magic',16)}<div><b>Распознано ИИ Импортом</b> из «${esc(a.src)}»: ${esc(a.recog)}. Документ разложен по разделам шаблона, оригинал сохранён вложением, метаданные стали полями.</div></div>`:''}
+  ${secs}${tbl}
+  ${a.att.length?`<div class="sec"><h6>Вложения</h6><div class="row" style="flex-wrap:wrap">${a.att.map(x=>`<div class="doccard"><div class="ficon ${x[0]==='DOCX'?'wd':x[0]==='PDF'?'pdf':'xls'}" style="width:24px;height:30px;font-size:7.5px;${x[0]==='TIFF'?'background:#6B6F80':''}">${x[0]}</div><div><div class="b5">${esc(x[1])}</div><div class="xs mut">${esc(x[2])}</div></div></div>`).join('')}</div></div>`:''}
+ </div>
+ <div class="panel meta col scroll">
+  <div><h6>Метаданные</h6><div class="col" style="gap:5px">${a.meta.map(m=>`<div><div class="xs mut">${esc(m[0])}</div><div>${esc(m[1])}</div></div>`).join('')}</div></div>
+  ${a.vers.length?`<div><h6>Версии</h6>${a.vers.map((x,i)=>`<div class="ver ${i===W_ST.ver?'on':''}" data-ver="${i}"><span>${esc(x[0])} · ${esc(x[1])}</span><span class="xs mut">${esc(x[2])}</span></div>`).join('')}</div>`:''}
+  ${a.links.length?`<div><h6>Связи с объектами BP</h6><div class="col" style="gap:5px">${a.links.map(l=>`<div class="doccard" style="padding:6px 8px">${ic('proc',14)}<div><div class="b5">${esc(l[0])}</div><div class="xs mut">${esc(l[1])}</div></div></div>`).join('')}</div></div>`:''}
+  <button class="btn out" id="wFind" style="white-space:normal;height:auto;min-height:32px;padding:6px 10px;text-align:left">${ic('search',14)} Найти «${esc(a.q)}» в Глобальном поиске</button>
+ </div>`;
+}
+function dossierHtml(){
+ const ok=gateOk();
+ const tabs=['Основное','Досье','Документация'];
+ let body='';
+ if(W_ST.dtab===1){
+  body=`<div class="gate ${ok?'yes':'no'}">${ic(ok?'check':'info',18)}<div class="grow">${ok?'<b>Шлюз К2 «Отгрузка» пройден:</b> все обязательные документы качества утверждены, сделка может перейти на этап «Отгрузка».':'<b>Шлюз К2 «Отгрузка» не пройден:</b> не утверждены обязательные документы группы «Качество». Откройте документ «На проверке», чтобы исполнить проверку.'}</div></div>`+
+  DOS.groups.map((g,gi)=>`<div class="dgrp"><div class="dgrp-h"><span class="mut">▴</span>${esc(g.name)}<span class="xs mut" style="font-weight:400">${g.rows.length} документа</span></div><table><thead><tr><th>Документ</th><th style="width:150px">Этап</th><th style="width:70px">Шлюз</th></tr></thead><tbody>${g.rows.map((r,ri)=>`<tr class="click" data-row="${gi}:${ri}"><td><a href="#" onclick="return false">${esc(r.t)}</a>${r.isNew?' <span class="chip special" style="height:16px">новый</span>':''}</td><td>${chip(r.st)}</td><td>${esc(r.g||'')}</td></tr>`).join('')}</tbody></table></div>`).join('');
+ } else if(W_ST.dtab===0){
+  body=`<div class="kv" style="grid-template-columns:200px 1fr">${[['Процесс','Сделка'],['Покупатель','АО «Волганефтехим»'],['Товар','Катализатор гидроочистки КТ-14, 42 т, партия 204'],['Сумма','96 600 000,00 ₽'],['Этап',ok?'Отгрузка':'Подготовка к отгрузке'],['Шлюз следующего этапа','К2 «Отгрузка»'],['Ответственный','Анна Белова']].map(([k,v])=>`<div class="k">${k}</div><div>${v}</div>`).join('')}</div>`;
+ } else {
+  body=`<div class="col" style="gap:8px"><div class="note">${ic('book',16)}<div>Вкладка «Документация» показывает разделы Вики, привязанные к этапу: участник с ролью «Смотрит вики» читает регламент, не выходя из экземпляра.</div></div><div class="doccard" data-goart="w2" style="cursor:pointer">${ic('doc',16)}<div class="grow"><div class="b5">Регламент входного и выходного контроля качества катализаторов</div><div class="xs mut">Качество и сертификация · v3 · раздел «4. Отгрузка»</div></div></div><div class="doccard" data-goart="tpl" style="cursor:pointer">${ic('doc',16)}<div class="grow"><div class="b5">Шаблоны документов АВК</div><div class="xs mut">паспорт качества, протокол испытаний</div></div></div></div>`;
+ }
+ return `<div class="panel dossier col scroll">
+  <div class="crumbs"><span>Процессы</span><span>/</span><span>Сделка</span><span>/</span><b>${esc(DOS.title)}</b></div>
+  <div class="row"><h4 style="margin:0;font-size:20px;font-weight:500">${esc(DOS.title)}</h4>${chip(ok?'Отгрузка':DOS.stage)}<span class="grow"></span><button class="btn pri" id="dExec" ${ok?'':'disabled title="Сначала пройдите шлюз К2"'}>Исполнить</button></div>
+  <div class="row"><div class="seg">${tabs.map((t,i)=>`<button data-dt="${i}" class="${i===W_ST.dtab?'on':''}">${t}</button>`).join('')}</div><span class="grow"></span>${W_ST.dtab===1?`<button class="btn out" id="dCreate">${ic('plus',16)} Создать артефакт</button>`:''}</div>
+  ${body}
+ </div>`;
+}
+function sideHtml(){
+ if(W_ST.side==='exec'){
+  return `<div class="sp-h"><div class="col grow"><span class="xs mut">Протокол испытаний № 88-ИЛ · партия 204 · ${chip('На проверке')}</span><h4>Исполнить: На проверке</h4></div><button class="icobtn" data-close>${ic('close',16)}</button></div>
+  <div class="sp-b">${[['Идентификация образцов','3 из 3',['Акт отбора проб','Номер партии','Дата отбора']],['Результаты испытаний','5 из 5',['Активность в гидрообессеривании','Истираемость','Влажность','Никель и MoO₃','Насыпная плотность']],['Заключение лаборатории','1 из 1',['Соответствие ТУ']]].map(s=>`<div class="dgrp" style="padding:10px 12px"><div class="row"><b>${s[0]}</b><span class="grow"></span><span class="xs mut">обязательные заполнены: ${s[1]}</span></div><div class="xs mut" style="margin:2px 0 4px">Версия 2 · 13.12.2026 · Ирина Захарова</div>${s[2].map(x=>`<div class="secrow"><span class="ck">✓</span>${x}</div>`).join('')}</div>`).join('')}
+   <div class="frm"><label>Решение проверки *</label><select id="xDec"><option>Утвердить</option><option>Вернуть на доработку</option></select><label>Замечания проверки</label><input id="xRem" placeholder="Необязательно"/></div></div>
+  <div class="sp-f"><button class="btn out" data-close>Отмена</button><button class="btn pri" id="xGo">Исполнить</button></div>`;
+ }
+ if(W_ST.side==='create'){
+  const f=W_ST.form;
+  const st=W_ST.step;
+  return `<div class="sp-h"><h4>Документ · ${esc(f.type||'Протокол испытаний')}</h4><button class="icobtn" data-close>${ic('close',16)}</button></div>
+  <div class="sp-b frm">${st===1?`
+   <label>Название документа *</label><input id="cName" value="${esc(f.name||'Протокол испытаний № 91-ИЛ · партия 204, повторный')}"/>
+   <label>Тип артефакта *</label><select id="cType">${['Протокол испытаний','Паспорт качества','Сертификат соответствия','Акт отбора проб'].map(x=>`<option ${x===f.type?'selected':''}>${x}</option>`).join('')}</select>
+   <label>Категория артефакта *</label><select id="cCat">${['Качество','Коммерция','Отгрузка'].map(x=>`<option ${x===f.cat?'selected':''}>${x}</option>`).join('')}</select>
+   <label>Проверяется на шлюзе</label><select id="cGate">${['К2','К1','К3','не проверяется'].map(x=>`<option ${x===f.gate?'selected':''}>${x}</option>`).join('')}</select>
+   <div class="note" style="margin-top:12px">${ic('magic',16)}<div>Разделы документа создаются из MD-шаблона вида «${esc(f.type||'Протокол испытаний')}». Если загрузить файл, ИИ Импорт заполнит разделы сам.</div></div>`:`
+   <label>Владелец артефакта *</label><select id="cOwn"><option>Ирина Захарова, начальник ОТК</option><option>Анна Белова, менеджер по продажам</option></select>
+   <label>Проверяющий артефакта</label><select id="cRev"><option>Олег Миронов, главный механик</option><option>Ирина Захарова, начальник ОТК</option></select>
+   <div class="note" style="margin-top:12px">${ic('info',16)}<div>Документ появится в досье на этапе «Черновик». Пока он не утверждён, шлюз ${esc(f.gate||'К2')} не пропустит сделку.</div></div>`}</div>
+  <div class="sp-f" style="justify-content:space-between;align-items:center"><div class="stepper"><span class="row ${st===1?'on':''}"><span class="sn">1</span>Запуск</span><span style="width:24px;height:1px;background:var(--g3);display:inline-block"></span><span class="row ${st===2?'on':''}"><span class="sn">2</span>Участники</span></div><div class="row"><button class="btn out" data-close>Отмена</button><button class="btn pri" id="cNext">${st===1?'Далее':'Создать'}</button></div></div>`;
+ }
+ return '';
+}
+function renderWiki(){
+ $$('#wikiMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===W_ST.mode));
+ const crumbs=W_ST.mode==='lib'?`<span>Вики</span><span>›</span><span>${esc(ARTS[W_ST.art].space)}</span>`:`<span>Процессы</span><span>›</span><span>Сделка</span><span>›</span><b>Досье</b>`;
+ const head=W_ST.mode==='lib'?`<div class="st-head"><h3>Корпоративная библиотека АВК</h3><span class="chip neutral">Регламенты</span><span class="grow"></span><span class="chip magic">W2 · MD + версии + вложения</span></div>`:'';
+ WS.innerHTML=shell(W_ST.mode==='lib'?'Вики':'Процессы',crumbs,`${head}<div class="st-body" style="${W_ST.mode==='dos'?'padding-top:12px':''}">${treeHtml()}${W_ST.mode==='lib'?articleHtml():dossierHtml()}</div>`)+`<div class="dim ${W_ST.side?'on':''}" id="wdim"></div><div class="sidepage ${W_ST.side?'on':''}" id="wside">${sideHtml()}</div>`;
+ bindWiki();
+}
+function bindWiki(){
+ $$('[data-art]',WS).forEach(n=>n.onclick=()=>{ const id=n.dataset.art; if(id==='dos'){W_ST.mode='dos'} else {W_ST.mode='lib';W_ST.art=id;W_ST.ver=0} renderWiki(); });
+ $$('[data-ver]',WS).forEach(v=>v.onclick=()=>{W_ST.ver=+v.dataset.ver;renderWiki()});
+ const wc=$('#wCur'); if(wc) wc.onclick=e=>{e.preventDefault();W_ST.ver=0;renderWiki()};
+ const we=$('#wEdit'); if(we) we.onclick=()=>standToast(WS,'Редактор черновика: сохранение создаст новую версию раздела');
+ const wf=$('#wFind'); if(wf) wf.onclick=()=>{SEARCH_API.run(ARTS[W_ST.art].q);go(3)};
+ $$('[data-dt]',WS).forEach(b=>b.onclick=()=>{W_ST.dtab=+b.dataset.dt;renderWiki()});
+ $$('[data-goart]',WS).forEach(b=>b.onclick=()=>{W_ST.mode='lib';W_ST.art=b.dataset.goart;W_ST.ver=0;renderWiki()});
+ $$('[data-row]',WS).forEach(tr=>tr.onclick=()=>{ const [g,r]=tr.dataset.row.split(':').map(Number); const row=DOS.groups[g].rows[r];
+  if(row.st==='На проверке'){W_ST.side='exec';W_ST.exec=[g,r];renderWiki()}
+  else if(row.art){W_ST.mode='lib';W_ST.art=row.art;W_ST.ver=0;renderWiki()}
+  else standToast(WS,'Документ «'+row.t+'»: этап «'+row.st+'». Откроется вид «Документ» с разделами');});
+ const dc=$('#dCreate'); if(dc) dc.onclick=()=>{W_ST.side='create';W_ST.step=1;W_ST.form={type:'Протокол испытаний',cat:'Качество',gate:'К2'};renderWiki()};
+ const de=$('#dExec'); if(de) de.onclick=()=>standToast(WS,'Сделка переведена на этап «Отгрузка»: шлюз К2 пройден');
+ $$('[data-close]',WS).forEach(b=>b.onclick=()=>{W_ST.side=null;renderWiki()});
+ const dim=$('#wdim'); if(dim) dim.onclick=()=>{W_ST.side=null;renderWiki()};
+ const xg=$('#xGo'); if(xg) xg.onclick=()=>{ const [g,r]=W_ST.exec; const dec=$('#xDec').value; DOS.groups[g].rows[r].st=dec==='Утвердить'?'Утверждён':'Черновик'; W_ST.side=null; renderWiki(); standToast(WS,dec==='Утвердить'?'Протокол утверждён'+(gateOk()?'. Шлюз К2 «Отгрузка» пройден':''):'Документ возвращён на доработку'); };
+ const ct=$('#cType'); if(ct) ct.onchange=()=>{W_ST.form.type=ct.value; W_ST.form.name=$('#cName').value; renderWiki()};
+ const cn=$('#cNext'); if(cn) cn.onclick=()=>{
+  if(W_ST.step===1){ W_ST.form.name=$('#cName').value||'Новый документ'; W_ST.form.type=$('#cType').value; W_ST.form.cat=$('#cCat').value; W_ST.form.gate=$('#cGate').value; W_ST.step=2; renderWiki(); }
+  else { const f=W_ST.form; const g=DOS.groups.find(x=>x.name==='Досье · '+f.cat)||DOS.groups[0]; g.rows.push({t:f.name,st:'Черновик',g:f.gate==='не проверяется'?'':f.gate,isNew:1}); W_ST.side=null; W_ST.dtab=1; renderWiki(); standToast(WS,'Артефакт «'+f.name+'» создан в «'+g.name+'»'); }
+ };
+}
+$$('#wikiMode button').forEach(b=>b.onclick=()=>{W_ST.mode=b.dataset.m;W_ST.side=null;renderWiki()});
+const WIKI_API={
+ openArticle(id){ if(!ARTS[id]) id='w1'; W_ST.mode='lib'; W_ST.art=id; W_ST.ver=0; W_ST.side=null; renderWiki(); },
+ openDossier(){ W_ST.mode='dos'; W_ST.dtab=1; W_ST.side=null; renderWiki(); },
+ addSpec(){ if(ARTS.spec3) return; ARTS.spec3={space:'Самарский завод катализаторов',title:'Спецификация № 3 к Д-77/2026 · линия прокалки',ver:'v1',date:'17.12.2026',author:'ИИ Импорт',proc:'Закупка',src:'Спецификация_СЗК_модернизация.docx',recog:'7 стр.: шапка, таблица из 3 позиций, сроки',tpl:'Спецификация АВК',
+   meta:[['Договор','Д-77/2026'],['Поставщик','ООО «ТехноХимМаш»'],['Экземпляр','Закупка З-2026-0091']],secs:[['1. Объект поставки','Самарский завод катализаторов, линия прокалки, этап 2. Срок поставки до 30.04.2027.']],
+   table:{h:['Позиция','Кол-во','Сумма, ₽'],r:[['Печь прокалки ПП-3','1 шт.','38 400 000,00'],['Футеровка муллитокремнезёмистая','46 м³','6 310 000,00'],['Система газоочистки СГО-12','1 компл.','8 250 000,00']]},
+   att:[['DOCX','Спецификация_СЗК_модернизация.docx','оригинал, 220 КБ']],vers:[['v1','17.12.2026','ИИ Импорт']],diff:null,links:[['Закупка З-2026-0091','создана ИИ Импортом'],['Проект ПР-СЗК-2026-02','родитель']],q:'ПП-3'};
+  TREE[1].items.push(['spec3','Спецификация № 3 · линия прокалки (новая)']); }
+};
+renderWiki();
+
+/* ================= E2E ================= */
+const E2E=[
+ '<b>1 · Вход.</b> Скан паспорта качества КТ-14 партии 204 приходит из ОТК СЗК: почтой BP3, со сканера или по ЭДО. Файл получает file_id и ложится в object storage в контуре АВК.',
+ '<b>2 · ИИ Импорт.</b> OCR и VLM читают печатный текст, таблицу показателей и рукописную правку. Классификатор определяет тип «Паспорт качества», экстрактор заполняет 11 полей схемы процесса «Артефакт», Entity Resolution находит товар КТ-14 и сделку С-2026-0418 по партии и покупателю.',
+ '<b>3 · Проверка ОТК (HITL).</b> Два поля ниже порога 70 % (рукописная прочность и редакция ТУ) попадают во вкладку «Требуют внимания» с подсветкой в документе. Остальные 9 полей уже распознаны: человек проверяет только сомнительное.',
+ '<b>4 · Экземпляр БП.</b> Создаётся Артефакт «Паспорт качества» в Досье сделки (группа «Качество»). После утверждения проверяющим шлюз К2 «Отгрузка» пропускает сделку на следующий этап.',
+ '<b>5 · Корпоративная Вики.</b> Тот же документ доступен как статья в пространстве «Качество и сертификация»: MD-разделы по шаблону «Паспорт качества АВК», оригинал вложением, версия v1 от ИИ Импорта и v2 после проверки.',
+ '<b>6 · Автосценарий ФО.</b> Факт «документ пришёл и связан» двигает финансовую операцию отгрузки: ФО заявлена к оплате, экономист видит её на рабочем месте без ручного сбора вторички.',
+ '<b>7 · Глобальный поиск.</b> Индекс обновлён по событию за минуту: запрос «партия 204» находит паспорт (по тексту скана), артефакт, сделку, ФО и товар, каждый с бейджем «Найдено по» и переходом в живой контекст. Права роли применяются в запросе.'
+];
+let e2eT=null, e2eI=-1;
+function e2eShow(i){ e2eI=i; $$('.e2e-svg .nd').forEach(n=>n.classList.toggle('lit',+n.dataset.n<=i+1&&+n.dataset.n>=1&&(+n.dataset.n===i+1||e2eT))); $('#e2eCap').innerHTML=E2E[i]+(i===6?' <a href="#" id="e2eSearch">Открыть поиск «партия 204» →</a>':''); const a=$('#e2eSearch'); if(a) a.onclick=ev=>{ev.preventDefault();SEARCH_API.run('паспорт качества партия 204');go(3)}; }
+$$('.e2e-svg .nd').forEach(n=>n.onclick=()=>{clearInterval(e2eT);e2eT=null;e2eShow(+n.dataset.n-1)});
+$('#e2ePlay').onclick=()=>{ clearInterval(e2eT); let i=0; e2eT=setInterval(()=>{ if(i>6){clearInterval(e2eT);e2eT=null;return} e2eShow(i); i++; },1500); e2eShow(0); i=1; };
+$('#e2eReset').onclick=()=>{ clearInterval(e2eT); e2eT=null; $$('.e2e-svg .nd').forEach(n=>n.classList.remove('lit')); $('#e2eCap').innerHTML='<b>Нажмите «Проиграть сценарий»</b> или кликните на шаг схемы.'; };
+
+/* ================= start ================= */
+const h=parseInt((location.hash||'#1').slice(1),10);
+go(isNaN(h)?0:h-1);
+window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(!isNaN(n)&&n-1!==cur) go(n-1);});
+</script>
+</body>
+</html>
