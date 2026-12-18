@@ -277,6 +277,38 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
   #nav{gap:0} #nav button{padding:5px 6px;font-size:11.8px;gap:4px} #top{gap:8px;padding:0 10px} #top .brand small{display:none}
 }
 @media (max-width:1180px){ #nav button .lbl{display:none} }
+
+/* Slide 1: Executive positioning callout */
+.pos-callout{background:linear-gradient(135deg,#FFF8F5 0%,#F6F7FF 100%);border:1.5px solid #F5B8A5;border-left:6px solid var(--s);border-radius:12px;padding:16px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 14px rgba(52,58,126,.06)}
+.pos-callout .pos-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--s)}
+.pos-callout .pos-text{margin:0;font-size:16.5px;line-height:1.45;color:var(--t);font-weight:500}
+
+/* Slide 6: Large executive task cards */
+.task13-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.task13-card{background:#fff;border:1px solid var(--g3);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:11px;min-height:430px;box-shadow:0 2px 6px rgba(52,58,126,.05)}
+.task13-card.accent{border:1.5px solid var(--s);background:#FFFCFA}
+.t13-title{font-size:16px;font-weight:700;color:var(--t);line-height:1.3}
+.t13-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.st-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.st-b0{background:#FFEBE4;color:#C4380A;border:1px solid #F8BCA8}
+.st-b1{background:#ECEEFF;color:#343A7E;border:1px solid #C6CAEE}
+.st-b2{background:#E8F4FF;color:#0B5ED7;border:1px solid #B6D8FA}
+.st-b3{background:#EDF7ED;color:#2E6B0C;border:1px solid #B7D996}
+.t13-box{background:var(--v2);border-radius:8px;padding:9px 11px;font-size:12.4px;line-height:1.42}
+.t13-box b{display:block;font-size:10.8px;color:var(--p);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px}
+.t13-box.qst{background:#FFFBEB;border:1px solid #F5D78E}
+.t13-box.qst b{color:#925E00}
+.t13-box.gap{background:#FFF4F2;border:1px solid #F5C2B8}
+.t13-box.gap b{color:#B21A0B}
+.t13-box.art{background:#F6F8FE;border:1px solid var(--m1)}
+.t13-link{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:6px 12px;border-radius:7px;background:var(--p);color:#fff !important;font-size:12.5px;font-weight:600;text-decoration:none;transition:background .15s}
+.t13-link:hover{background:#252A63}
+@media (max-width:1180px){ .task13-grid{grid-template-columns:1fr} }
+@media (max-width:1360px){
+  .pos-callout{padding:12px 16px;gap:4px}
+  .pos-callout .pos-text{font-size:14.2px;line-height:1.38}
+}
+
 </style>
 </head>
 <body>
@@ -298,16 +330,19 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
   <div class="hero-single">
    <div class="kicker">BusinessPad (BP3) · Платформа AI-агентов · декабрь 2026</div>
    <h1>AI команда переходит на модель ToBe:<em>вторая платформа BP рядом с ядром</em></h1>
-   <p class="lead">AI команда превращает прототипы R&amp;D и заказы Enablement в устойчивые AI-решения за контрактами API. Операционная модель (документ 06) задаёт роли, стыки и контроль качества в Langfuse, а план фаз «Старт» и «Переход» (документ 05) раскладывает 13 подготовительных задач декабря и 10 текущих объектов до передачи.</p>
-   <div class="grid3" style="margin-top:4px">
-    <div class="kpi"><div class="v">30 агентов</div><div class="d">цель работающих агентов к 1 февраля; пять агентов текущего суперспринта как ближайший шаг</div></div>
-    <div class="kpi"><div class="v">13 шагов Старта</div><div class="d">каталог агентов, шаблоны передачи R&amp;D/Enablement, ТЗ на Платформу, решения по монолиту и AI-скиллы</div></div>
-    <div class="kpi"><div class="v">10 объектов</div><div class="d">разложены по матрице фаз Ф1–Ф5 и контрольным точкам К1–К4 по состоянию на 17.12.2026</div></div>
+   <div class="pos-callout">
+    <div class="pos-badge">Позиционирование · Алексей Уколов, руководитель AI-направления</div>
+    <p class="pos-text">Эта презентация показывает, как я понимаю целевую схему работы AI-направления в модели ToBe: какие пункты нужно подготовить со стороны AI-команды, какие стыки обсудить и согласовать с коллегами из RND &amp; Enablement и Базовой платформы, а также какие открытые вопросы возникли к рассмотрению руководством.</p>
    </div>
-   <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:10px">
+   <div class="grid3" style="margin-top:4px">
+    <div class="kpi"><div class="v">30 агентов</div><div class="d">цель работающих агентов к 1 февраля при регулярных инпутах от RND &amp; Enablement; 5 агентов суперспринта как ближайший шаг</div></div>
+    <div class="kpi"><div class="v">13 задач · Этапы 0–3</div><div class="d">каталог агентов, шаблоны передачи с RND &amp; Enablement, ТЗ на Платформу, решения по монолиту и AI-скиллы</div></div>
+    <div class="kpi"><div class="v">11 объектов</div><div class="d">упорядочены по степени готовности (включая Видео-трекер) и разложены по матрице фаз Ф1–Ф5 на 17.12.2026</div></div>
+   </div>
+   <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:10px">
     <button class="btn pri lg" data-go="e2e">Сквозная карта цикла →</button>
-    <button class="btn out lg" data-go="ops-stand">Трекер Отслеживания</button>
-    <button class="btn out lg" data-go="agents-f1-f5">Раскладка 10 агентов</button>
+    <button class="btn out lg" data-go="phases-start">Дорожная карта: 13 задач</button>
+    <button class="btn out lg" data-go="agents-f1-f5">Раскладка 11 агентов</button>
    </div>
   </div>
  </div>
@@ -319,7 +354,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
   <div class="cta-row">
    <div>
     <div class="kicker">Сквозная карта · жизненный цикл агента от заказа до Базовой платформы</div>
-    <h2 class="ttl">Заказ (R&amp;D и Enablement) → Dev и Evals → Пилот → Перевод в норму → Базовая платформа</h2>
+    <h2 class="ttl">Заказ (RND &amp; Enablement) → Dev и Evals → Пилот → Перевод в норму → Базовая платформа</h2>
    </div>
    <div class="row">
     <button class="btn pri" id="e2ePlay">▶ Проиграть путь (8 шагов)</button>
@@ -351,7 +386,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
 
      <!-- Clean non-crossing feedback connectors in dedicated corridors -->
      <path id="c41" class="ln d" d="M1158 54 V40 H166 V50" marker-end="url(#ear)"/>
-     <text class="albl" x="590" y="37">возврат набора передачи заказчикам (R&amp;D и Enablement)</text>
+     <text class="albl" x="590" y="37">возврат набора передачи заказчикам (RND &amp; Enablement)</text>
      <path id="c62" class="ln ok d" d="M830 258 V228 H514 V202" marker-end="url(#earg)"/>
      <path id="c82" class="ln s d" d="M166 258 V228 H482 V202" marker-end="url(#ears)"/>
      <text class="albl s" x="180" y="223">пересборка после релиза BP3</text>
@@ -361,7 +396,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
      <g class="nd" data-step="0">
       <rect class="bx p" x="16" y="54" width="300" height="144" rx="10"/>
       <rect class="step-badge" x="28" y="66" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="36" y="81">1</text>
-      <text class="t1" x="62" y="82">Заказ / прототип (R&amp;D, Enablement)</text>
+      <text class="t1" x="62" y="82">Заказ / прототип (RND &amp; Enablement)</text>
       <text class="t2" x="28" y="108">Оба контура выступают заказчиками:</text>
       <text class="t2" x="28" y="126">прототип R&amp;D с пакетом переноса (10 полей)</text>
       <text class="t2" x="28" y="144">или прямой заказ R&amp;D / Enablement.</text>
@@ -416,7 +451,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
      <g class="nd" data-step="5">
       <rect class="bx ok" x="680" y="258" width="300" height="150" rx="10"/>
       <rect class="step-badge" x="692" y="270" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="700" y="285">6</text>
-      <text class="t1" x="726" y="286">Пилот (Enablement / R&amp;D)</text>
+      <text class="t1" x="726" y="286">Пилот (RND &amp; Enablement)</text>
       <text class="t2" x="692" y="312">Enablement ведёт интеграцию АВК,</text>
       <text class="t2" x="692" y="330">стенд и пилот по оферте (R&amp;D валидирует).</text>
       <text class="t3" x="692" y="356">Запросы клиента идут заказом Enablement</text>
@@ -448,8 +483,8 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
    </div>
    <div class="e2e-detail" id="e2eDetail">
     <div>
-     <h4 id="e2eTitle">Шаг 1 · Заказ или прототип (R&amp;D и Enablement)</h4>
-     <p id="e2eDesc">Заказчиками AI команды выступают оба контура: R&amp;D (Vibe Coding) передаёт проверенный прототип с пакетом переноса из 10 полей и совместной сессией нарезки, а R&amp;D и Enablement могут также подавать прямой заказ на нового агента или доработку.</p>
+     <h4 id="e2eTitle">Шаг 1 · Заказ или прототип (RND &amp; Enablement)</h4>
+     <p id="e2eDesc">Заказчиками AI команды выступают оба контура RND &amp; Enablement: контур прототипирования передаёт проверенный прототип с пакетом переноса из 10 полей и совместной сессией нарезки, а оба контура RND &amp; Enablement могут подавать прямой заказ на нового агента или доработку.</p>
     </div>
     <div class="e2e-meta">
      <div class="mitem"><b>Кто отвечает / решает</b><span id="e2eOwner">Лид AI и ML (шаблон и нарезка); продакт R&amp;D / Enablement и продакт AI (приём)</span></div>
@@ -465,7 +500,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
  <div class="sl-in" style="justify-content:center">
   <div class="cta-row">
    <div>
-    <div class="kicker">Документ 06 · Разделы 1, 2, 3 и 6 · Операционная модель</div>
+    <div class="kicker">Операционная модель AI-направления · роли, входы, выходы и ритм</div>
     <h2 class="ttl">Роли AI команды, матрица решений и ритм шестинедельных суперспринтов</h2>
    </div>
    <span class="chip p">Разделение: Лид AI и ML (архитектура и эксплуатация) · Продакт AI (приоритеты и выкладка)</span>
@@ -487,17 +522,17 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
   </table>
   <div class="grid3">
    <div class="fact">
-    <h5><span class="nm">1</span>Входы и выходы команды (§3)</h5>
+    <h5><span class="nm">1</span>Входы и выходы команды</h5>
     <p><b>Входы:</b> заказ R&amp;D или Enablement, прототип R&amp;D с пакетом переноса, аналитический пакет агента, требования клиента через Enablement.</p>
     <p style="margin-top:6px"><b>Выходы:</b> агент в Dev-контуре, единый набор передачи заказчику, описание по форме справочника, заказы платформе из 3 полей, скиллы и правила, семантика W1.</p>
    </div>
    <div class="fact">
-    <h5><span class="nm">2</span>Ритм и контроль качества (§6)</h5>
+    <h5><span class="nm">2</span>Ритм и контроль качества</h5>
     <p><b>Суперспринты:</b> 6 недель (3 спринта), церемонии ведёт продакт AI, демо раз в 2 недели и общее продуктовое демо. Еженедельное код-ревью лида AI и ML.</p>
     <p style="margin-top:6px"><b>После релиза платформы:</b> первый спринт уходит на пересборку агентов. Тестирование идёт QA-скилами, датасетами и трассами в Langfuse.</p>
    </div>
    <div class="fact">
-    <h5><span class="nm">3</span>Каталог работающих агентов (§3)</h5>
+    <h5><span class="nm">3</span>Каталог работающих агентов</h5>
     <p><b>Учёт цели 30 агентов:</b> ведёт лид AI и ML, обновляется после каждого демо и релиза. 9 колонок: код AI-XX, назначение, заказчик, состояние, фаза Ф1–Ф5, evals, временные решения, ML-инженер, ссылка.</p>
     <p style="margin-top:6px"><b>Описание агента (7 пунктов):</b> назначение, что использует из BP3, чего не хватает, временные решения и срок замены, контракт API, evals, ссылки.</p>
    </div>
@@ -510,7 +545,7 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
  <div class="sl-in">
   <div class="cta-row">
    <div>
-    <div class="kicker">Документ 06 · Раздел 4 · Карта стыков и точные направления передач</div>
+    <div class="kicker">Карта стыков AI команды · направления передач по контурам</div>
     <h2 class="ttl">Четыре стыка AI команды: кто что передаёт и по какому подблоку</h2>
    </div>
    <button class="btn pri" data-go="ops-stand">Открыть «Трекер Отслеживания» →</button>
@@ -527,11 +562,11 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
      <text class="cap" x="330" y="24">ПЛАТФОРМА AI-АГЕНТОВ (ЦЕНТР)</text>
      <text class="cap" x="650" y="24">ДОПУСК И КЛИЕНТЫ</text>
 
-     <!-- Top Left: 4.1 R&D (y=40..312) -->
+     <!-- Top Left: 4.1 RND & Enablement (Prototyping & Orders, y=40..312) -->
      <rect class="bx p" x="12" y="40" width="248" height="272" rx="10"/>
-     <text class="t1" x="24" y="66">4.1 · R&amp;D (Vibe Coding)</text>
-     <text class="t2" x="24" y="88">Проверяет гипотезу, собирает</text>
-     <text class="t2" x="24" y="105">прототип и заказывает агентов.</text>
+     <text class="t1" x="24" y="64">4.1 · RND &amp; Enablement</text>
+     <text class="t2" x="24" y="83" style="font-weight:600;fill:#343A7E">Прототипирование и заказ</text>
+     <text class="t2" x="24" y="102">Гипотезы, прототипы и заказы AI.</text>
      <rect class="bx" x="24" y="120" width="224" height="76" rx="6"/>
      <text class="t2" x="34" y="142" style="font-weight:600;fill:#FF5722">Передача прототипа (2.6)</text>
      <text class="t3" x="34" y="160">Пакет переноса (10 полей)</text>
@@ -613,11 +648,11 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
      <text class="t3" x="668" y="266">о запуске пилота по оферте</text>
      <text class="t3" x="668" y="282">через Enablement</text>
 
-     <!-- Bottom Right: 4.2 Enablement (y=438..716) -->
+     <!-- Bottom Right: 4.2 RND & Enablement (Deployments & Pilots, y=438..716) -->
      <rect class="bx ok" x="646" y="438" width="244" height="278" rx="10"/>
-     <text class="t1" x="658" y="464">4.2 · Enablement</text>
-     <text class="t2" x="658" y="486">Клиентские внедрения, пилоты</text>
-     <text class="t2" x="658" y="503">и владение фабрикой пресетов.</text>
+     <text class="t1" x="658" y="462">4.2 · RND &amp; Enablement</text>
+     <text class="t2" x="658" y="481" style="font-weight:600;fill:#599C16">Внедрения и пилоты</text>
+     <text class="t2" x="658" y="500">Клиенты, стенды, фабрика пресетов.</text>
      <rect class="bx" x="658" y="518" width="220" height="86" rx="6"/>
      <text class="t2" x="668" y="540" style="font-weight:600;fill:#599C16">Интеграция АВК и стенд</text>
      <text class="t3" x="668" y="558">Приёмка клиентской интеграции</text>
@@ -676,20 +711,20 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
     </svg>
    </div>
    <div class="facts">
-    <div class="fact"><h5><span class="nm">1</span>R&amp;D: передача прототипа и заказ</h5><p>R&amp;D передаёт прототип (маршрут 2.6, пакет переноса из 10 полей) в Dev-контур AI команды либо делает прямой заказ без прототипа. Готовый агент после evals возвращается единым набором передачи (7 пунктов).</p></div>
+    <div class="fact"><h5><span class="nm">1</span>4.1 · RND &amp; Enablement: прототипы и заказ</h5><p>Контур прототипирования RND &amp; Enablement передаёт прототип (маршрут 2.6, пакет переноса из 10 полей) в Dev-контур AI команды либо подаёт прямой заказ без прототипа. Готовый агент после evals возвращается единым набором передачи (7 пунктов).</p></div>
     <div class="fact"><h5><span class="nm">2</span>Продакт AI и CPO: допуск к пилоту</h5><p>После прогонов в Langfuse продакт AI проверяет набор и решает о передаче/демо, затем даёт вход CPO. Решение CPO открывает запуск пилота у клиента через Enablement.</p></div>
-    <div class="fact"><h5><span class="nm">3</span>Enablement: интеграция АВК и поставка</h5><p>AI команда передаёт клиентскую интеграцию АВК и стенд по списку с актом приёмки (Q1 2027) и поставляет агентов (выписка, тендеры, настройщик + фабрика). Запросы клиента возвращаются заказом.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>4.2 · RND &amp; Enablement: внедрения и пилоты</h5><p>AI команда передаёт клиентскую интеграцию АВК и стенд по списку с актом приёмки (Q1 2027) в контур внедрений RND &amp; Enablement и поставляет агентов (выписка, тендеры, настройщик + фабрика). Запросы клиента возвращаются заказом.</p></div>
     <div class="fact"><h5><span class="nm">4</span>Базовая платформа: ТЗ ядру и данные W1</h5><p>AI-сервисы изолированы за API. Изменения ядра уходят двухчастным ТЗ (3 поля + доведение готовых сервисов), а проектные данные платформы питают семантический слой W1 с пересборкой после релизов.</p></div>
    </div>
   </div>
  </div>
 </section>
-<!-- 5. Трекер Отслеживания (док. 06) -->
+<!-- 5. Трекер Отслеживания -->
 <section class="slide" data-id="ops-stand" data-title="Трекер Отслеживания: стыки, решения и шаблоны" data-short="Трекер Отслеживания" data-stand="1">
  <div class="sl-in">
   <div class="cta-row">
    <div>
-    <div class="kicker">Интерактивный стенд · по документу 06 «Как работает AI команда»</div>
+    <div class="kicker">Интерактивный стенд · операционная модель стыков и шаблонов передачи</div>
     <h2 class="ttl">Трекер Отслеживания: стыки, решения и чек-лист шаблонов передачи</h2>
    </div>
    <span class="sm mut">Выберите контур, кликайте по этапам цепочки и отмечайте поля артефакта</span>
@@ -703,10 +738,10 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
  <div class="sl-in">
   <div class="cta-row">
    <div>
-    <div class="kicker">Документ 05 (раздел 1) + Документ 06 (раздел 8.2) · Подробная дорожная карта</div>
-    <h2 class="ttl">Фазы перехода «Этапы 0–3» и детальный план этапа Старт (13 задач)</h2>
+    <div class="kicker">Дорожная карта перехода AI команды на ToBe · распределение 13 задач по этапам 0–3</div>
+    <h2 class="ttl">Дорожная карта перехода: 13 задач по этапам 0–3</h2>
    </div>
-   <span class="chip special">Слайд с прокруткой вниз: все 13 задач Старта и этапы 1–3 раскрыты полностью</span>
+   <span class="chip special">Слайд с прокруткой вниз: фильтр по этапам 0–3 и подробные карточки всех 13 задач</span>
   </div>
   <div class="rm-grid" id="phaseTabs"></div>
   <div class="rm-timeline">
@@ -720,13 +755,13 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
  </div>
 </section>
 
-<!-- 7. Раскладка 10 агентов по матрице Ф1–Ф5 (скроллируемый) -->
-<section class="slide scrollable" data-id="agents-f1-f5" data-title="Раскладка 10 агентов по матрице Ф1–Ф5" data-short="10 агентов Ф1–Ф5" data-stand="1">
+<!-- 7. Раскладка 11 агентов по матрице Ф1–Ф5 (скроллируемый) -->
+<section class="slide scrollable" data-id="agents-f1-f5" data-title="Раскладка 11 агентов по матрице Ф1–Ф5" data-short="11 агентов Ф1–Ф5" data-stand="1">
  <div class="sl-in">
   <div class="cta-row">
    <div>
-    <div class="kicker">Документ 05 · Разделы 2 и 3 · Состояние артефактов на 17.12.2026</div>
-    <h2 class="ttl">Раскладка 10 объектов по матрице фаз Ф1–Ф5 и контрольным точкам К1–К4</h2>
+    <div class="kicker">Портфель AI команды · 11 объектов в порядке степени готовности (на 17.12.2026)</div>
+    <h2 class="ttl">11 объектов по степени готовности: матрица фаз Ф1–Ф5 и точки К1–К4</h2>
    </div>
    <div class="row" id="agFilters" style="flex-wrap:wrap;gap:6px"></div>
   </div>
@@ -920,8 +955,8 @@ document.addEventListener('keydown',e=>{
 /* ================= Slide 2: E2E player (8 steps) ================= */
 const E2E_STEPS=[
   {
-    title:'Шаг 1 · Заказ или прототип (R&D и Enablement)',
-    desc:'Заказчиками AI команды выступают оба контура: R&D (Vibe Coding) передаёт проверенный прототип с пакетом переноса из 10 полей и совместной сессией нарезки, а R&D и Enablement могут подать прямой заказ на нового агента или доработку.',
+    title:'Шаг 1 · Заказ или прототип (RND & Enablement)',
+    desc:'Заказчиками AI команды выступают оба контура RND & Enablement: контур прототипирования передаёт проверенный прототип с пакетом переноса из 10 полей и совместной сессией нарезки, а оба контура RND & Enablement могут подать прямой заказ на нового агента или доработку.',
     owner:'Лид AI и ML (шаблон и нарезка); продакт R&D / Enablement и продакт AI (приём)',
     art:'Пакет переноса (10 полей), итоги сессии нарезки или заказ агента',
     conns:['c12']
@@ -941,7 +976,7 @@ const E2E_STEPS=[
     conns:['c23','c34']
   },
   {
-    title:'Шаг 4 · Единый набор передачи заказчику (R&D и Enablement)',
+    title:'Шаг 4 · Единый набор передачи заказчику (RND & Enablement)',
     desc:'Готовый к показу агент возвращается заказчику (R&D или Enablement) единым набором передачи из 7 пунктов: описание агента, отчёт evals, ссылки на стенд, репозиторий и аналитический пакет, инструкция запуска и ограничения. Обновляется каталог агентов.',
     owner:'Лид AI и ML (содержание набора), продакт AI (проверка и решение о передаче)',
     art:'Единый набор передачи заказчику (7 пунктов) и запись в каталоге агентов',
@@ -955,7 +990,7 @@ const E2E_STEPS=[
     conns:['c45','c56']
   },
   {
-    title:'Шаг 6 · Пилот у клиента (Enablement / R&D)',
+    title:'Шаг 6 · Пилот у клиента (RND & Enablement)',
     desc:'Enablement забирает клиентскую интеграцию АВК, доступы и стенд и ведёт пилот по оферте (R&D валидирует гипотезу на своём контуре). Запросы клиента на изменения приходят заказом Enablement, а итоги пилота возвращаются в AI команду.',
     owner:'Продакт Enablement (приёмка и пилот), продакт AI (поставка агентов)',
     art:'Акт приёмки интеграции и стенда, итоги пилота, заказы на изменения',
@@ -1010,22 +1045,22 @@ showE2E(0);
 </script>
 <script>
 "use strict";
-/* ================= SLIDE 5: Трекер Отслеживания (doc 06) ================= */
+/* ================= SLIDE 5: Трекер Отслеживания ================= */
 const OPS_FLOWS=[
   {
-    id:'rnd-in', label:'R&D → AI: Приём прототипа', crumb:'Стык 4.1 · Приём прототипа из R&D (маршрут 2.6)',
-    summary:'R&D (Vibe Coding) проверяет гипотезу и собирает прототип; AI команда забирает его по пакету переноса и сессии нарезки в Dev-контур.',
+    id:'rnd-in', label:'4.1 RND & Enablement → AI: Прототип', crumb:'Стык 4.1 · RND & Enablement (прототипирование и заказ) → AI команда (маршрут 2.6)',
+    summary:'Контур прототипирования RND & Enablement проверяет гипотезу и собирает прототип; AI команда забирает его по пакету переноса и сессии нарезки в Dev-контур.',
     steps:[
-      {t:'Прототип в R&D', r:'Автор в R&D', d:'Проверка гипотезы и рабочий показ прототипа на стенде R&D.'},
-      {t:'Пакет переноса по шаблону', r:'R&D + аналитик AI', d:'Заполнение 10 обязательных полей: задача, сценарии, контракты API, зависимости BP3, ограничения, предложение нарезки.'},
-      {t:'Проверка по контрольному перечню', r:'Лид AI и ML', d:'Проверка полноты пакета переноса до назначения сессии нарезки; замечания возвращаются R&D.'},
-      {t:'Совместная сессия нарезки', r:'Лид AI и ML + R&D', d:'Фиксация инкрементов, ответственных, оценки и открытых вопросов.'},
-      {t:'Решение о приёме и Dev-контур', r:'Продакт R&D + Продакт AI', d:'Согласование приёма, перевод агента в Dev-контур AI команды.'}
+      {t:'Прототип в RND & Enablement', r:'Автор прототипа (RND & Enablement)', d:'Проверка гипотезы и рабочий показ прототипа на стенде.'},
+      {t:'Пакет переноса по шаблону', r:'RND & Enablement + аналитик AI', d:'Заполнение 10 обязательных полей: задача, сценарии, контракты API, зависимости BP3, ограничения, предложение нарезки.'},
+      {t:'Проверка по контрольному перечню', r:'Лид AI и ML', d:'Проверка полноты пакета переноса до назначения сессии нарезки; замечания возвращаются в RND & Enablement.'},
+      {t:'Совместная сессия нарезки', r:'Лид AI и ML + RND & Enablement', d:'Фиксация инкрементов, ответственных, оценки и открытых вопросов.'},
+      {t:'Решение о приёме и Dev-контур', r:'Продакт RND & Enablement + Продакт AI', d:'Согласование приёма, перевод агента в Dev-контур AI команды.'}
     ],
-    artTitle:'Шаблон пакета переноса прототипа (10 полей, §4.1)',
-    artNote:'Срок: шаблон готов на этапе 0 (декабрь 2026), приём прототипов по шаблону на этапе 1.',
+    artTitle:'Шаблон пакета переноса прототипа (10 полей)',
+    artNote:'Срок: шаблон готов на этапе 0 (декабрь 2026), приём прототипов по шаблону на этапе 1 (Q1 2027).',
     fields:[
-      '1. Название прототипа и автор в R&D',
+      '1. Название прототипа и автор в RND & Enablement',
       '2. Задача и гипотеза, которую проверял прототип',
       '3. Демо и ссылка на стенд',
       '4. Описание задачи и сценарии',
@@ -1038,97 +1073,74 @@ const OPS_FLOWS=[
     ]
   },
   {
-    id:'handoff-out', label:'AI → Заказчик: Набор передачи', crumb:'Стык 4.1 · Единый набор передачи результата заказчику',
-    summary:'Один и тот же утверждённый шаблон поставки агента в R&D и Enablement: описание, evals в Langfuse и рабочие ссылки.',
+    id:'handoff-out', label:'AI → RND & Enablement: Набор передачи', crumb:'Стык 4.1 / 4.2 · Единый набор передачи результата заказчику',
+    summary:'Один и тот же утверждённый шаблон поставки агента в оба контура RND & Enablement: описание, evals в Langfuse и рабочие ссылки.',
     steps:[
       {t:'Агент готов к показу в Dev-контуре', r:'ML-инженер агента', d:'Агентная логика реализована, собраны ссылки на стенд, репозиторий и аналитический пакет.'},
       {t:'Описание агента и отчёт evals', r:'Лид AI и ML + QA', d:'Подготовка описания по форме справочника и отчёта прогонов evals в Langfuse.'},
-      {t:'Проверка набора передачи', r:'Продакт AI', d:'Проверка полноты всех 7 пунктов набора перед принятием решения о передаче.'},
-      {t:'Решение о передаче и поставка', r:'Продакт AI', d:'Передача единого набора заказчику (R&D или Enablement) и обновление каталога агентов.'},
-      {t:'Обратная связь заказчика', r:'Заказчик → AI команда', d:'Заказчик принимает набор, замечания фиксируются в задачах AI команды (таблица спринта / трекер BP).'}
+      {t:'Проверка полноты набора (7 пунктов)', r:'Продакт AI', d:'Проверка наличия всех ссылок, инструкции запуска и списка известных ограничений.'},
+      {t:'Решение о передаче заказчику', r:'Продакт AI', d:'Фиксация решения о выкладке агента в контур прототипирования или внедрений RND & Enablement и обновление каталога.'},
+      {t:'Возврат и обратная связь', r:'Заказчик (RND & Enablement)', d:'Приёмка набора передачи, фиксация итогов показа или пилота.'}
     ],
-    artTitle:'Единый набор передачи заказчику (7 пунктов, §4.1)',
-    artNote:'Применяется уже на этапе 0 к агентам суперспринта: выписка, тендеры, настройщик, помощник по Вики, договор.',
+    artTitle:'Единый набор передачи заказчику (7 пунктов)',
+    artNote:'Применяется к первым агентам суперспринта в декабре 2026 и закрепляется как стандарт поставки с Q1 2027.',
     fields:[
-      '1. Описание агента: назначение, сценарии, что из BP3, ограничения, временные решения',
-      '2. Отчёт evals: набор оценок, датасеты, результаты прогонов в Langfuse, порог качества',
-      '3. Ссылка на стенд, где работает агент',
-      '4. Ссылка на репозиторий и версию',
+      '1. Описание агента по форме справочника (что использует из BP3, временные решения)',
+      '2. Отчёт evals в Langfuse (версия, датасет, доля пройденных, стоимость, время ответа)',
+      '3. Ссылка на рабочий стенд',
+      '4. Ссылка на репозиторий',
       '5. Ссылка на аналитический пакет',
-      '6. Инструкция запуска и проверки',
-      '7. Открытые вопросы и известные ограничения'
+      '6. Инструкция запуска и эксплуатации',
+      '7. Известные ограничения и сроки замены обходов'
     ]
   },
   {
-    id:'platform-tz', label:'AI → Платформа: ТЗ и релиз', crumb:'Стык 4.3 · Базовая платформа (BP3) и семантический слой W1',
-    summary:'AI-сервис изолирован за API и не встраивается в монолит. ТЗ для платформы состоит из двух частей: новая возможность (3 поля) и доведение готового сервиса.',
+    id:'platform-tz', label:'AI → Платформа: ТЗ ядру и W1', crumb:'Стык 4.3 · Базовая платформа (заказ ядру, доведение сервисов, семантика W1)',
+    summary:'Двухчастное ТЗ Базовой платформе (новая возможность из 3 полей + доведение готовых сервисов BP3) и пересборка агентов после релизов.',
     steps:[
-      {t:'Сбор потребности агентов', r:'Лид AI и ML', d:'Фиксация нехватки возможностей ядра BP3 или неготовности реализованного сервиса к вызову агентами.'},
-      {t:'ТЗ из двух частей', r:'Лид AI и ML', d:'Часть 1: заказ новой возможности из 3 полей. Часть 2: порядок доведения уже реализованного сервиса платформы.'},
-      {t:'Обсуждение на TDR', r:'Лид AI и ML + Платформа', d:'Согласование контракта API, сроков и временного решения до релиза.'},
-      {t:'Планирование суперспринта', r:'Head PM', d:'Согласование очерёдности выполнения заказов базовой платформе.'},
-      {t:'Релиз и пересборка агентов', r:'Платформа → AI команда', d:'Первый спринт после релиза платформы уходит на пересборку агентов, обновление W1 и удаление временных решений.'}
+      {t:'Сбор потребности агентов', r:'Лид AI и ML', d:'Выявление разрыва с ядром BP3: что нужно, скольким агентам нужно, на каком обходе живём.'},
+      {t:'Оформление двухчастного ТЗ', r:'Лид AI и ML', d:'Часть 1: заказ новой возможности (3 поля). Часть 2: доведение уже готового сервиса платформы до работы с агентами.'},
+      {t:'TDR и планирование суперспринта', r:'Лид AI и ML + Head PM', d:'Технический разбор контракта API; Head PM определяет очерёдность выполнения заказа.'},
+      {t:'Релиз платформы и пересборка', r:'Базовая платформа + AI команда', d:'Заметки к релизу → пересборка агентов и обновление снимка W1 в первый спринт после релиза.'},
+      {t:'Удаление временного решения', r:'Лид AI и ML', d:'Закрытие костыля в каталоге агентов и реестре временных решений.'}
     ],
-    artTitle:'Структура ТЗ на Базовую платформу (док. 05 п.1.11 + док. 06 §4.3)',
-    artNote:'После релиза базовой платформы формируется отчёт о пересборке и обновляются коллекции семантического слоя W1.',
+    artTitle:'Структура двухчастного ТЗ на Базовую платформу',
+    artNote:'Заказы приносятся на планирование 6-недельного суперспринта; приоритет согласует Head PM.',
     fields:[
-      'Поле 1 (новая возможность): зачем нужно бизнесу и агенту',
-      'Поле 2 (новая возможность): скольким агентам нужна возможность',
-      'Поле 3 (новая возможность): на каком временном решении живём сейчас и когда его удалим',
-      'Часть 2 (готовый сервис): какой реализованный сервис BP3 нужно довести до использования агентами',
-      'Контракт API и формат данных на стыке платформ (TDR)',
-      'Влияние на семантический слой W1 (обновление коллекций и графа после релиза)'
+      '1. Часть 1 (новая возможность): зачем нужно (бизнес- и агентный сценарий)',
+      '2. Часть 1: скольким агентам нужно (масштаб переиспользования)',
+      '3. Часть 1: на каком временном решении живём сейчас и срок его замены',
+      '4. Часть 2 (готовый сервис BP3): какой реализованный сервис требует доведения под агентов',
+      '5. Часть 2: требуемый контракт API, права доступа и формат событий',
+      '6. Связанное TDR и план пересборки агентов в первый спринт после релиза'
     ]
   },
   {
-    id:'enablement', label:'AI → Enablement: АВК и пилот', crumb:'Стык 4.2 · Enablement, интеграция АВК и выход на пилот',
-    summary:'Enablement забирает клиентскую интеграцию АВК и стенд; AI команда остаётся поставщиком агентов и сохраняет архитектуру интеграции в платформу.',
+    id:'enablement', label:'4.2 AI → RND & Enablement: АВК и пилот', crumb:'Стык 4.2 · RND & Enablement (внедрения и пилоты), интеграция АВК',
+    summary:'AI команда передаёт клиентскую интеграцию АВК и стенд в контур внедрений RND & Enablement (архитектура в платформу остаётся за AI); пилот открывает CPO.',
     steps:[
-      {t:'Список передаваемой интеграции', r:'Лид AI и ML', d:'Опись клиентской интеграции АВК, доступов, учётных данных, стенда и инструкций эксплуатации (этап 0, декабрь).'},
-      {t:'Согласование и приёмка', r:'Продакт AI + Продакт Enablement', d:'Согласование сроков, передача интеграции и стенда, подписание акта приёмки в Q1 2027.'},
-      {t:'Демо и прохождение evals', r:'Продакт AI + QA', d:'Показ агентов выписки и тендеров из Dev-контура, подтверждение порога качества в Langfuse.'},
-      {t:'Решение о выходе к клиентам', r:'CPO', d:'Вход даёт продакт AI; CPO принимает решение о запуске пилота по оферте у клиента АВК.'},
-      {t:'Пилот и обратный заказ', r:'Enablement → AI команда', d:'Запросы клиента на доработку приходят заказом Enablement; итоги пилота возвращаются в AI команду.'}
+      {t:'Опись передаваемого объёма АВК', r:'Продакт AI + Лид AI и ML', d:'Составление списка клиентских интеграций АВК, доступов, учётных данных и стенда.'},
+      {t:'Передача и акт приёмки', r:'Продакт AI + RND & Enablement (внедрения)', d:'Передача интеграции и стенда в Q1 2027 с подписанием акта приёмки.'},
+      {t:'Демо и прохождение evals', r:'Продакт AI + QA + Лид AI и ML', d:'Прогон набора оценок в Langfuse, демонстрации из Dev-контура, подготовка входа для CPO.'},
+      {t:'Решение CPO о выходе к клиентам', r:'CPO', d:'CPO даёт допуск на запуск пилота агента у клиента по оферте.'},
+      {t:'Пилот и обратная связь', r:'RND & Enablement (внедрения) + AI команда', d:'Запросы клиента на доработки возвращаются заказом в AI команду; итоги пилота фиксируются в каталоге.'}
     ],
-    artTitle:'Список передачи клиентской интеграции АВК и стенда (7 полей, §4.2)',
-    artNote:'Срок: список и график в декабре 2026 (этап 0), передача и акт приёмки в Q1 2027 (этап 1).',
+    artTitle:'Список передачи клиентской интеграции АВК и стенда (7 полей)',
+    artNote:'Опись составляется на этапе 0 (декабрь 2026), фактическая передача и акт приёмки на этапе 1 (Q1 2027).',
     fields:[
-      '1. Объект передачи (интеграция, стенд, сервис)',
-      '2. Где находится (среда, репозиторий, контур)',
-      '3. Текущий владелец в AI команде',
-      '4. Учётные данные и доступы',
-      '5. Инструкция эксплуатации и развёртывания',
-      '6. Принимающий со стороны Enablement',
-      '7. Дата передачи и акт приёмки Enablement'
-    ]
-  },
-  {
-    id:'qa-evals', label:'QA и Langfuse: Evals', crumb:'Ритм §6.4 · Наборы оценок и отчёты evals в Langfuse',
-    summary:'Тестирование агентов идёт QA-скилами и датасетами с трассировкой в Langfuse. Отчёт evals обязателен для допуска к демонстрации и пилоту.',
-    steps:[
-      {t:'Сценарии и набор оценок', r:'QA + аналитик', d:'Типовые и граничные сценарии, входные данные, ожидаемый результат и порог качества.'},
-      {t:'Сборка датасета', r:'QA', d:'Подготовка датасетов сценариев (ИИ Импорт, субагенты настройщика, генерация КП к 23.12).'},
-      {t:'Прогон QA-скилами в Langfuse', r:'QA', d:'Автоматизированные прогоны с записью полной трассировки, стоимости и времени ответа в Langfuse.'},
-      {t:'Выпуск отчёта evals', r:'QA', d:'Доля пройденных сценариев, ошибки по сценариям, ссылки на трассы и вывод о допуске.'},
-      {t:'Рекомендация и допуск к демо', r:'Лид AI и ML → Продакт AI', d:'Лид AI и ML даёт рекомендацию по качеству, продакт AI решает о демонстрации.'}
-    ],
-    artTitle:'Состав отчёта evals в Langfuse (8 полей, §6.4)',
-    artNote:'На этапе 1 наборы оценок и отчёты evals обязательны для всех бета-агентов до выхода в пилот.',
-    fields:[
-      '1. Версия агента',
-      '2. Дата прогона',
-      '3. Использованный датасет сценариев',
-      '4. Доля пройденных сценариев относительно порога качества',
-      '5. Разбор ошибок по сценариям',
-      '6. Стоимость и время ответа',
-      '7. Ссылки на трассировку в Langfuse',
-      '8. Вывод о допуске к демонстрации'
+      '1. Список клиентских интеграций АВК',
+      '2. Доступы и учётные данные',
+      '3. Стенд и конфигурация его окружения',
+      '4. Инструкции по эксплуатации и поддержке',
+      '5. Ответственный со стороны AI команды на передаче',
+      '6. Принимающий со стороны RND & Enablement (контур внедрений)',
+      '7. Дата передачи и форма акта приёмки'
     ]
   }
 ];
 let opsFlowIdx=0, opsStepIdx=0;
 const opsChecked={};
-OPS_FLOWS.forEach(f=>{ opsChecked[f.id]=new Set([0,1,2]); });
+OPS_FLOWS.forEach(f=>opsChecked[f.id]=new Set());
 
 function renderOpsStand(){
   const root=$('#opsStand');
@@ -1137,40 +1149,45 @@ function renderOpsStand(){
   const pct=Math.round((chk.size/f.fields.length)*100);
   root.innerHTML=`
     <div class="st-side">
-      <div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M3 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H21v9.1c0 5.3-3.9 8.9-9 8.9s-9-3.6-9-8.9z"/></svg></div>
-      ${OPS_FLOWS.map((fl,k)=>`<button class="it ${k===opsFlowIdx?'on':''}" data-oflow="${k}" title="${esc(fl.label)}">${ic(['flow','doc','layers','users','shield'][k],19)}</button>`).join('')}
+      <div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M5 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H23v9.1c0 5.3-3.9 8.9-9 8.9S5 17.4 5 12.1z" transform="translate(-2 0)"/></svg></div>
+      <button class="it on" title="Стыки и цепочки">${ic('flow',18)}</button>
+      <button class="it" title="Роли и матрица решений" data-go="roles">${ic('users',18)}</button>
+      <button class="it" title="Дорожная карта: 13 задач" data-go="phases-start">${ic('flag',18)}</button>
+      <button class="it" title="Раскладка 11 агентов" data-go="agents-f1-f5">${ic('layers',18)}</button>
     </div>
     <div class="st-main">
       <div class="st-top">
-        <div class="crumbs">Трекер Отслеживания / <b>${esc(f.crumb)}</b></div>
-        <span class="chip ${pct===100?'ok':'p'}" style="margin-left:auto">Готовность артефакта: ${chk.size} / ${f.fields.length} (${pct}%)</span>
+        <div class="crumbs">BusinessPad <span>/</span> AI команда <span>/</span> <b>${esc(f.crumb)}</b></div>
+        <span class="sp"></span>
+        <span class="chip ${pct===100?'ok':'p'}">Чек-лист: ${chk.size} / ${f.fields.length} (${pct}%)</span>
       </div>
       <div class="ops-tabs">
-        ${OPS_FLOWS.map((fl,k)=>`<button class="ops-tab ${k===opsFlowIdx?'on':''}" data-oflow="${k}">${esc(fl.label)}</button>`).join('')}
+        ${OPS_FLOWS.map((fl,i)=>`<button class="ops-tab ${i===opsFlowIdx?'on':''}" data-oflow="${i}">${esc(fl.label)}</button>`).join('')}
       </div>
       <div class="st-body">
         <div class="ops-left">
-          <div class="note" style="margin-bottom:2px"><div><b>Контур:</b> ${esc(f.summary)}</div></div>
-          <div class="xs b6 mut" style="text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Цепочка шагов и точек решения</div>
-          ${f.steps.map((st,k)=>`
-            <div class="step-card ${k===opsStepIdx?'on':''}" data-ostep="${k}">
-              <div class="sn">${k+1}</div>
-              <div class="col" style="gap:3px">
-                <div class="row" style="justify-content:space-between;gap:6px"><span class="b6" style="font-size:13px">${esc(st.t)}</span><span class="tag">${esc(st.r)}</span></div>
-                <div class="sm" style="color:var(--g8);line-height:1.35">${esc(st.d)}</div>
+          <div class="sm" style="color:var(--g8);line-height:1.4;background:var(--v2);padding:8px 10px;border-radius:7px">${esc(f.summary)}</div>
+          <div class="xs b6 mut" style="text-transform:uppercase;letter-spacing:.04em;margin-top:2px">Последовательность шагов и ответственные</div>
+          ${f.steps.map((st,i)=>`
+            <div class="step-card ${i===opsStepIdx?'on':''}" data-ostep="${i}">
+              <div class="sn">${i+1}</div>
+              <div style="min-width:0">
+                <div style="font-size:13px;font-weight:600;color:var(--t)">${esc(st.t)}</div>
+                <div class="xs" style="color:var(--p);font-weight:500;margin:2px 0">Отвечает: ${esc(st.r)}</div>
+                <div class="xs mut" style="line-height:1.38">${esc(st.d)}</div>
               </div>
             </div>
           `).join('')}
         </div>
         <div class="ops-right">
-          <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
             <div>
-              <div class="b6" style="font-size:14.5px;color:var(--p)">${esc(f.artTitle)}</div>
+              <div style="font-size:14.5px;font-weight:600;color:var(--p)">${esc(f.artTitle)}</div>
               <div class="xs mut" style="margin-top:2px">${esc(f.artNote)}</div>
             </div>
-            <div class="row" style="gap:6px">
+            <div class="row" style="gap:6px;flex-shrink:0">
               <button class="btn sm ghost" id="opsCheckAll">Отметить всё</button>
-              <button class="btn sm pri" id="opsVerify">Проверить</button>
+              <button class="btn sm pri" id="opsVerify">Проверить готовность</button>
             </div>
           </div>
           <div class="pbar"><i style="width:${pct}%"></i></div>
@@ -1204,344 +1221,389 @@ function renderOpsStand(){
   };
 }
 
-/* ================= SLIDE 6: Phases 0-3 + 13 Detailed Start Tasks ================= */
-const START_TASKS=[
+/* ================= SLIDE 6: Phases 0-3 + 13 Detailed Executive Cards ================= */
+const PHASES_DATA=[
   {
-    n:1, track:'process', trackLbl:'Процессы и стыки', date:'Декабрь 2026 (Этап 0)',
-    title:'Описание AI команды и карта стыков',
-    status:'В работе (черновик в док. 06)', stCls:'warn',
-    who:'Продакт AI, лид AI и ML',
-    bullets:[
-      'Зафиксировать роли, входы/выходы и ритм AI команды в терминах справочника (разделы 3–6 документа 06).',
-      'Описать и выверить карту стыков с R&D, Enablement, Базовой платформой и CPO.'
-    ],
-    art:'Описание AI команды и утверждённая карта стыков (разделы 3–6 док. 06).',
-    gap:'Требуется финальное согласование стыков с R&D, Enablement и вынесение на утверждение Кириллу Юрьевичу.'
+    id:0, tag:'Этап 0 · Старт', period:'Декабрь 2026', badgeCls:'st-b0',
+    goal:'Описать работу и состав AI команды, запустить каталог агентов, подготовить шаблоны стыков и собрать Досье последнего релиза до первой передачи по ToBe.',
+    status:'В активной работе (на 17.12.2026)', stCls:'warn',
+    who:'Продакт AI (Алексей Уколов), лид AI и ML (Алексей Ш), ML-инженеры, аналитика (Сергей А, Александр А), QA (Анастасия).',
+    art:'Описание команды и карта стыков, каталог агентов с описаниями, шаблон пакета переноса (10 полей), стандарт набора передачи (7 пунктов), Досье релиза и реестр временных решений.',
+    gap:'Критично закрыть контрольные даты 18.12 и 23.12, заполнить карточки 11 объектов и согласовать шаблоны стыков с RND & Enablement.',
+    criteria:[
+      'Описание AI команды, роли и карта стыков 4.1–4.4 согласованы к рассмотрению руководством',
+      'Каталог работающих агентов запущен, заполнены описания агентов суперспринта',
+      'Подготовлены шаблон пакета переноса (10 полей) и стандарт набора передачи (7 пунктов)',
+      'Собрано Досье последнего релиза AI команды и реестр временных решений с привязкой к TDR'
+    ]
   },
   {
-    n:2, track:'catalog', trackLbl:'Каталог и Продукт', date:'Декабрь 2026 (первые описания суперспринта)',
-    title:'Каталог работающих агентов и описание каждого агента',
-    status:'Частично (10 объектов разложены)', stCls:'warn',
-    who:'Лид AI и ML (ведёт каталог), аналитик и ML-инженеры (описания)',
-    bullets:[
-      'Собрать единую таблицу каталога (9 колонок: код AI-XX, назначение, заказчик, состояние, фаза Ф1–Ф5, evals, временные решения, ML-инженер, ссылка).',
-      'Заполнить описание каждого агента (7 пунктов): что использует из BP3, чего не хватает, временные решения и когда их заменить.'
-    ],
-    art:'Каталог работающих агентов + карточки описания агентов суперспринта.',
-    gap:'Нет заполненных карточек описания по форме справочника для агентов выписки, тендеров, Вики, договора, импорта, поиска и настройщика.'
+    id:1, tag:'Этап 1 · Переход', period:'Первый квартал 2027', badgeCls:'st-b1',
+    goal:'Запустить стыки по подготовленным процедурам, передать клиентскую интеграцию АВК и стенд в контур внедрений RND & Enablement, развести задачи в монолите.',
+    status:'Запланировано на Q1 2027', stCls:'info',
+    who:'Продакт AI, продакт RND & Enablement, лид AI и ML, CPO (решение о пилоте), Head PM (очерёдность заказов платформе).',
+    art:'Реестр фактических передач, акт приёмки интеграции АВК и стенда, утверждённый шаблон поставки агентов, зафиксированные владельцы 4 монолитных задач в таблице спринта.',
+    gap:'Зависит от описи доступов АВК, согласования границ ответственности по монолиту и прохождения evals в Langfuse по бета-агентам.',
+    criteria:[
+      'Клиентская интеграция АВК и стенд переданы в контур внедрений RND & Enablement по акту приёмки',
+      'Утверждён единый шаблон поставки агента в оба контура RND & Enablement, первые прототипы приняты через сессию нарезки',
+      'Определены владельцы, исполнители и порядок передачи по Вики, Файл индексеру, Файл менеджеру и Видео-трекеру',
+      'У каждого бета-агента есть набор оценок и отчёт evals в Langfuse до пилота'
+    ]
   },
   {
-    n:3, track:'handoff', trackLbl:'R&D и Enablement', date:'До конца декабря 2026 (приём с Q1 2027)',
-    title:'Шаблон пакета переноса и порядок сессии нарезки R&D',
-    status:'Черновик структуры готов', stCls:'info',
-    who:'Лид AI и ML (порядок нарезки), аналитик (шаблон), продакт AI + продакт R&D (согласование)',
-    bullets:[
-      'Оформить шаблон пакета переноса из 10 обязательных полей (задача, стенд, сценарии, API, зависимости BP3, ограничения, предложение нарезки).',
-      'Прописать порядок совместной сессии нарезки и контрольный перечень приёмки прототипа из R&D.'
-    ],
-    art:'Согласованный шаблон пакета переноса (10 полей) и регламент сессии нарезки.',
-    gap:'Шаблон ещё не согласован с продактом R&D и не проведён первый пилотный приём прототипа по нему.'
+    id:2, tag:'Этап 2 · Трекер и Governance', period:'Второй квартал 2027', badgeCls:'st-b2',
+    goal:'Перенести задачи и карточки агентов в трекер BP, выстроить регулярный поток заказов для выхода на 30 агентов и закрепить governance AI-сервисов.',
+    status:'Запланировано на Q2 2027', stCls:'info',
+    who:'Продакт AI (трекер BP, приоритеты, каталог 30 агентов), техлид AI-контура (реестр, безопасность, библиотека скиллов), лид AI и ML.',
+    art:'Задачи и агенты в трекере BP (таблица спринта выключена), согласованный каталог 30 агентов с заказчиками, реестр AI-сервисов, единая библиотека скиллов по ролям.',
+    gap:'Требуются готовый трекер BP, регулярные инпуты (гипотезы и клиентские кейсы) от RND & Enablement и выделенная роль техлида AI-контура.',
+    criteria:[
+      'Таблица спринта выключена, задачи и карточки агентов ведутся в трекере BP',
+      'Согласован полный список 30 агентов в каталоге с приоритетами и заказчиками от RND & Enablement и CPO',
+      'Ведётся реестр AI-сервисов, утверждена политика безопасности агентов и общая библиотека скиллов по ролям'
+    ]
   },
   {
-    n:4, track:'handoff', trackLbl:'R&D и Enablement', date:'Декабрь 2026 (на агентах суперспринта)',
-    title:'Единый набор передачи результата заказчику',
-    status:'Состав определён (7 пунктов)', stCls:'info',
-    who:'Продакт AI (решение о передаче), лид AI и ML (содержание), ML-инженеры (ссылки)',
-    bullets:[
-      'Зафиксировать обязательный состав из 7 пунктов: описание агента, отчёт evals в Langfuse, стенд, репозиторий, аналитика, инструкция, ограничения.',
-      'Применить набор к первым агентам суперспринта перед демо и пилотом.'
-    ],
-    art:'Стандарт набора передачи результата заказчику (7 пунктов).',
-    gap:'У агентов суперспринта ещё не собраны отчёты evals и инструкции запуска в единый пакет.'
-  },
-  {
-    n:5, track:'process', trackLbl:'Процессы и стыки', date:'Декабрь 2026 (Этап 0)', accent:true,
-    title:'Досье последнего релиза AI команды и список временных решений',
-    status:'Не начато', stCls:'err',
-    who:'Продакт AI (Досье релиза), лид AI и ML (реестр временных решений с TDR)',
-    bullets:[
-      'Провести ретроспективный разбор прошлого релиза AI команды: какие агенты и сервисы реально вышли, что заработало и какие дефекты проявились.',
-      'Выписать все временные костыли и архитектурные обходы, которые остались в коде и интеграциях, и привязать к каждому конкретное TDR/ТЗ для замены на целевую возможность BP3.'
-    ],
-    art:'Досье последнего релиза «посмертно» + реестр временных решений с привязкой к TDR и срокам удаления.',
-    gap:'Нет сводного документа по итогам последнего релиза и единого списка временных обходов с датами их списания.'
-  },
-  {
-    n:6, track:'handoff', trackLbl:'R&D и Enablement', date:'Декабрь 2026 (Этап 0)',
-    title:'Фиксация текущих передач между AI командой, R&D и Enablement',
-    status:'Частично (зафиксированы 3 очереди)', stCls:'warn',
-    who:'Продакт AI',
-    bullets:[
-      'Записать фактическое состояние всех текущих передач между AI командой, R&D и Enablement по состоянию на декабрь 2026.',
-      'Развести незавершённые передачи по 3 очередям (демо/пилот, ранее переданные R&D, готовая аналитика).'
-    ],
-    art:'Реестр текущих передач и очередей (разделы 2 и 3 документа 05).',
-    gap:'Необходимо закрыть пробелы по каждому из 10 объектов (evals, описания, приёмка).'
-  },
-  {
-    n:7, track:'handoff', trackLbl:'R&D и Enablement', date:'Список в декабре 2026 → передача в Q1 2027',
-    title:'Объём клиентской интеграции АВК и стенда для Enablement',
-    status:'Требует описи', stCls:'err',
-    who:'Лид AI и ML (опись), продакт AI + продакт Enablement (согласование и приёмка)',
-    bullets:[
-      'Составить список передачи (7 полей): клиентские интеграции АВК, доступы, учётные данные, стенд, инструкции эксплуатации, принимающий.',
-      'Согласовать дату передачи и форму акта приёмки с продактом Enablement (архитектура интеграции в платформу остаётся у AI команды).'
-    ],
-    art:'Список передачи интеграции АВК и стенда + график приёмки на Q1 2027.',
-    gap:'Нет полного перечня доступов, инструкций эксплуатации стенда и согласованной даты подписания акта приёмки.'
-  },
-  {
-    n:8, track:'process', trackLbl:'Процессы и стыки', date:'Декабрь 2026 (Этап 0)',
-    title:'Инструкция AI команды на полстраницы по стыкам (7.2, 7.5)',
-    status:'Не начато', stCls:'err',
-    who:'Продакт AI',
-    bullets:[
-      'Сжать правила стыков с R&D, Enablement, Базовой платформой и CPO в краткую рабочую памятку на полстраницы.',
-      'Привязать ссылки к пунктам 7.2 и 7.5 справочника для ежедневного использования всеми ролями.'
-    ],
-    art:'Памятка-инструкция на полстраницы по стыкам AI команды.',
-    gap:'Появится сразу после согласования шаблонов из пунктов 3, 4 и 11.'
-  },
-  {
-    n:9, track:'catalog', trackLbl:'Каталог и Продукт', date:'Декабрь 2026 (ориентир 30 агентов к 1 февраля)',
-    title:'Согласование списка 30 агентов в каталоге',
-    status:'Требует согласования', stCls:'err',
-    who:'Продакт AI; согласование с R&D, Enablement и CPO',
-    bullets:[
-      'Сформировать полный перечень из 30 агентов, которых ждут от AI команды к 1 февраля.',
-      'Зафиксировать для каждого агента приоритет, конкретного заказчика (R&D, Enablement или клиент) и состав каталога.'
-    ],
-    art:'Согласованный список 30 агентов в каталоге с приоритетами и заказчиками.',
-    gap:'Сейчас детально разложены 10 объектов; по оставшимся 20 агентам нужно зафиксировать приоритеты и заказчиков с R&D, Enablement и CPO.'
-  },
-  {
-    n:10, track:'handoff', trackLbl:'R&D и Enablement', date:'Декабрь 2026 (Этап 0)',
-    title:'Утверждение шаблона поставки агента с R&D и Enablement',
-    status:'Проект готов (база: пункт 4)', stCls:'info',
-    who:'Продакт AI, продакт R&D, продакт Enablement',
-    bullets:[
-      'Согласовать единый состав поставки (описание агента, отчёт evals, рабочие ссылки) с R&D и Enablement.',
-      'Утвердить шаблон как обязательный стандарт приёмки любого агента от AI команды.'
-    ],
-    art:'Утверждённый шаблон поставки агента в R&D и Enablement.',
-    gap:'Требуется совместное подтверждение шаблона со стороны R&D и Enablement.'
-  },
-  {
-    n:11, track:'platform', trackLbl:'Платформа и Монолит', date:'Декабрь 2026 (Этап 0)',
-    title:'Двухчастное ТЗ для Базовой платформы (Platform)',
-    status:'Основа описана (3 поля в §4.3)', stCls:'info',
-    who:'Лид AI и ML',
-    bullets:[
-      'Часть 1: шаблон заказа новой возможности ядра из 3 полей (зачем нужно, скольким агентам нужно, на каком временном решении живём).',
-      'Часть 2: регламент доведения уже реализованных сервисов базовой платформы до пригодного для агентов состояния.'
-    ],
-    art:'Утверждённый шаблон двухчастного ТЗ для Базовой платформы.',
-    gap:'Необходимо оформить вторую часть шаблона (порядок доведения готовых сервисов платформы) и согласовать его с базовой платформой.'
-  },
-  {
-    n:12, track:'platform', trackLbl:'Платформа и Монолит', date:'Декабрь 2026 (запись в таблице спринта)',
-    title:'Решение по задачам AI команды, требующим изменений в монолите',
-    status:'Открытый вопрос (Слайд 8)', stCls:'err',
-    who:'Продакт AI вместе с лидом AI и ML',
-    bullets:[
-      'Разобрать 4 задачи с изменениями в монолите: Вики, Файл индексер, Файл менеджер, Видео Трекер.',
-      'По каждой задаче зафиксировать исполнителя, владельца и порядок передачи результата в таблице спринта.'
-    ],
-    art:'Зафиксированное решение по 4 задачам монолита в таблице спринта.',
-    gap:'Не назначены конечные владельцы и схема передачи результата между AI командой и командой монолита.'
-  },
-  {
-    n:13, track:'aiwork', trackLbl:'Качество и AI-скиллы', date:'Декабрь 2026 (синхроны R&D и Platform)',
-    title:'ИИ в работе AI команды: скиллы по ролям и синхроны',
-    status:'Наработки разрознены', stCls:'warn',
-    who:'Техлид AI-контура вместе с лидом AI и ML',
-    bullets:[
-      'Собрать наработки команды: скиллы от ML, практики для аналитики и дизайна, договорённости с QA (QA-скилы и Langfuse).',
-      'Провести синхроны с R&D и Базовой платформой и закрепить единые правила использования ИИ по ролям.'
-    ],
-    art:'Общий перечень скиллов и правил использования ИИ по ролям (ML, аналитика, дизайн, QA).',
-    gap:'Наработки не сведены в единую библиотеку скиллов и не проведены синхроны с R&D и Platform.'
+    id:3, tag:'Этап 3 · Норма и пересборка', period:'Целевой режим', badgeCls:'st-b3',
+    goal:'Перевести агентов в норму за контрактами API, отладить цикл ТЗ Базовой платформе и пересборку агентов в первый спринт после каждого релиза ядра.',
+    status:'Целевой режим ToBe', stCls:'ok',
+    who:'Лид AI и ML (ТЗ платформе, пересборка, снятие обходов), продакт AI (финальная инструкция по стыкам), Head PM и команда Базовой платформы.',
+    art:'Короткая инструкция AI команды на полстраницы по стыкам в норме, работающий регламент двухчастного ТЗ платформе, отчёты пересборки после релизов, список закрытых обходов.',
+    gap:'Требуются стабильный релизный ритм Базовой платформы, регулярные заметки к релизам и согласованный процесс доведения готовых сервисов BP3 под агентов.',
+    criteria:[
+      'Агенты в норме работают по утверждённым контрактам API, временные обходы удалены',
+      'Двухчастное ТЗ Базовой платформе (новые возможности + доведение сервисов) работает через TDR и Head PM',
+      'Пересборка агентов после каждого релиза BP3 укладывается в первый спринт',
+      'Действует единая инструкция на полстраницы по стыкам для всех ролей'
+    ]
   }
 ];
 
-const PHASES_DATA=[
+const ROADMAP_TASKS=[
   {
-    id:0, tag:'Этап 0 · Старт', period:'Декабрь 2026',
-    goal:'Описать работу AI команды в текущих инструментах и подготовить все 13 артефактов стыков до первой передачи по ToBe.',
-    status:'В активной работе (на 17.12.2026)', stCls:'warn',
-    who:'Продакт AI (координация и приоритеты), лид AI и ML (каталог, ТЗ, архитектура), техлид AI-контура (скиллы), QA (evals).',
-    art:'Каталог 30 агентов, шаблоны пакета переноса и поставки, двухчастное ТЗ платформе, отчёты evals, Досье релиза, список передачи АВК.',
-    gap:'Необходимо закрыть 13 задач Старта до конца декабря, включая контрольные даты 18.12 и 23.12 и 3 вопроса на согласование.'
+    n:1, stage:0, date:'Декабрь 2026', accent:true,
+    title:'Описание AI команды и карта стыков',
+    status:'В работе · на согласование', stCls:'warn',
+    team:'Продакт AI: Алексей Уколов. Лид AI и ML / ML-разработка: Алексей Ш, Дмитрий К, Александр Д, Александр К. Аналитика: Сергей А, Александр А. Дизайн: Беатрис. Фронт: Эдуард, Камиль. QA: Анастасия. DevOps: Василий. Отдельная обсуждаемая роль: Техлид AI-контура.',
+    steps:[
+      'Зафиксировать состав команды, зоны ответственности ролей (разделение: лид AI и ML отвечает за архитектуру и эксплуатацию, продакт AI за приоритеты и выкладку) и ритм 6-недельных суперспринтов.',
+      'Описать и выверить карту стыков 4.1–4.4 с двумя контурами RND & Enablement (прототипирование и внедрения), Базовой платформой и CPO.',
+      'Закрепить порядок допуска к демонстрациям и пилотам через отчёт evals в Langfuse и решение CPO.'
+    ],
+    io:'Входы: заказы и прототипы RND & Enablement (пакет переноса), аналитические пакеты, требования клиентов. Выходы: работающий агент в Dev-контуре, единый набор передачи (7 пунктов), описание агента, заказы платформе из 3 полей, скиллы и семантический слой W1. Артефакт: утверждённое описание AI команды и карта стыков.',
+    questions:'1) Подтверждает ли руководство выделение отдельной роли Техлида AI-контура (не совмещённой с лидом AI и ML)? 2) Кто владелец семантического слоя W1 (вопрос В189): AI команда или Базовая платформа?',
+    blockers:'В текущих задачах часть кода фактически пишется напрямую в монолит BP3 и сохраняются жёсткие зависимости от ядра платформы (Вики, Файл индексер, Файл менеджер, Видео-трекер). Нет финально утверждённых границ ответственности на стыках с RND & Enablement.'
   },
   {
-    id:1, tag:'Этап 1 · Переход', period:'Первый квартал 2027',
-    goal:'Вести все стыки AI команды по подготовленным процедурам, передать клиентскую интеграцию АВК Enablement и запустить пилоты.',
-    status:'Запланировано на Q1 2027', stCls:'info',
-    who:'Продакт AI; интеграцию принимает продакт Enablement, выход на пилот решает CPO, очерёдность заказов ядру согласует Head PM.',
-    bullets:[
-      'Передать клиентскую интеграцию АВК и стенд в Enablement с подписанием акта приёмки.',
-      'Перевести приём всех прототипов из R&D на пакет переноса (10 полей) и совместную сессию нарезки.',
-      'Подавать заказы Базовой платформе по двухчастному ТЗ (3 поля + доведение готовых сервисов) через TDR и планирование суперспринта.',
-      'Обеспечить наличие наборов оценок и отчётов evals в Langfuse для каждого бета-агента до пилота.',
-      'Провести пилоты агентов АВК через Enablement по оферте после решения CPO.',
-      'Начать перенос задач в трекер BP, как только инструмент станет доступен и удобнее таблицы.'
+    n:2, stage:0, date:'Декабрь 2026', accent:true,
+    title:'Каталог работающих агентов и описание каждого агента',
+    status:'Частично · 11 объектов разложены', stCls:'warn',
+    team:'Лид AI и ML (ведёт и проверяет каталог), аналитики (Сергей А, Александр А) и ML-инженеры агентов (Алексей Ш, Дмитрий К, Александр Д, Александр К).',
+    steps:[
+      'Вести единый каталог из 9 колонок: код AI-XX, назначение, заказчик, состояние (черновик / бета / демо / пилот / норма), фаза Ф1–Ф5, evals, временные решения, ML-инженер, ссылка.',
+      'Заполнить описание каждого из 11 объектов по 7 пунктам: что делает, что использует из BP3, чего не хватает, временные решения и срок замены, контракт API, evals, ссылки.',
+      'Обновлять каталог после каждого демо и релиза. Для выхода на целевые 30 агентов к 1 февраля нужны регулярные инпуты (гипотезы, клиентские кейсы и заказы) от RND & Enablement.'
     ],
-    art:'Акт передачи клиентской интеграции и стенда, принятые пакеты переноса с итогами нарезки, заказы платформе, отчёты evals, итоги пилотов.',
-    gap:'Зависит от завершения 13 задач Старта в декабре, готовности списка передачи АВК и доступности пилотного трекера BP.',
-    criteria:[
-      'Клиентская интеграция АВК и стенд переданы Enablement по акту приёмки',
-      'Каждый принятый прототип R&D прошёл пакет переноса и сессию нарезки',
-      'У каждого бета-агента есть набор оценок и отчёт evals в Langfuse до пилота',
-      'Заказы базовой платформе идут по шаблону из 3 полей через TDR и Head PM'
-    ]
+    io:'Входы: спецификации агентов, отчёты суперспринтов, результаты прогонов в Langfuse и поток заказов от RND & Enablement. Выходы: живой каталог работающих агентов и стандартизированные карточки описаний. Артефакт: каталог + карточки 11 текущих объектов.',
+    questions:'Какие критерии считать достаточными, чтобы агент засчитывался в целевую метрику «30 работающих агентов» (бета в Dev-контуре с evals или пройденное демо)?',
+    blockers:'Без регулярных инпутов (гипотез, клиентских кейсов и приоритизированных заказов) со стороны RND & Enablement команда не сможет масштабировать каталог с текущих 11 объектов до целевых 30 агентов. У части агентов ещё нет описаний обходов и отчётов evals.',
+    link:{url:'https://ukolovsky.github.io/ai-agents-trace/', label:'Открыть актуальную сборку статуса агентов (ukolovsky.github.io/ai-agents-trace) ↗'}
   },
   {
-    id:2, tag:'Этап 2 · Трекер и Governance', period:'Второй квартал 2027',
-    goal:'Полностью перевести учёт задач и агентов в трекер BP, выключить таблицу спринта и закрепить governance AI-сервисов.',
-    status:'Запланировано на Q2 2027', stCls:'info',
-    who:'Продакт AI (перенос в трекер и приоритеты), техлид AI-контура (реестр, безопасность, библиотека скиллов).',
-    bullets:[
-      'Перенести все открытые задачи и карточки агентов AI команды в трекер BP и выключить временную таблицу спринта.',
-      'Запустить системный governance AI-сервисов: единый реестр AI-сервисов, политику безопасности агентов, общую библиотеку скиллов.',
-      'Вести прозрачный учёт движения к цели 30 работающих агентов в каталоге.'
+    n:3, stage:0, date:'До конца декабря 2026',
+    title:'Шаблон пакета переноса и порядок сессии нарезки RND & Enablement',
+    status:'Черновик структуры готов', stCls:'info',
+    team:'Лид AI и ML (порядок нарезки и контрольный перечень), аналитик AI команды (шаблон), продакт AI и продакт RND & Enablement (согласование и приём).',
+    steps:[
+      'Оформить шаблон пакета переноса прототипа из 10 обязательных полей: автор, гипотеза, демо/стенд, сценарии, контракты API, зависимости от BP3, архитектура, ограничения, итоги показов, предложение нарезки.',
+      'Зафиксировать регламент совместной сессии нарезки: проверка полноты пакета до встречи, возврат замечаний, фиксация инкрементов, ответственных и оценки.',
+      'Провести первый тестовый приём прототипа по новому шаблону на стыке 4.1.'
     ],
-    art:'Карточки задач и агентов в трекере BP, реестр AI-сервисов, политика безопасности, библиотека скиллов, обновлённый каталог агентов.',
-    gap:'Требуется готовность трекера BP и закрепление отдельной роли техлида AI-контура.',
-    criteria:[
-      'Таблица спринта выключена, все задачи и агенты ведутся в трекере BP',
-      'Governance AI-сервисов ведётся по единому реестру и политике безопасности',
-      'Каталог отражает актуальное число работающих агентов относительно цели 30'
-    ]
+    io:'Входы: прототип и результаты проверенной гипотезы из контура прототипирования RND & Enablement. Выходы: принятый пакет переноса, протокол сессии нарезки, агент в Dev-контуре AI команды. Артефакт: согласованный шаблон (10 полей) и контрольный перечень приёмки.',
+    questions:'Готов ли контур прототипирования RND & Enablement заполнять все 10 полей до передачи и выделять автора прототипа на сессию нарезки?',
+    blockers:'Сейчас прототипы приходят неформализованно (без контрактов API, списка зависимостей от BP3 и зафиксированных ограничений), из-за чего AI команда тратит спринты на реверс-инжиниринг и доисследование.'
   },
   {
-    id:3, tag:'Этап 3 · Норма и пересборка', period:'Целевой режим (далее)',
-    goal:'Переводить проверенные в пилоте агенты в норму продукта и поддерживать их рабочими после каждого релиза Базовой платформы.',
-    status:'Целевая модель ToBe', stCls:'ok',
-    who:'Лид AI и ML (перевод в норму, пересборка и удаление временных решений).',
-    bullets:[
-      'Принимать решение о переводе агентов в норму сразу после пилота и до передачи в Базовую платформу (изолированный AI-сервис за API или интеграция в возможности ядра).',
-      'Выделять первый спринт после каждого релиза Базовой платформы на пересборку агентов и обновление семантического слоя W1.',
-      'Планово удалять временные решения и обходы после появления целевых возможностей в релизе платформы.'
+    n:4, stage:0, date:'Декабрь 2026',
+    title:'Единый набор передачи результата заказчику (с evals в Langfuse)',
+    status:'Состав определён (7 пунктов)', stCls:'info',
+    team:'Продакт AI (проверка и решение о передаче), лид AI и ML (содержание и рекомендация), QA (Анастасия: датасеты и отчёты evals), ML-инженеры (ссылки и инструкции).',
+    steps:[
+      'Зафиксировать обязательный набор из 7 пунктов: описание агента, отчёт evals в Langfuse, ссылка на стенд, репозиторий, аналитический пакет, инструкция запуска, известные ограничения.',
+      'Запустить прогоны QA-скилами на датасетах с трассировкой в Langfuse (стоимость, время ответа, доля пройденных сценариев, ошибки).',
+      'Применить единый набор к ближайшим агентам суперспринта (Импорт, Настройщик, Договор, Выписка) перед демонстрациями и пилотами.'
     ],
-    art:'Решения о переводе агентов в норму, отчёты о пересборке после релизов, список закрытых и удалённых временных решений.',
-    gap:'Требуются стабильный релизный ритм базовой платформы и регулярные заметки к релизам для пересборки.',
-    criteria:[
-      'Агенты в норме работают по утверждённым контрактам API',
-      'Пересборка после каждого релиза платформы укладывается в первый спринт',
-      'Временные решения, для которых вышла целевая возможность, полностью удалены'
-    ]
+    io:'Входы: готовый агент в Dev-контуре, датасет типовых и граничных сценариев, трассы Langfuse. Выходы: проверенный пакет поставки для RND & Enablement и основание для решения CPO. Артефакт: стандарт набора передачи (7 пунктов) и шаблон отчёта evals (8 полей).',
+    questions:'Какие минимальные пороги качества в отчёте evals утверждаем для допуска к внутреннему демо и отдельно для допуска к клиентскому пилоту?',
+    blockers:'По большинству текущих агентов (Выписка, Тендеры, Помощник по Вики, Договор, Поиск) ещё не собраны формализованные датасеты, отчёты evals в Langfuse и инструкции эксплуатации.'
+  },
+  {
+    n:5, stage:0, date:'Декабрь 2026', accent:true,
+    title:'Досье последнего релиза AI команды и реестр временных решений',
+    status:'Не начато · приоритет декабря', stCls:'err',
+    team:'Продакт AI (сбор Досье релиза «посмертно»), лид AI и ML (аудит костылей, привязка к TDR и срокам замены), DevOps (Василий) и QA (Анастасия).',
+    steps:[
+      'Провести честный разбор прошлого релиза AI команды: какие агенты и сервисы реально дошли до стендов, что стабильно работает и какие дефекты вылезли на показах.',
+      'Инвентаризировать все временные решения и архитектурные обходы в коде и интеграциях (S3, BFF, ручные деплои, привязки к монолиту).',
+      'Привязать каждое временное решение к конкретному TDR / заказу Базовой платформе и целевой дате удаления.'
+    ],
+    io:'Входы: отчёты суперспринта 4, журнал багов на AI-стенде и Beta-Test, список ручных деплоев. Выходы: прозрачная базовая линия качества перед переходом на ToBe. Артефакт: Досье последнего релиза «посмертно» + реестр временных решений с TDR.',
+    questions:'Согласует ли руководство выделение буфера в следующем спринте на закрытие критичных временных решений из Досье до масштабирования пилотов?',
+    blockers:'Отсутствует единый сводный документ по итогам последнего релиза: обходы и ручные настройки размазаны по чатам и стендам, что создаёт риск скрытых поломок при передаче в RND & Enablement.'
+  },
+  {
+    n:6, stage:1, date:'Q1 2027 (старт описи в декабре)',
+    title:'Фиксация и отладка текущих передач между AI командой и RND & Enablement',
+    status:'Частично · 11 объектов в порядке готовности', stCls:'warn',
+    team:'Продакт AI (Алексей Уколов), продакт RND & Enablement, лид AI и ML.',
+    steps:[
+      'Зафиксировать фактический статус всех незавершённых передач по 11 объектам в порядке их готовности (от Поиска и Импорта до Выписки, Тендеров и MagicPad).',
+      'Закрыть разрывы по каждому объекту до ближайшей контрольной точки (К2, К3 или К4): добрать evals, описания и приёмку.',
+      'Перевести регулярные передачи на единый трекинг в таблице спринта до появления внутреннего трекера BP.'
+    ],
+    io:'Входы: матрица состояния артефактов 11 объектов, таблица спринта, итоги демо. Выходы: закрытые хвосты незавершённых передач без потери контекста. Артефакт: актуальный реестр передач и статусов по всем 11 объектам.',
+    questions:'Подтверждаем ли предложенную очерёдность доведения и передачи 11 объектов (приоритет на агентов высокой готовности и пилотных агентов АВК)?',
+    blockers:'У агентов, ранее переданных в RND & Enablement (Поиск, Импорт), остаются незакрытые формальности: нет отчётов evals по QA-скилам, описаний по форме справочника и актов приёмки.'
+  },
+  {
+    n:7, stage:1, date:'Q1 2027 (опись в декабре 2026)',
+    title:'Передача клиентской интеграции АВК и стенда в RND & Enablement',
+    status:'Требует описи и акта приёмки', stCls:'err',
+    team:'Лид AI и ML и DevOps (Василий: опись стенда, доступов и инструкций), продакт AI и руководитель контура внедрений RND & Enablement (согласование и приёмка).',
+    steps:[
+      'Составить полную опись по 7 полям: клиентские интеграции АВК, доступы и ключи, конфигурация стенда, инструкции эксплуатации, ответственный на передаче, принимающий, дата.',
+      'Чётко разделить границы: клиентскую интеграцию и стенд забирает контур внедрений RND & Enablement, а архитектура интеграции AI-сервисов в ядро BP3 остаётся за AI командой.',
+      'Подписать акт приёмки и перевести клиентские запросы АВК на поток заказов в AI команду.'
+    ],
+    io:'Входы: текущие настройки демо-стенда и клиентских интеграций АВК (выписка, тендеры, CPQ-пресет). Выходы: освобождение ресурса AI команды от клиентской поддержки стендов. Артефакт: список передачи (7 полей) + подписанный акт приёмки.',
+    questions:'Кто конкретно со стороны контура внедрений RND & Enablement выступает принимающим владельцем стенда АВК и в какую дату Q1 2027 подписываем акт?',
+    blockers:'Нет полного перечня доступов и инструкций эксплуатации стенда; часть микросервисов требует полуручного деплоя и настройки авто-пайплайна (T75, У-11).'
+  },
+  {
+    n:10, stage:1, date:'Q1 2027',
+    title:'Утверждение единого шаблона поставки агента с RND & Enablement',
+    status:'Проект готов (на базе набора из 7 п.)', stCls:'info',
+    team:'Продакт AI, продакт контура прототипирования RND & Enablement, продакт контура внедрений RND & Enablement, лид AI и ML.',
+    steps:[
+      'Согласовать единый шаблон поставки агента (описание, отчёт evals в Langfuse, стенд, репозиторий, аналитика, инструкция, ограничения) с обоими контурами RND & Enablement.',
+      'Утвердить регламент приёмки: агент считается переданным заказчику только при наличии заполненного шаблона и положительной рекомендации лида AI и ML.',
+      'Откатать утверждённый шаблон на поставках Настройщика + Фабрики пресетов, Выписки, Договора и Помощника по Вики.'
+    ],
+    io:'Входы: проект набора передачи (задача 4) и замечания RND & Enablement по итогам первых демонстраций. Выходы: единый стандарт приёмки без споров «готово / не готово». Артефакт: утверждённый шаблон поставки агента в RND & Enablement.',
+    questions:'Принимают ли оба контура RND & Enablement единый шаблон без раздвоения форматов для прототипов и клиентских внедрений?',
+    blockers:'Без двустороннего утверждения шаблона сохраняется риск неформальных передач «ссылкой в чат», когда нет отчёта evals, инструкции запуска и зафиксированных ограничений.'
+  },
+  {
+    n:12, stage:1, date:'Q1 2027 (решение в таблице спринта)', accent:true,
+    title:'Решение по задачам AI команды в монолите BP3',
+    status:'Открытый вопрос · требует решения', stCls:'err',
+    team:'Продакт AI (Алексей Уколов), лид AI и ML (Алексей Ш), команда Базовой платформы (монолит, BFF, фронт), Head PM.',
+    steps:[
+      'Разобрать 4 компонента, где изначально требуются изменения в монолите BP3: Вики (разделы и права), Файл индексер (поточная индексация), Файл менеджер (хранение и выдача) и Видео-трекер (связка Meet + Вики + задачи).',
+      'По каждому из 4 компонентов зафиксировать конечного владельца, исполнителя монолитных доработок и порядок передачи результата.',
+      'Записать принятые решения и зависимости в таблице спринта (и перенести в трекер BP на этапе 2).'
+    ],
+    io:'Входы: текущие задачи спринта по Вики W2, Файл индексеру (21.1), Файл менеджеру и Видео-трекеру (16.x, T75). Выходы: снятие размытой ответственности между AI командой и ядром BP3. Артефакт: зафиксированное решение по 4 задачам монолита в таблице спринта.',
+    questions:'Какие из 4 монолитных задач передаются на исполнение команде Базовой платформы, а какие AI команда доводит временно до появления целевого API?',
+    blockers:'Прямой блокер архитектуры ToBe: пока AI-разработчики и фронт вынуждены править монолит BP3, нарушается изоляция AI-сервисов за контрактами API и замедляется выпуск агентов.'
+  },
+  {
+    n:9, stage:2, date:'Q2 2027 (согласование с Q1)',
+    title:'Согласование и выход на каталог 30 агентов в трекере BP',
+    status:'Требует инпутов и согласования', stCls:'err',
+    team:'Продакт AI (Алексей Уколов), руководители контуров RND & Enablement, CPO, аналитики AI команды.',
+    steps:[
+      'Собрать и согласовать полный список из 30 агентов в каталоге: по каждому зафиксировать бизнес-цель, приоритет и конкретного заказчика (RND & Enablement или клиент).',
+      'Перенести карточки всех 30 агентов и задачи стыков из таблицы спринта во внутренний трекер BP и выключить таблицу спринта.',
+      'Вести ежеспринтовый контроль прогресса по каталогу относительно цели 30 работающих агентов.'
+    ],
+    io:'Входы: текущие 11 объектов, поток новых гипотез и клиентских кейсов от RND & Enablement, решения CPO, доступный трекер BP. Выходы: прозрачный портфель 30 агентов в трекере BP. Артефакт: согласованный список 30 агентов и карточки в трекере BP.',
+    questions:'Кто формирует заказ на недостающие 19 агентов (сверх 11 текущих) и в какой последовательности CPO и RND & Enablement расставляют их приоритеты?',
+    blockers:'Сейчас детально проработаны только 11 объектов; по оставшимся 19 агентам нет подтверждённых заказчиков и описанных кейсов от RND & Enablement, а внутренний трекер BP ещё готовится.'
+  },
+  {
+    n:13, stage:2, date:'Q2 2027 (сбор наработок с декабря)',
+    title:'ИИ в работе AI команды: библиотека скиллов и Governance AI-сервисов',
+    status:'Наработки разрознены', stCls:'warn',
+    team:'Техлид AI-контура (владелец governance и библиотеки скиллов), лид AI и ML, аналитика, дизайн (Беатрис), QA (Анастасия).',
+    steps:[
+      'Собрать и систематизировать наработки команды по ролям: скиллы ML-разработки, практики для аналитики и дизайна, QA-скилы и прогоны в Langfuse.',
+      'Провести синхроны с RND & Enablement и Базовой платформой, чтобы встроить общие правила использования ИИ в инструменты всех команд.',
+      'Запустить реестр AI-сервисов и утвердить политику безопасности агентов (права доступа, работа с данными W1/W2).'
+    ],
+    io:'Входы: локальные скиллы ML, аналитиков, дизайна и QA; требования безопасности BP3. Выходы: единый стандарт инженерной работы с ИИ и управляемый governance. Артефакт: общий перечень скиллов по ролям, реестр AI-сервисов и политика безопасности.',
+    questions:'Подтверждает ли руководство назначение выделенного Техлида AI-контура ответственным за governance, безопасность и библиотеку скиллов для всех команд?',
+    blockers:'Наработки по скиллам и промптам разрознены между ролями; без выделенного владельца и синхронов с RND & Enablement и Platform практики не переиспользуются.'
+  },
+  {
+    n:8, stage:3, date:'Целевой режим (черновик на этапах 0–1)',
+    title:'Инструкция AI команды на полстраницы по стыкам в целевом режиме',
+    status:'Зависит от финализации стыков', stCls:'info',
+    team:'Продакт AI (Алексей Уколов) при участии лида AI и ML и руководителей смежных контуров.',
+    steps:[
+      'Сжать все утверждённые и обкатанные правила стыков (с RND & Enablement, Базовой платформой и CPO) в одну короткую рабочую памятку на полстраницы.',
+      'Обновить памятку после переезда в трекер BP и закрытия переходного периода, привязав её к пунктам 7.2 и 7.5 справочника процессов.',
+      'Закрепить памятку как обязательный онбординг-документ для всех ролей AI команды и заказчиков.'
+    ],
+    io:'Входы: утверждённые шаблоны передачи, регламент ТЗ платформе, правила работы в трекере BP. Выходы: единая короткая шпаргалка без расхождений в трактовках. Артефакт: памятка-инструкция на полстраницы по целевым стыкам.',
+    questions:'Достаточно ли формата памятки на полстраницы в справочнике процессов (пункты 7.2 и 7.5) для всех смежных руководителей?',
+    blockers:'Финальную версию нельзя зафиксировать до практической обкатки шаблонов передачи с RND & Enablement, двухчастного ТЗ платформе и переезда в трекер BP.'
+  },
+  {
+    n:11, stage:3, date:'Целевой режим (шаблон с этапа 1)',
+    title:'Двухчастное ТЗ для Базовой платформы, перевод в норму и пересборка',
+    status:'Основа описана (3 поля + доведение)', stCls:'info',
+    team:'Лид AI и ML (ТЗ, TDR, пересборка), Head PM (очерёдность заказов), архитекторы и разработчики Базовой платформы.',
+    steps:[
+      'Закрепить Часть 1 ТЗ (новая возможность ядра из 3 полей: зачем нужно, скольким агентам нужно, на каком временном решении живём) через TDR и планирование суперспринта.',
+      'Закрепить Часть 2 ТЗ: порядок доведения уже реализованных сервисов BP3 до состояния, пригодного для стабильной работы агентов по API.',
+      'Поставить на регулярный цикл перевод агентов в норму, пересборку агентов в первый спринт после каждого релиза платформы и плановое удаление временных решений.'
+    ],
+    io:'Входы: реестр временных решений, потребности агентов, заметки к релизам Базовой платформы. Выходы: изолированные агенты в норме за контрактами API и чистое ядро без костылей. Артефакт: утверждённый шаблон двухчастного ТЗ, отчёты пересборки, список закрытых обходов.',
+    questions:'Готова ли Базовая платформа гарантировать заметки к релизам и выделять квоту в суперспринте на доведение уже реализованных сервисов под агентов?',
+    blockers:'Вторая часть шаблона (доведение готовых сервисов BP3) ещё не согласована с платформой; при нестабильных релизных заметках пересборка агентов и снимка W1 не укладывается в первый спринт.'
   }
 ];
-const START_TRACKS=[
-  ['all','Все (13)'],
-  ['catalog','Каталог и Продукт (2)'],
-  ['handoff','R&D и Enablement (5)'],
-  ['platform','Платформа и Монолит (2)'],
-  ['process','Процессы и стыки (3)'],
-  ['aiwork','Качество и AI-скиллы (1)']
+
+const STAGE_FILTERS=[
+  ['all','Все этапы (13)'],
+  ['0','Этап 0 · Старт (5)'],
+  ['1','Этап 1 · Переход (4)'],
+  ['2','Этап 2 · Трекер и Governance (2)'],
+  ['3','Этап 3 · Норма и пересборка (2)']
 ];
-let curPhase=0, curStartTrack='all';
-const phaseChecks={1:new Set(), 2:new Set(), 3:new Set()};
+
+let curStageFilter='all';
+const phaseChecks={0:new Set(), 1:new Set(), 2:new Set(), 3:new Set()};
 
 function renderPhasesSlide(){
   const tabs=$('#phaseTabs');
-  tabs.innerHTML=PHASES_DATA.map((p,k)=>`
-    <div class="rm-card ${k===curPhase?'on':''}" data-ph="${k}">
-      <div class="et">${esc(p.period)}</div>
-      <h5>${esc(p.tag)}</h5>
-      <p>${esc(p.goal)}</p>
-    </div>
-  `).join('');
-  $$('[data-ph]',tabs).forEach(el=>el.onclick=()=>{curPhase=+el.dataset.ph; renderPhasesSlide();});
-
-  const body=$('#phaseBody');
-  const p=PHASES_DATA[curPhase];
-  if(curPhase===0){
-    const vis=START_TASKS.filter(t=>curStartTrack==='all'||t.track===curStartTrack);
-    body.innerHTML=`
-      <div class="paper bd row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div class="col" style="gap:3px">
-          <div class="b6" style="font-size:15px;color:var(--p)">Этап 0 «Старт» (декабрь 2026): все 13 подготовительных задач</div>
-          <div class="sm mut">Фильтр по трекам · по каждой задаче указаны срок, шаги, ответственные, артефакт, статус и чего сейчас не хватает</div>
+  tabs.innerHTML=PHASES_DATA.map((p,k)=>{
+    const cnt=ROADMAP_TASKS.filter(t=>t.stage===k).length;
+    const isOn=curStageFilter===String(k);
+    return `
+      <div class="rm-card ${isOn?'on':''}" data-ph="${k}">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div class="et">${esc(p.period)}</div>
+          <span class="st-badge ${p.badgeCls}">${cnt} ${cnt===1?'задача':(cnt<5?'задачи':'задач')}</span>
         </div>
-        <div class="row" style="flex-wrap:wrap;gap:6px" id="stTrackBtns">
-          ${START_TRACKS.map(([id,lbl])=>`<button class="fbtn ${curStartTrack===id?'on':''}" data-tr="${id}">${esc(lbl)}</button>`).join('')}
-        </div>
-      </div>
-      <div class="task13-grid">
-        ${vis.map(t=>`
-          <div class="task13-card ${t.accent?'accent':''}">
-            <div class="t13-head">
-              <div class="row" style="align-items:flex-start;gap:8px">
-                <span class="t13-num">${t.n}</span>
-                <div>
-                  <div class="t13-title">${esc(t.title)}</div>
-                  <div class="xs mut" style="margin-top:2px">${esc(t.trackLbl)} · Срок: <b>${esc(t.date)}</b></div>
-                </div>
-              </div>
-              <span class="chip ${t.stCls}">${esc(t.status)}</span>
-            </div>
-            <ul class="dots" style="font-size:12.6px;line-height:1.4;color:var(--t)">
-              ${t.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}
-            </ul>
-            <div class="t13-meta">
-              <div class="t13-box"><b>Кто делает</b>${esc(t.who)}</div>
-              <div class="t13-box art"><b>Состав задачи / артефакт</b>${esc(t.art)}</div>
-            </div>
-            <div class="t13-box gap"><b>Чего сейчас не хватает</b>${esc(t.gap)}</div>
-          </div>
-        `).join('')}
+        <h5>${esc(p.tag)}</h5>
+        <p>${esc(p.goal)}</p>
       </div>
     `;
-    $$('[data-tr]',body).forEach(b=>b.onclick=()=>{curStartTrack=b.dataset.tr; renderPhasesSlide();});
-  } else {
-    const chk=phaseChecks[curPhase];
+  }).join('');
+  $$('[data-ph]',tabs).forEach(el=>el.onclick=()=>{
+    const k=el.dataset.ph;
+    curStageFilter=(curStageFilter===k)?'all':k;
+    renderPhasesSlide();
+  });
+
+  const body=$('#phaseBody');
+  const vis=curStageFilter==='all'
+    ? [...ROADMAP_TASKS].sort((a,b)=>a.stage-b.stage || a.n-b.n)
+    : ROADMAP_TASKS.filter(t=>String(t.stage)===curStageFilter).sort((a,b)=>a.n-b.n);
+
+  let stageBanner='';
+  if(curStageFilter!=='all'){
+    const p=PHASES_DATA[+curStageFilter];
+    const chk=phaseChecks[p.id];
     const pct=Math.round((chk.size/p.criteria.length)*100);
-    body.innerHTML=`
+    stageBanner=`
       <div class="grid2" style="gap:14px">
-        <div class="paper bd col" style="gap:10px">
-          <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="paper bd col" style="gap:9px">
+          <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
             <span class="b6" style="font-size:16px;color:var(--p)">${esc(p.tag)} · ${esc(p.period)}</span>
             <span class="chip ${p.stCls}">${esc(p.status)}</span>
           </div>
-          <div class="sm" style="color:var(--g8);line-height:1.42"><b>Цель этапа:</b> ${esc(p.goal)}</div>
-          <div class="xs b6 mut" style="text-transform:uppercase;letter-spacing:.04em">Что именно нужно сделать</div>
-          <ul class="dots" style="font-size:13px;line-height:1.45;color:var(--t)">
-            ${p.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}
-          </ul>
+          <div class="sm" style="color:var(--g8);line-height:1.45"><b>Цель этапа:</b> ${esc(p.goal)}</div>
           <div class="t13-meta">
-            <div class="t13-box"><b>Кто делает и согласует</b>${esc(p.who)}</div>
-            <div class="t13-box art"><b>Состав и артефакты</b>${esc(p.art)}</div>
+            <div class="t13-box"><b>Ответственные и согласование</b>${esc(p.who)}</div>
+            <div class="t13-box art"><b>Ключевые артефакты этапа</b>${esc(p.art)}</div>
           </div>
-          <div class="t13-box gap"><b>Зависимости / чего не хватает сейчас</b>${esc(p.gap)}</div>
+          <div class="t13-box gap"><b>Основные зависимости и риски</b>${esc(p.gap)}</div>
         </div>
-        <div class="paper bd col" style="gap:10px">
+        <div class="paper bd col" style="gap:9px">
           <div class="row" style="justify-content:space-between;align-items:center">
             <span class="b6" style="font-size:15px;color:var(--p)">Критерии завершения этапа (${chk.size} / ${p.criteria.length})</span>
             <button class="btn sm ghost" id="phChkAll">Отметить всё</button>
           </div>
           <div class="pbar"><i style="width:${pct}%"></i></div>
-          <div class="col" style="gap:7px">
+          <div class="col" style="gap:6px">
             ${p.criteria.map((cr,k)=>{
               const done=chk.has(k);
               return `<div class="chk-item ${done?'done':''}" data-pchk="${k}">
                 <div class="chk-box">${done?'✓':''}</div>
-                <div style="line-height:1.4">${esc(cr)}</div>
+                <div style="line-height:1.38">${esc(cr)}</div>
               </div>`;
             }).join('')}
-          </div>
-          <div class="note" style="margin-top:auto">
-            <div><b>Принцип перехода (7.1):</b> понятия вводятся сразу в текущих инструментах, трекер BP готовится параллельно, команда переходит, когда инструмент удобнее таблицы (ориентир полгода; ведут CPO и COO).</div>
           </div>
         </div>
       </div>
     `;
+  }
+
+  body.innerHTML=`
+    <div class="paper bd row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div class="col" style="gap:3px">
+        <div class="b6" style="font-size:15px;color:var(--p)">13 задач дорожной карты по этапам 0–3</div>
+        <div class="sm mut">Нажмите на этап выше или фильтр справа, чтобы отфильтровать задачи и открыть критерии завершения этапа</div>
+      </div>
+      <div class="row" style="flex-wrap:wrap;gap:6px" id="stStageBtns">
+        ${STAGE_FILTERS.map(([id,lbl])=>`<button class="fbtn ${curStageFilter===id?'on':''}" data-stf="${id}">${esc(lbl)}</button>`).join('')}
+      </div>
+    </div>
+    ${stageBanner}
+    <div class="task13-grid">
+      ${vis.map(t=>{
+        const ph=PHASES_DATA[t.stage];
+        return `
+          <div class="task13-card ${t.accent?'accent':''}">
+            <div class="t13-head">
+              <div class="row" style="align-items:flex-start;gap:10px">
+                <span class="t13-num">${t.n}</span>
+                <div>
+                  <div class="t13-title">${esc(t.title)}</div>
+                  <div class="t13-badges">
+                    <span class="st-badge ${ph.badgeCls}">${esc(ph.tag)}</span>
+                    <span class="xs mut">Срок: <b>${esc(t.date)}</b></span>
+                  </div>
+                </div>
+              </div>
+              <span class="chip ${t.stCls}" style="flex-shrink:0">${esc(t.status)}</span>
+            </div>
+
+            <div class="t13-box"><b>Состав и ответственные</b>${esc(t.team)}</div>
+
+            <div>
+              <div class="xs b6 mut" style="text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Суть и ключевые шаги</div>
+              <ul class="dots" style="font-size:12.8px;line-height:1.45;color:var(--t)">
+                ${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}
+              </ul>
+            </div>
+
+            ${t.link?`<div><a class="t13-link" href="${esc(t.link.url)}" target="_blank" rel="noopener noreferrer">${esc(t.link.label)}</a></div>`:''}
+
+            <div class="t13-box art"><b>Входы, выходы и целевой артефакт</b>${esc(t.io)}</div>
+            <div class="t13-box qst"><b>Открытые вопросы к руководству</b>${esc(t.questions)}</div>
+            <div class="t13-box gap" style="margin-top:auto"><b>Блокеры взаимодействия</b>${esc(t.blockers)}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  $$('[data-stf]',body).forEach(b=>b.onclick=()=>{curStageFilter=b.dataset.stf; renderPhasesSlide();});
+  if(curStageFilter!=='all'){
+    const p=PHASES_DATA[+curStageFilter];
+    const chk=phaseChecks[p.id];
     $$('[data-pchk]',body).forEach(el=>el.onclick=()=>{
       const k=+el.dataset.pchk;
       if(chk.has(k)) chk.delete(k); else chk.add(k);
       renderPhasesSlide();
     });
-    $('#phChkAll',body).onclick=()=>{
+    const btnAll=$('#phChkAll',body);
+    if(btnAll) btnAll.onclick=()=>{
       if(chk.size===p.criteria.length) chk.clear();
       else p.criteria.forEach((_,k)=>chk.add(k));
       renderPhasesSlide();
@@ -1549,7 +1611,7 @@ function renderPhasesSlide(){
   }
 }
 
-/* ================= SLIDE 7: 10 Agents F1-F5 Matrix (exact 05_img data) ================= */
+/* ================= SLIDE 7: 11 Agents F1-F5 Matrix (ordered by readiness) ================= */
 const FM_ROLES=[
   ['Продакт',          ['Карточка и бриф','Scope, нецели, капсула','Приёмка, go/no-go','Статус запуска','Решение по фиче']],
   ['Аналитик',         ['Сценарии, глоссарий','BRD v1, три амиго','Версии BRD, факт-лист','Финальный факт-лист','Новые сигналы']],
@@ -1568,162 +1630,182 @@ const FM_PHASES=[
   {n:4, title:'Ф4 Выпуск', gate:'К4'},
   {n:5, title:'Ф5 Обучение', gate:''}
 ];
+
+/* Exact readiness order specified by Alexey (1..11):
+   1. Поиск, 2. Импорт, 3. Настройщик, 4. Договор, 5. Помощник по Вики,
+   6. Вики Hub, 7. Видео-трекер, 8. Фабрика пресетов, 9. Агент выписки,
+   10. Агент тендерный, 11. MagicPad */
 const AGENTS=[
   {
-    id:'AI-18', name:'Агент банковской выписки · AI-18', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'Enablement (клиент АВК)', target:'Enablement',
-    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Сборка MVP на демо-стенде R&D',
-    matrix:['gpnnn','ggunn','uuunn','gpunn','uupnn','uuunn','uuuuu','uuuuu','uuuuu'],
-    has:'Обзор инициативы, бизнес-требования, User story, прототип экранов, разбор выписок; MVP делается на демо-стенде R&D.',
-    to:'Клиенту АВК через пилот; клиентская интеграция и стенд уходят Enablement.',
-    missing:'Нет описания агента, нет набора оценок и отчёта evals, нет техспеки, нет набора передачи и инструкции.',
+    rank:1, id:'AI-10', shortName:'Поиск', name:'ИИ Поиск · AI-10', queue:2, queueLbl:'Высокая готовность · ранее передан RND & Enablement',
+    customer:'RND & Enablement (прототипы)', target:'RND & Enablement (прототипы)',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Бэкенд и фронт приняты, нужно ревью и выкат',
+    matrix:['uunnn','ggunn','ugpnn','uuunn','uugnn','uupnn','uuuuu','uuuuu','uuuuu'],
+    has:'Спецификация, TDR, документ рефактора, бэкенд (Дмитрий К) и фронт приняты, баги на стенде AI закрыты (T99), тестирование на Beta-Test.',
+    to:'Контуру прототипирования RND & Enablement, куда агент передавался ранее.',
+    missing:'Ревью не пройдено, нет выката на тестовый стенд, нет отчёта evals и описания агента; в бэклоге поиск по комментариям (14.1) и документам/файлам (14.2).',
     steps:[
-      'Оценка объёма MVP (продакт AI, 18.12)',
-      'MVP на демо-стенде R&D (ML-инженер агента)',
-      'Набор оценок и датасет выписок → прогон в Langfuse → отчёт evals (QA)',
-      'Описание агента и техспека (аналитик и лид AI и ML)',
-      'Демо → решение CPO о пилоте (продакт AI)',
-      'Набор передачи Enablement → пилот по оферте у АВК (продакт AI, Enablement)'
+      'Ревью (лид AI и ML)',
+      'Выкат на тестовый стенд (ML-инженер Дмитрий К)',
+      'Набор оценок поиска → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента и набор передачи → решение продакта AI → передача RND & Enablement (продакт AI)'
     ]
   },
   {
-    id:'Тендеры', name:'Агент тендеров АВК', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'Enablement (клиент АВК)', target:'Enablement',
-    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Сборка MVP, открытые вопросы по тендерам',
-    matrix:['gpnnn','gnnnn','gpunn','gpunn','uupnn','uuunn','uuuuu','uuuuu','uuuuu'],
-    has:'Обзор инициативы, разбор образца, модель агента в BP, прототип, образцы API трёх площадок, маппинг тендера на BP и Сделку; ключи площадки и создание процесса тендера готовы.',
-    to:'Клиенту АВК через пилот; клиентская интеграция и стенд уходят Enablement.',
-    missing:'Нет BRD и описания агента, нет набора оценок и evals, открытые вопросы по тендерам не закрыты, нет набора передачи.',
+    rank:2, id:'AI-04', shortName:'Импорт', name:'ИИ Импорт · AI-04', queue:2, queueLbl:'Высокая готовность · ранее передан RND & Enablement',
+    customer:'RND & Enablement (прототипы)', target:'RND & Enablement (прототипы)',
+    phase:4, gate:'К4', gateName:'К4 Запуск завершён', status:'Агент работает на AI стенде, дооформление evals',
+    matrix:['uuupn','gguun','uguun','uguun','uuggn','uggun','uuuuu','uuuuu','uuuuu'],
+    has:'Спецификация, TDR, тестирование на стендах S14 и Beta-Test, баги и улучшения закрыты (25.2, Александр К), сервис обновлён в AI стенде; агент работает.',
+    to:'Контуру прототипирования RND & Enablement, куда агент передавался ранее.',
+    missing:'Нет отчёта evals по QA-скилам, нет описания агента по форме справочника, нет набора передачи и инструкции.',
     steps:[
-      'Закрыть открытые вопросы тендеров → BRD v1 (аналитик)',
-      'MVP на демо-стенде R&D (ML-инженер агента)',
-      'Набор оценок на выгрузках площадок → отчёт evals (QA)',
-      'Описание агента (лид AI и ML)',
-      'Демо → решение CPO о пилоте → набор передачи Enablement → пилот у АВК (продакт AI)'
+      'Прогон QA-скилами на черновых датасетах → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента: что использует из BP3, временные решения (аналитик)',
+      'Набор передачи с инструкцией (лид AI и ML)',
+      'Решение продакта AI → передача RND & Enablement → итог «решена ли проблема» (продакт AI)'
     ]
   },
   {
-    id:'AI-02', name:'ИИ Настройщик · AI-02', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'Enablement', target:'Enablement',
+    rank:3, id:'AI-02', shortName:'Настройщик', name:'ИИ Настройщик · AI-02', queue:1, queueLbl:'Демо и пилот',
+    customer:'RND & Enablement (внедрения)', target:'RND & Enablement (внедрения)',
     phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Субагенты на ревью, тесты QA-скилами',
     matrix:['uunnn','ggunn','ugpnn','uuunn','uuppn','uupnn','uuuuu','uuuuu','uuuuu'],
-    has:'Спецификация, TDR, бэкенд и чат развёрнуты, субагенты собраны и на ревью, тестирование QA-скилами идёт.',
-    to:'Enablement вместе с фабрикой пресетов (Enablement конечный владелец фабрики).',
-    missing:'Ревью субагентов не закрыто, нет датасета пресетов и отчёта evals, нет связки с фабрикой, нет описания агента.',
+    has:'Спецификация, TDR, бэкенд и чат развёрнуты (Александр Д, Дмитрий К), субагенты собраны и на ревью, тестирование QA-скилами идёт (T109, Анастасия).',
+    to:'Контуру внедрений RND & Enablement вместе с фабрикой пресетов.',
+    missing:'Ревью субагентов не закрыто, нет датасета пресетов и отчёта evals, нет связки с фабрикой пресетов и кнопок на фронте (Эдуард к 23.12), нет описания агента.',
     steps:[
       'Ревью субагентов → выкат на стенд (лид AI и ML, 18.12)',
-      'Связка с фабрикой пресетов (ML-инженеры, 23.12)',
-      'Датасет пресетов → отчёт evals (QA)',
-      'Описание агента и набор передачи → решение продакта AI → передача Enablement (продакт AI)'
+      'Связка с фабрикой пресетов и сведение процессов на фронте (Александр Д, Дмитрий К, Эдуард, 23.12)',
+      'Датасет пресетов → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента и набор передачи → решение продакта AI → передача RND & Enablement (продакт AI)'
     ]
   },
   {
-    id:'Фабрика', name:'Фабрика пресетов (связан с AI-02)', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'Enablement', target:'Enablement',
+    rank:4, id:'AI-06', shortName:'Договор', name:'ИИ Договор · AI-06', queue:1, queueLbl:'Демо и пилот',
+    customer:'RND & Enablement (прототипы)', target:'RND & Enablement (прототипы)',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Фронт в PR, демо 18.12',
+    matrix:['gunnn','ggunn','upunn','ugunn','uupnn','ugunn','uuuuu','uuuuu','uuuuu'],
+    has:'Пакет аналитики проверен (обзор, БТ, сценарии, спецификация), макеты (Беатрис), план тестирования; фронт в PR.',
+    to:'Контуру прототипирования RND & Enablement.',
+    missing:'Фронт (Эдуард) не соединён с обновлённым бэкенд API (Дмитрий К, оценка 9 SP), нет отчёта evals, нет описания агента и набора передачи.',
+    steps:[
+      'Обновление бэкенд API и соединение с фронтом (Дмитрий К, Эдуард)',
+      'Демо (продакт AI, 18.12)',
+      'Прогон по плану тестирования → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента и набор передачи → решение продакта AI → передача RND & Enablement (продакт AI)'
+    ]
+  },
+  {
+    rank:5, id:'AI-01', shortName:'Помощник по Вики', name:'Помощник по Вики · AI-01', queue:1, queueLbl:'Демо и пилот',
+    customer:'RND & Enablement (прототипы)', target:'RND & Enablement (прототипы)',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Фронт готов, бэкенд в работе',
+    matrix:['uunnn','ggunn','upunn','ugunn','ugpnn','uuunn','uuuuu','uuuuu','uuuuu'],
+    has:'Спецификация агента, ТЗ, макеты (Беатрис), фронт готов; бэкенд в работе, S3 подключён (Василий).',
+    to:'Контуру прототипирования RND & Enablement.',
+    missing:'Бэкенд не завершён, TDR не согласован, нет набора тестовых вопросов и evals (Ан-1, Анастасия), нет описания агента и набора передачи.',
+    steps:[
+      'Бэкенд → накат на стенд AI команды (ML-инженер агента)',
+      'Проверка подключения к Вики стенда RND & Enablement (ML-инженер агента)',
+      'Согласование TDR (лид AI и ML)',
+      'Набор тестовых вопросов по Вики (Ан-1) → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента и набор передачи → решение продакта AI → передача RND & Enablement (продакт AI)'
+    ]
+  },
+  {
+    rank:6, id:'WikiHub-03', shortName:'Вики Hub', name:'Wiki Hub, раздел 03 «Регламенты и проекты»', queue:3, queueLbl:'Готовая аналитика · монолит BP3',
+    customer:'Платформа BP3 / Wiki Hub', target:'Платформа BP3',
+    phase:2, gate:'К2', gateName:'К2 Готово к сборке', status:'Пакет 2.10 в Draft, HTML-прототип и макеты готовы',
+    matrix:['ggnnn','ggnnn','ugnnn','ugnnn','upnnn','uunnn','uuuuu','uuuuu','uuuuu'],
+    has:'Пакет аналитики v2.10 в статусе Draft (назначение, User Story, точки входа, БТ, сценарии, концептуальная модель, спецификация, BPMN, экраны), макеты экранов, HTML-прототип и локальный MVP W2 (Алексей Ш).',
+    to:'Команде разработки Wiki Hub и платформы BP3 (монолит, BFF, фронт), по аудитории пакета.',
+    missing:'Нет оценки реализуемости и TDR, нет контракта API, нет тест-стратегии и тестов, пакет в статусе Draft; не определена граница владельца монолитных доработок.',
+    steps:[
+      'Согласование пакета 2.10, перевод из Draft (продакт AI)',
+      'Оценка реализуемости → TDR → контракт API (лид AI и ML с командой Wiki Hub)',
+      'Тест-стратегия и черновики тестов по сценариям (QA Анастасия)',
+      'Передача пакета, макетов и прототипа в разработку → К2 (продакт AI)'
+    ]
+  },
+  {
+    rank:7, id:'AI-11', shortName:'Видео-трекер', name:'Видео-трекер · AI-11', queue:2, queueLbl:'Сервис Meet + Вики · монолит BP3',
+    customer:'Платформа BP3 / RND & Enablement', target:'Платформа BP3',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Связка Meet + Вики, правки саммари и авто-пайплайн',
+    matrix:['gpnnn','ggpnn','ugpnn','ugunn','uupnn','ugpnn','uuuuu','uuuuu','uuuuu'],
+    has:'Пакет аналитики, TDR (три сервиса на все стенды с тенантами), макеты блока встреч и саммаризации; развёрнут Meet (meet.business-pad.com), баги фронта устранены (16.5, Эдуард), ре-тест на стенде AI пройден (T71, Анастасия).',
+    to:'Команде разработки платформы BP3 (требует решения по владельцу монолитной части) и внутренним пользователям RND & Enablement.',
+    missing:'В работе проверка правок по саммаризации (R71п) и перевод договорённостей в задачи процесса (16.1, Сергей А), авто-пайплайн (T75, Василий); в бэклоге связь встречи с объектом и вкладкой Вики (16.2); нет отчёта evals и решения по владельцу монолитной части.',
+    steps:[
+      'Завершить проверку правок саммаризации (R71п) и инкремент перевода договорённостей в задачи процесса (16.1) (аналитик Сергей А)',
+      'Настроить авто-пайплайн импорта, поиска и видео-трекера (T75) и перенос микросервисов на демо-стенд (DevOps Василий)',
+      'Реализовать связь встречи с объектом и материалами во вкладке Вики (16.2) (Сергей А, разработка)',
+      'Зафиксировать исполнителя, владельца и порядок передачи монолитной части Видео-трекера в таблице спринта (продакт AI, лид AI и ML)',
+      'Собрать набор оценок качества транскрибации и саммаризации → отчёт evals в Langfuse → описание агента (QA Анастасия, лид AI и ML)'
+    ]
+  },
+  {
+    rank:8, id:'Фабрика', shortName:'Фабрика пресетов', name:'Фабрика пресетов (связан с AI-02)', queue:1, queueLbl:'Демо и пилот',
+    customer:'RND & Enablement (внедрения)', target:'RND & Enablement (внедрения)',
     phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Сервис работает отдельно, нужна связка с AI-02',
     matrix:['gpnnn','ggunn','ggunn','upunn','uupnn','ggnnn','uuuuu','uuuuu','uuuuu'],
-    has:'Пакет аналитики v1.0: обзор, архитектура и связи с W1/CI/MCP/настройщиком, критерии приёмки, 19 функциональных тестов, метрики качества, 11 нагрузочных профилей, 6 инкрементов, карты экранов ИНК-1/2; сервис работает отдельно.',
-    to:'Enablement (конечный владелец фабрики), передаётся вместе с AI-02 ИИ Настройщиком.',
+    has:'Пакет аналитики v1.0: обзор, архитектура и связи с W1/CI/MCP/настройщиком, критерии приёмки, 19 функциональных тестов, метрики качества, 11 нагрузочных профилей, 6 инкрементов, UI метрик прогона (15.0-2п, Дмитрий К); сервис работает отдельно.',
+    to:'Контуру внедрений RND & Enablement (конечный владелец фабрики), передаётся вместе с AI-02 ИИ Настройщиком.',
     missing:'Нет API под настройщик и тестов связки, нет HTML-прототипа и макетов ИНК-1/2, нет User Story, нет датасетов Langfuse по ТФ-1…ТФ-23, нет описания сервиса и набора передачи.',
     steps:[
       'Обновление API под настройщик → тесты связки (ML-инженеры, 23.12)',
       'HTML-прототип и макеты ИНК-1 и ИНК-2 → User Story UC-ФП1-3 и UC-ФП2-1 (аналитик)',
-      'Датасеты Langfuse по ТФ-1…ТФ-23 → отчёт evals (QA)',
+      'Датасеты Langfuse по ТФ-1…ТФ-23 → отчёт evals (QA Анастасия)',
       'Описание сервиса: коллекции W1, потребители, порядок обновления (лид AI и ML)',
-      'Набор передачи → решение продакта AI → передача Enablement вместе с настройщиком (продакт AI)'
+      'Набор передачи → решение продакта AI → передача RND & Enablement вместе с настройщиком (продакт AI)'
     ]
   },
   {
-    id:'AI-01', name:'Помощник по Вики · AI-01', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'R&D', target:'R&D',
-    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Фронт готов, бэкенд в работе',
-    matrix:['uunnn','ggunn','upunn','ugunn','ugpnn','uuunn','uuuuu','uuuuu','uuuuu'],
-    has:'Спецификация агента, ТЗ, макеты, фронт; бэкенд в работе.',
-    to:'R&D.',
-    missing:'Бэкенд не готов, TDR не согласован, нет набора оценок и evals, нет описания агента и набора передачи.',
+    rank:9, id:'AI-18', shortName:'Агент выписки', name:'Агент банковской выписки · AI-18', queue:1, queueLbl:'Демо и пилот · АВК',
+    customer:'RND & Enablement (клиент АВК)', target:'RND & Enablement (внедрения)',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Сборка MVP на демо-стенде (готово к 25.12)',
+    matrix:['gpnnn','ggunn','uuunn','gpunn','uupnn','uuunn','uuuuu','uuuuu','uuuuu'],
+    has:'Обзор инициативы, бизнес-требования, User story, прототип экранов, разбор выписок АВК (Уколов); оценка объёма MVP и бэкенд-профиль на AI-09 в работе (Алексей Ш).',
+    to:'Клиенту АВК через пилот; клиентская интеграция и стенд передаются контуру внедрений RND & Enablement.',
+    missing:'Нет описания агента, нет набора оценок и отчёта evals, нет техспеки, не выложен на демо-стенд 21 (У-5), нет набора передачи и инструкции.',
     steps:[
-      'Бэкенд → накат на стенд AI команды (ML-инженер агента)',
-      'Проверка подключения к Вики стенда R&D (ML-инженер агента)',
-      'TDR (лид AI и ML)',
-      'Набор оценок по вопросам к Вики → отчёт evals (QA)',
-      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+      'Оценка объёма MVP (продакт AI, 18.12) и сборка MVP на демо-стенде 21 (Алексей Ш, к 25.12)',
+      'Набор оценок и датасет выписок → прогон в Langfuse → отчёт evals (QA Анастасия)',
+      'Описание агента и техспека (аналитик и лид AI и ML)',
+      'Демо → решение CPO о пилоте (продакт AI)',
+      'Набор передачи RND & Enablement → пилот по оферте у АВК (продакт AI, RND & Enablement)'
     ]
   },
   {
-    id:'AI-06', name:'ИИ Договор · AI-06', queue:1, queueLbl:'1. Демо и пилот',
-    customer:'R&D', target:'R&D',
-    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Фронт в PR, демо 18.12',
-    matrix:['gunnn','ggunn','upunn','ugunn','uupnn','ugunn','uuuuu','uuuuu','uuuuu'],
-    has:'Пакет аналитики проверен (обзор, БТ, сценарии, спецификация), макеты, план тестирования; фронт в PR.',
-    to:'R&D.',
-    missing:'Фронт не соединён с бэкендом, нет отчёта evals, нет описания агента и набора передачи.',
+    rank:10, id:'Тендеры', shortName:'Агент тендерный', name:'Агент тендеров АВК', queue:1, queueLbl:'Демо и пилот · АВК',
+    customer:'RND & Enablement (клиент АВК)', target:'RND & Enablement (внедрения)',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Старт активной сборки после 25.12, финиш в январе',
+    matrix:['gpnnn','gnnnn','gpunn','gpunn','uupnn','uuunn','uuuuu','uuuuu','uuuuu'],
+    has:'Обзор инициативы, разбор образца, модель агента в BP, прототип, образцы API трёх площадок, маппинг тендера на BP и Сделку; ключи площадки и структура процесса тендера готовы.',
+    to:'Клиенту АВК через пилот; клиентская интеграция и стенд передаются контуру внедрений RND & Enablement.',
+    missing:'Нет BRD и описания агента, нет набора оценок и evals, открытые вопросы по тендерам не закрыты (лот или тендер), старт бэкенд-профиля (У-2.3, Алексей Ш) после 25.12.',
     steps:[
-      'Соединение фронта с бэкендом (ML-инженер агента)',
-      'Демо (продакт AI, 18.12)',
-      'Прогон по плану тестирования → отчёт evals (QA)',
-      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+      'Закрыть открытые вопросы тендеров → BRD v1 (аналитик, продакт AI)',
+      'Реализация профиля на AI-09 и MVP на демо-стенде (Алексей Ш, январь 2027)',
+      'Набор оценок на выгрузках площадок → отчёт evals в Langfuse (QA Анастасия)',
+      'Описание агента (лид AI и ML)',
+      'Демо → решение CPO о пилоте → набор передачи RND & Enablement → пилот у АВК (продакт AI)'
     ]
   },
   {
-    id:'AI-04', name:'ИИ Импорт · AI-04', queue:2, queueLbl:'2. Ранее переданы R&D',
-    customer:'R&D', target:'R&D',
-    phase:4, gate:'К4', gateName:'К4 Запуск завершён', status:'Агент работает на AI стенде, дооформление evals',
-    matrix:['uuupn','gguun','uguun','uguun','uuggn','uggun','uuuuu','uuuuu','uuuuu'],
-    has:'Спецификация, TDR, тестирование на стендах S14 и Beta-Test, сервис обновлён в AI стенде; агент работает.',
-    to:'R&D, куда агент передавался ранее.',
-    missing:'Нет отчёта evals по QA-скилам, нет описания агента по форме справочника, нет набора передачи и инструкции.',
-    steps:[
-      'Прогон QA-скилами на черновых датасетах → отчёт evals (QA)',
-      'Описание агента: что использует из BP3, временные решения (аналитик)',
-      'Набор передачи с инструкцией (лид AI и ML)',
-      'Решение продакта AI → передача R&D → итог «решена ли проблема» (продакт AI)'
-    ]
-  },
-  {
-    id:'AI-10', name:'ИИ Поиск · AI-10', queue:2, queueLbl:'2. Ранее переданы R&D',
-    customer:'R&D', target:'R&D',
-    phase:3, gate:'К3', gateName:'К3 Готово к выпуску', status:'Бэкенд и фронт приняты, нужно ревью и выкат',
-    matrix:['uunnn','ggunn','ugpnn','uuunn','uugnn','uupnn','uuuuu','uuuuu','uuuuu'],
-    has:'Спецификация, TDR, документ рефактора, бэкенд и фронт приняты, тестирование на Beta-Test.',
-    to:'R&D, куда агент передавался ранее.',
-    missing:'Ревью не пройдено, нет выката на тестовый стенд, нет отчёта evals и описания агента.',
-    steps:[
-      'Ревью (лид AI и ML)',
-      'Выкат на тестовый стенд (ML-инженер агента)',
-      'Набор оценок поиска → отчёт evals (QA)',
-      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
-    ]
-  },
-  {
-    id:'AI-07', name:'MagicPad · AI-07', queue:3, queueLbl:'3. Готовая аналитика',
-    customer:'R&D', target:'R&D',
+    rank:11, id:'AI-07', shortName:'MagicPad', name:'MagicPad · AI-07', queue:3, queueLbl:'Готовая аналитика',
+    customer:'RND & Enablement (прототипы)', target:'RND & Enablement (прототипы)',
     phase:2, gate:'К2', gateName:'К2 Готово к сборке', status:'Пакет аналитики в Draft, разработка не начата',
     matrix:['gpnnn','gpnnn','gpnnn','uunnn','unnnn','gpnnn','uuuuu','uuuuu','uuuuu'],
-    has:'Пакет аналитики в статусе Draft: обзор инициативы, модель быстрых действий, стандарт ответов, матрица агентов, критерии приёмки и тестирование, архитектура, 6 инкрементов.',
-    to:'R&D.',
+    has:'Пакет аналитики в статусе Draft: обзор инициативы, модель быстрых действий, стандарт ответов, матрица агентов, критерии приёмки и тестирование, архитектура единого флоу оркестрации (Б1), 6 инкрементов.',
+    to:'Контуру прототипирования RND & Enablement.',
     missing:'Пакет не согласован, TDR не проведён, разработка не начата, нет UI-спеки, тестов и evals.',
     steps:[
       'Согласование пакета аналитики (продакт AI)',
       'TDR и контракт оркестратора (лид AI и ML)',
-      'UI-спека единого чата (дизайн)',
+      'UI-спека единого чата (дизайн Беатрис)',
       'Разработка инкрементов ИНК-1 → ИНК-2 (ML-инженеры)',
-      'Тест-стратегия по критериям приёмки → набор оценок (QA)',
-      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
-    ]
-  },
-  {
-    id:'WikiHub-03', name:'Wiki Hub, раздел 03 «Регламенты и проекты»', queue:3, queueLbl:'3. Готовая аналитика',
-    customer:'Платформа BP3 / Wiki Hub', target:'Платформа BP3',
-    phase:2, gate:'К2', gateName:'К2 Готово к сборке', status:'Пакет 2.10 в Draft, HTML-прототип и макеты готовы',
-    matrix:['ggnnn','ggnnn','ugnnn','ugnnn','upnnn','uunnn','uuuuu','uuuuu','uuuuu'],
-    has:'Пакет аналитики v2.10 в статусе Draft (назначение, User Story, точки входа, БТ, сценарии, концептуальная модель, спецификация, BPMN, экраны), макеты экранов и HTML-прототип.',
-    to:'Команде разработки Wiki Hub и платформы BP3 (монолит, BFF, фронт), по аудитории пакета.',
-    missing:'Нет оценки реализуемости и TDR, нет контракта API, нет тест-стратегии и тестов, пакет в статусе Draft.',
-    steps:[
-      'Согласование пакета 2.10, перевод из Draft (продакт AI)',
-      'Оценка реализуемости → TDR → контракт API (лид AI и ML с командой Wiki Hub)',
-      'Тест-стратегия и черновики тестов по сценариям (QA)',
-      'Передача пакета, макетов и прототипа в разработку → К2 (продакт AI)'
+      'Тест-стратегия по критериям приёмки → набор оценок (QA Анастасия)',
+      'Описание агента и набор передачи → решение продакта AI → передача RND & Enablement (продакт AI)'
     ]
   }
 ];
@@ -1732,7 +1814,15 @@ let agFilter='all', agSel=0;
 
 function renderAgentsSlide(){
   const fWrap=$('#agFilters');
-  const filters=[['all','Все (10)'],['q1','1. Демо/пилот (6)'],['q2','2. Ранее R&D (2)'],['q3','3. Аналитика (2)'],['Enablement','Enablement'],['R&D','R&D'],['Платформа BP3','Платформа BP3']];
+  const filters=[
+    ['all','Все (11)'],
+    ['q1','Демо и пилот (6)'],
+    ['q2','Высокая готовность и сервис (3)'],
+    ['q3','Готовая аналитика (2)'],
+    ['RND & Enablement (прототипы)','RND & Enablement · прототипы (5)'],
+    ['RND & Enablement (внедрения)','RND & Enablement · внедрения (4)'],
+    ['Платформа BP3','Платформа BP3 (2)']
+  ];
   fWrap.innerHTML=filters.map(([id,lbl])=>`<button class="fbtn ${agFilter===id?'on':''}" data-agf="${id}">${esc(lbl)}</button>`).join('');
   $$('[data-agf]',fWrap).forEach(b=>b.onclick=()=>{agFilter=b.dataset.agf; renderAgentsSlide();});
 
@@ -1750,7 +1840,7 @@ function renderAgentsSlide(){
   pills.innerHTML=vis.map(it=>{
     const idx=AGENTS.indexOf(it);
     return `<button class="ag-pill ${idx===agSel?'on':''}" data-agi="${idx}">
-      <span>${esc(it.name)}</span>
+      <span><b>${it.rank}.</b> ${esc(it.shortName)}</span>
       <span class="gt">Ф${it.phase}→${it.gate}</span>
     </button>`;
   }).join('');
@@ -1761,8 +1851,8 @@ function renderAgentsSlide(){
     <div class="paper bd col" style="gap:10px">
       <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
-          <h3 style="margin:0;font-size:20px;color:var(--t)">${esc(a.name)}</h3>
-          <div class="sm mut" style="margin-top:3px">Текущая фаза: <b style="color:var(--t)">${esc(FM_PHASES[a.phase-1].title)}</b> · Очередь: <b>${esc(a.queueLbl)}</b> · Состояние на 17.12.2026</div>
+          <h3 style="margin:0;font-size:20px;color:var(--t)">${a.rank}. ${esc(a.name)}</h3>
+          <div class="sm mut" style="margin-top:3px">Позиция по готовности: <b style="color:var(--t)">${a.rank} из 11</b> · Текущая фаза: <b style="color:var(--t)">${esc(FM_PHASES[a.phase-1].title)}</b> · Группа: <b>${esc(a.queueLbl)}</b> · Состояние на 17.12.2026</div>
         </div>
         <div class="row" style="flex-wrap:wrap;gap:6px">
           <span class="chip err" style="height:25px;font-size:12px;font-weight:600;background:#D9382E;color:#fff">${esc(a.gateName)}</span>
@@ -1818,7 +1908,7 @@ function renderAgentsSlide(){
         <span class="fm-leg-item"><i class="fm-swatch" style="background:#EEF0F4;border-color:#D8DCE4"></i>нет данных</span>
         <span class="fm-leg-item"><i class="fm-swatch" style="background:#fff;border:1px dashed #CBD0DA"></i>не требуется</span>
         <span class="fm-leg-item"><span style="background:#D9382E;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px">К</span>ближайшая контрольная точка</span>
-        <span class="xs mut" style="margin-left:auto">Источники: пакеты аналитики и спецификации агентов, отчёт суперспринта 4, состояние на 17.12.2026</span>
+        <span class="xs mut" style="margin-left:auto">Источники: пакеты аналитики, спецификации, таблица спринта и трассировка агентов на 17.12.2026</span>
       </div>
     </div>
 
