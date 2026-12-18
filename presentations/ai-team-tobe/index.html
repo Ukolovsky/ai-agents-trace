@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>BusinessPad (BP3): Переход AI команды на целевую модель ToBe</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --p:#343A7E; --p-d:#5D6198; --p-l:#E7E7F0;
+  --s:#FF5722; --s-d:#FF7E57; --s-l:#FFEBE4;
+  --t:#050819; --t2:#85868A; --t3:#CCCCCC;
+  --bg:#F5F5F5; --paper:#FFFFFF; --g3:#D9DADF; --g6:#85868A; --g8:#424242;
+  --err:#F32A16; --err-l:#FFD4D8; --ok:#599C16; --ok-l:#EDF7ED; --warn:#FCCA25; --warn-l:#FFF2D2; --info:#0B79D0; --info-l:#E0EDFF;
+  --lgrey:#EBEBEB; --mgrey:#ABABAB; --pblue:#C8EEF9; --pgreen:#BCD7A2; --plav:#D9DBFF; --porange:#FFBAA5; --pyellow:#FDE592; --sky:#60B5F8;
+  --v2:#EFF0F6; --v4:#D2DBF1; --v6:#E5E9FD; --v8:#B1B6D4;
+  --m8:#4D59FA; --m6:#749EF2; --m1:#EBF2FF; --m05:#F6F8FE;
+  --sh-h:0 2px 8px rgba(52,58,126,.16); --sh-pop:0 6px 24px rgba(133,134,138,.18);
+  --ease:cubic-bezier(.4,0,.2,1);
+  --top:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font-family:"Fira Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.35;-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--p);text-decoration:none}
+.mut{color:var(--t2)} .sm{font-size:12px} .xs{font-size:11px}
+.b5{font-weight:500} .b6{font-weight:600}
+.row{display:flex;align-items:center;gap:8px} .col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* top bar */
+#top{position:fixed;inset:0 0 auto 0;height:var(--top);background:#fff;box-shadow:var(--sh-h);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:50}
+#top .brand{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--p);white-space:nowrap}
+#top .brand .logo{width:28px;height:28px;border-radius:8px;background:var(--p);display:grid;place-items:center}
+#top .brand small{font-weight:400;color:var(--t2);font-size:12px}
+#nav{display:flex;gap:2px;flex:1;min-width:0;overflow:hidden;justify-content:safe center;align-items:center;height:40px}
+#nav button{border:0;background:transparent;padding:6px 9px;border-radius:8px;cursor:pointer;color:var(--g8);white-space:nowrap;font-size:13px;display:flex;align-items:center;gap:6px;transition:background .25s var(--ease)}
+#nav button .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lgrey);font-size:11px;font-weight:600;color:var(--g8)}
+#nav button:hover{background:rgba(0,0,0,.04)}
+#nav button.on{background:var(--p-l);color:var(--p);font-weight:500}
+#nav button.on .n{background:var(--p);color:#fff}
+#nav button.is-stand .n{background:var(--s-l);color:var(--s)}
+#nav button.is-stand.on .n{background:var(--s);color:#fff}
+.tb-right{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.icobtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--g3);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--p)}
+.icobtn:hover{background:var(--v2)} .icobtn:disabled{opacity:.4;cursor:default}
+#counter{font-size:12px;color:var(--t2);min-width:44px;text-align:center}
+#prog{position:fixed;top:var(--top);left:0;height:3px;background:var(--s);z-index:51;transition:width .35s var(--ease)}
+
+/* slides */
+#deck{position:fixed;top:var(--top);left:0;right:0;bottom:0}
+.slide{position:absolute;inset:0;padding:16px 26px 12px;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.sl-in{max-width:1380px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:12px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--s)}
+h1.ttl{font-size:30px;line-height:36px;font-weight:600;margin:2px 0 0}
+h2.ttl{font-size:23px;line-height:28px;font-weight:600;margin:2px 0 0}
+.lead{font-size:15px;color:var(--g8);max-width:1000px;margin:4px 0 0}
+.paper{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(52,58,126,.06)}
+.paper.bd{border:1px solid var(--g3);box-shadow:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 8px;border-radius:100px;font-size:11px;font-weight:500;white-space:nowrap;background:var(--lgrey);color:var(--t)}
+.chip.blue{background:var(--pblue)} .chip.green{background:var(--pgreen)} .chip.lav{background:var(--plav)} .chip.yel{background:var(--pyellow)} .chip.or{background:var(--porange);color:#7a2104} .chip.grey{background:var(--lgrey)} .chip.mg{background:var(--mgrey);color:#fff}
+.chip.neutral{background:#fff;border:1px solid var(--g3)} .chip.special{background:#fff;border:1px solid var(--s);color:var(--s)}
+.chip.ok{background:var(--ok-l);color:var(--ok)} .chip.warn{background:var(--warn-l);color:#8a6a00} .chip.err{background:var(--err-l);color:#b21a0b} .chip.info{background:var(--info-l);color:var(--info)}
+.chip.p{background:var(--p-l);color:var(--p)}
+.btn{height:32px;padding:0 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .25s var(--ease),opacity .25s}
+.btn.pri{background:var(--s);color:#fff} .btn.pri:hover{background:var(--s-d)}
+.btn.out{background:#fff;color:var(--s);border-color:var(--s)} .btn.out:hover{background:var(--s-l)}
+.btn.blue{background:var(--p);color:#fff} .btn.blue:hover{background:var(--p-d)}
+.btn.ghost{background:transparent;color:var(--p);border-color:var(--g3)} .btn.ghost:hover{background:var(--v2)}
+.btn.lg{height:38px;border-radius:10px;padding:0 18px;font-size:14.5px}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--p);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;color:var(--p);padding:6px 12px;cursor:pointer;font-weight:500;font-size:12.5px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--p)}
+.seg button.on{background:var(--p);color:#fff}
+.note{display:flex;gap:8px;align-items:flex-start;background:var(--m05);border:1px solid var(--m1);border-radius:8px;padding:9px 12px;font-size:12.8px;color:var(--g8)}
+.note b{color:var(--t)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;font-size:11px;background:var(--v2);color:var(--p);font-weight:500;white-space:nowrap}
+code,.mono{font-family:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+code{background:var(--v2);padding:1px 5px;border-radius:4px;color:var(--p)}
+ul.clean{list-style:none;margin:0;padding:0}
+ul.dots{margin:0;padding-left:18px} ul.dots li{margin:3px 0}
+.cta-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;flex-shrink:0}
+
+/* title slide */
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:center;flex:1;min-height:0}
+.hero h1{font-size:36px;line-height:42px;font-weight:600;margin:6px 0 8px;letter-spacing:-.2px}
+.hero h1 em{font-style:normal;color:var(--s)}
+.vs{display:grid;grid-template-rows:auto auto;gap:12px}
+.vs .side{border-radius:8px;padding:14px 16px;border:1px solid var(--g3);background:#fff}
+.vs .side.bp{border:2px solid var(--p);background:linear-gradient(180deg,#fff,var(--v2))}
+.vs .side h4{margin:0 0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.kpi{border-radius:8px;background:#fff;padding:12px 14px;border:1px solid var(--g3)}
+.kpi .v{font-size:24px;font-weight:600;color:var(--p);line-height:28px}
+.kpi .d{font-size:12.2px;color:var(--g8);margin-top:4px;line-height:1.35}
+
+/* matrix table */
+table.mx{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--g3)}
+table.mx th{background:var(--v8);color:var(--t);text-align:left;font-weight:600;font-size:12.8px;padding:7px 12px}
+table.mx td{padding:7px 12px;vertical-align:top;border-top:1px solid var(--lgrey);font-size:12.6px;line-height:1.36}
+table.mx tr:nth-child(even) td{background:#FAFAFC}
+table.mx td:first-child{font-weight:600;color:var(--p);width:17%;white-space:nowrap}
+table.mx tbody tr:hover td{background:var(--v2)!important}
+
+/* architecture */
+.arch-wrap{display:grid;grid-template-columns:1.72fr 1fr;grid-template-rows:minmax(0,1fr);gap:14px;flex:1 1 0;min-height:0;align-items:stretch}
+.svgbox{background:#fff;border-radius:8px;border:1px solid var(--g3);padding:8px;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+.arch-wrap .svgbox{padding:6px 8px}
+.svgbox svg{width:100%;height:100%;display:block}
+.arch-wrap .dg .t1{font-size:14px} .arch-wrap .dg .t2{font-size:11.6px} .arch-wrap .dg .t3{font-size:10.4px} .arch-wrap .dg .cap{font-size:11.5px}
+.facts{display:flex;flex-direction:column;gap:10px;min-height:0}
+.arch-wrap .facts .fact{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:12px 16px;min-height:0}
+.arch-wrap .facts .fact h5{font-size:14.8px;margin-bottom:6px}
+.arch-wrap .facts .fact p{font-size:13px;line-height:1.45}
+.arch-wrap .fact .nm{width:23px;height:23px;font-size:12px;flex-shrink:0}
+.fact{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:10px 12px}
+.fact h5{margin:0 0 4px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.fact p{margin:0;font-size:12.5px;color:var(--g8);line-height:1.4}
+.fact .nm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--p);color:#fff;font-size:11px;font-weight:600}
+
+/* svg diagram styles */
+.dg text{font-family:"Fira Sans",Arial,sans-serif}
+.dg .bx{fill:#fff;stroke:var(--g3);stroke-width:1.2}
+.dg .bx.p{fill:var(--v2);stroke:var(--p);stroke-width:1.5}
+.dg .bx.s{fill:var(--s-l);stroke:var(--s);stroke-width:1.5}
+.dg .bx.m{fill:var(--m1);stroke:var(--m6);stroke-width:1.3}
+.dg .bx.ok{fill:var(--ok-l);stroke:var(--ok);stroke-width:1.3}
+.dg .bx.g{fill:#FAFAFC;stroke:var(--g3);stroke-width:1.2}
+.dg .ln{stroke:var(--p-d);stroke-width:1.6;fill:none}
+.dg .ln.s{stroke:var(--s);stroke-width:1.8} .dg .ln.d{stroke-dasharray:5 4}
+.dg .t1{font-size:13.5px;font-weight:600;fill:var(--t)}
+.dg .t2{font-size:11.4px;fill:var(--g8)}
+.dg .t3{font-size:10.3px;fill:var(--t2)}
+.dg .tw{font-size:12.5px;font-weight:600;fill:#fff}
+.dg .cap{font-size:11px;font-weight:600;fill:var(--s);letter-spacing:.06em}
+
+/* E2E slide 2 */
+.e2e-wrap{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0}
+.e2e-box{flex:1 1 0;min-height:0;background:#fff;border:1px solid var(--g3);border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.e2e-box svg{width:100%;height:100%;display:block}
+.e2e-svg .nd{cursor:pointer;transition:transform .2s var(--ease)}
+.e2e-svg .nd rect{transition:stroke .2s,stroke-width .2s,filter .2s}
+.e2e-svg .nd:hover rect{stroke:var(--s);stroke-width:2.2}
+.e2e-svg .nd.lit rect{stroke:var(--s);stroke-width:2.6;filter:drop-shadow(0 0 8px rgba(255,87,34,.35))}
+.e2e-svg .nd.lit .step-badge{fill:var(--s)}
+.e2e-svg .fl{stroke-dasharray:6 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.e2e-detail{background:#fff;border:1px solid var(--p);border-left:4px solid var(--s);border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:1.25fr 1fr;gap:16px;flex-shrink:0}
+.e2e-detail h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--p);display:flex;align-items:center;gap:8px}
+.e2e-detail p{margin:0;font-size:13px;color:var(--g8);line-height:1.42}
+.e2e-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.e2e-meta .mitem{background:var(--v2);border-radius:6px;padding:7px 10px;font-size:12px}
+.e2e-meta .mitem b{display:block;font-size:11px;color:var(--p);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+
+/* interactive stand frame */
+.stand{flex:1 1 0;min-height:0;display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--g3);background:var(--bg);box-shadow:var(--sh-pop);position:relative}
+.st-side{width:50px;background:var(--p);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;flex-shrink:0}
+.st-side .lg{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;margin-bottom:6px}
+.st-side .it{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#D9DBFF;cursor:pointer;border:0;background:transparent}
+.st-side .it:hover{background:rgba(255,255,255,.12)}
+.st-side .it.on{background:rgba(255,255,255,.22);color:#fff}
+.st-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.st-top{height:44px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--lgrey);flex-shrink:0}
+.crumbs{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.crumbs b{color:var(--t);font-weight:600}
+.st-body{flex:1;min-height:0;display:flex;overflow:hidden}
+
+/* stand 1: ops tracker */
+.ops-tabs{display:flex;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--lgrey);flex-wrap:wrap;flex-shrink:0}
+.ops-tab{border:1px solid var(--g3);background:#fff;color:var(--g8);padding:5px 11px;border-radius:7px;cursor:pointer;font-size:12.2px;font-weight:500;transition:all .2s}
+.ops-tab:hover{background:var(--v2);border-color:var(--p-d)}
+.ops-tab.on{background:var(--p);color:#fff;border-color:var(--p)}
+.ops-left{width:46%;border-right:1px solid var(--lgrey);background:#fff;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.ops-right{flex:1;background:#FAFAFC;padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.step-card{border:1px solid var(--g3);border-radius:8px;padding:9px 12px;background:#fff;cursor:pointer;transition:all .18s;display:flex;gap:10px;align-items:flex-start}
+.step-card:hover{border-color:var(--p);background:var(--m05)}
+.step-card.on{border-color:var(--s);background:var(--s-l);box-shadow:0 0 0 1px var(--s)}
+.step-card .sn{width:22px;height:22px;border-radius:50%;background:var(--p-l);color:var(--p);display:grid;place-items:center;font-size:11.5px;font-weight:600;flex-shrink:0;margin-top:1px}
+.step-card.on .sn{background:var(--s);color:#fff}
+.chk-item{display:flex;align-items:flex-start;gap:8px;padding:6px 9px;border-radius:6px;background:#fff;border:1px solid var(--g3);cursor:pointer;font-size:12.5px;transition:background .15s}
+.chk-item:hover{background:var(--v2)}
+.chk-item.done{background:var(--ok-l);border-color:#b7d996}
+.chk-box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--p-d);display:grid;place-items:center;flex-shrink:0;margin-top:1px;background:#fff;color:#fff;font-size:11px}
+.chk-item.done .chk-box{background:var(--ok);border-color:var(--ok)}
+.pbar{height:7px;border-radius:4px;background:var(--lgrey);overflow:hidden}
+.pbar > i{display:block;height:100%;background:var(--ok);transition:width .25s var(--ease)}
+
+/* slide 6: start 13 steps */
+.start-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;flex:1 1 0;min-height:0}
+.start-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;overflow-y:auto;padding-right:4px}
+.st-item{background:#fff;border:1px solid var(--g3);border-radius:7px;padding:8px 10px;cursor:pointer;display:flex;gap:8px;align-items:flex-start;transition:all .16s}
+.st-item:hover{border-color:var(--p);background:var(--m05)}
+.st-item.on{border-color:var(--s);background:var(--s-l);box-shadow:0 0 0 1px var(--s)}
+.st-item .num{width:21px;height:21px;border-radius:6px;background:var(--p);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+.st-item.on .num{background:var(--s)}
+.st-item .txt{font-size:12.2px;line-height:1.3;font-weight:500;color:var(--t)}
+.st-item .sub{font-size:11px;color:var(--t2);margin-top:2px}
+.start-detail{display:flex;flex-direction:column;gap:10px;min-height:0}
+
+/* stand 2: roadmap & 10 agents */
+.ag-list{width:310px;border-right:1px solid var(--lgrey);background:#fff;display:flex;flex-direction:column;min-height:0;flex-shrink:0}
+.ag-filters{padding:8px 10px;border-bottom:1px solid var(--lgrey);display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0}
+.fbtn{border:1px solid var(--g3);background:#fff;border-radius:100px;padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--g8);font-weight:500}
+.fbtn:hover{background:var(--v2)}
+.fbtn.on{background:var(--p);color:#fff;border-color:var(--p)}
+.ag-items{flex:1;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.ag-row{border:1px solid var(--g3);border-radius:7px;padding:7px 9px;cursor:pointer;background:#fff;transition:all .15s}
+.ag-row:hover{border-color:var(--p);background:var(--m05)}
+.ag-row.on{border-color:var(--s);background:var(--s-l)}
+.ag-detail{flex:1;padding:12px 16px;overflow-y:auto;background:#FAFAFC;display:flex;flex-direction:column;gap:10px}
+.pg-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pg-cell{border:1px solid var(--g3);border-radius:7px;padding:7px 8px;background:#fff;text-align:center;position:relative}
+.pg-cell .ph{font-size:11.5px;font-weight:600;color:var(--t)}
+.pg-cell .gt{font-size:10.5px;color:var(--t2);margin-top:2px}
+.pg-cell.done{background:var(--ok-l);border-color:#98c76c}
+.pg-cell.cur{background:var(--info-l);border:2px solid var(--info)}
+.pg-cell.cur .ph{color:var(--info)}
+.pg-cell.next-gate::after{content:attr(data-gate);position:absolute;top:-8px;right:-6px;background:var(--err);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:100px;z-index:2}
+
+/* roadmap 0-3 view */
+.rm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-shrink:0}
+.rm-card{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .18s}
+.rm-card:hover{border-color:var(--p);background:var(--m05)}
+.rm-card.on{border:2px solid var(--s);background:var(--s-l)}
+.rm-card .et{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--s)}
+.rm-card h5{margin:3px 0;font-size:13.8px;font-weight:600;color:var(--p)}
+.rm-card p{margin:0;font-size:11.8px;color:var(--g8);line-height:1.35}
+
+/* final */
+.arg{background:#fff;border:1px solid var(--g3);border-radius:8px;padding:12px 13px;display:flex;flex-direction:column;gap:5px}
+.arg .ico{width:30px;height:30px;border-radius:7px;background:var(--v2);color:var(--p);display:grid;place-items:center}
+.arg h5{margin:0;font-size:14px;font-weight:600}
+.arg p{margin:0;font-size:12.2px;color:var(--g8);line-height:1.4}
+
+.toast{position:absolute;bottom:14px;right:14px;background:var(--p);color:#fff;padding:8px 14px;border-radius:8px;font-size:12.5px;display:flex;align-items:center;gap:6px;box-shadow:var(--sh-pop);opacity:0;transform:translateY(8px);pointer-events:none;transition:all .25s}
+.toast.on{opacity:1;transform:none}
+
+@media (max-width:1360px){
+  .slide{padding:12px 18px 10px}
+  .sl-in{gap:9px}
+  h2.ttl{font-size:20.5px;line-height:25px}
+  .hero h1{font-size:31px;line-height:36px}
+  .kpi{padding:9px 11px} .kpi .v{font-size:21px;line-height:24px} .kpi .d{font-size:11.5px}
+  .arch-wrap .facts .fact{padding:9px 12px}
+  .arch-wrap .facts .fact h5{font-size:13.6px;margin-bottom:4px}
+  .arch-wrap .facts .fact p{font-size:12px;line-height:1.36}
+  .arch-wrap .facts{gap:8px}
+  table.mx th{padding:6px 10px;font-size:12px}
+  table.mx td{padding:5.5px 10px;font-size:11.8px;line-height:1.3}
+  .e2e-detail{padding:9px 12px;gap:12px}
+  .e2e-detail h4{font-size:14px} .e2e-detail p{font-size:12px}
+  .e2e-meta .mitem{padding:5px 8px;font-size:11.3px}
+  .arg{padding:9px 10px} .arg h5{font-size:13px} .arg p{font-size:11.6px;line-height:1.34}
+  .paper{padding:11px 13px}
+  #nav{gap:0} #nav button{padding:5px 6px;font-size:11.8px;gap:4px} #top{gap:8px;padding:0 10px} #top .brand small{display:none}
+  .st-item{padding:6px 8px} .st-item .txt{font-size:11.5px} .st-item .sub{font-size:10.5px}
+  .ag-list{width:270px}
+}
+@media (max-width:1180px){ #nav button .lbl{display:none} }
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#fff" d="M5 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H23v9.1c0 5.3-3.9 8.9-9 8.9S5 17.4 5 12.1z" transform="translate(-2 0)"/></svg></div>BusinessPad <small>AI команда · ToBe</small></div>
+  <nav id="nav"></nav>
+  <div class="tb-right">
+    <button class="icobtn" id="prev" title="Назад (←)"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <span id="counter">1 / 9</span>
+    <button class="icobtn" id="next" title="Вперёд (→)"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+  </div>
+</div>
+<div id="prog"></div>
+<main id="deck">
+
+<!-- 1. Тезис -->
+<section class="slide" data-id="title" data-title="Тезис: Переход AI команды на ToBe" data-short="Тезис">
+ <div class="sl-in">
+  <div class="hero">
+   <div class="col" style="justify-content:center;gap:12px">
+    <div class="kicker">BusinessPad (BP3) · Платформа AI-агентов · декабрь 2026</div>
+    <h1>AI команда переходит на модель ToBe: <em>вторая платформа BP рядом с ядром</em></h1>
+    <p class="lead" style="font-size:15.5px">AI команда превращает прототипы R&amp;D и заказы Enablement в устойчивые AI-решения за контрактами API. Операционная модель (документ 06) задаёт роли, стыки и контроль качества в Langfuse, а план фаз «Старт» и «Переход» (документ 05) раскладывает 13 подготовительных задач декабря и 10 текущих объектов до передачи.</p>
+    <div class="grid3" style="margin-top:4px">
+     <div class="kpi"><div class="v">30 агентов</div><div class="d">цель работающих агентов к 1 февраля; пять агентов текущего суперспринта как ближайший шаг</div></div>
+     <div class="kpi"><div class="v">13 шагов Старта</div><div class="d">каталог агентов, шаблоны передачи R&amp;D/Enablement, ТЗ на Платформу, решения по монолиту и AI-скиллы</div></div>
+     <div class="kpi"><div class="v">10 объектов</div><div class="d">разложены по матрице фаз Ф1–Ф5 и контрольным точкам К1–К4 по состоянию на 17.12.2026</div></div>
+    </div>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap">
+     <button class="btn pri lg" data-go="e2e">Сквозная карта цикла →</button>
+     <button class="btn out lg" data-go="ops-stand">Стенд: Стыки и шаблоны</button>
+     <button class="btn out lg" data-go="roadmap-stand">Стенд: Переход и 10 агентов</button>
+    </div>
+   </div>
+   <div class="vs">
+    <div class="side">
+     <h4><span class="chip lav">Документ 06</span> Как работает AI команда</h4>
+     <ul class="clean col" style="gap:7px;font-size:13px">
+      <li><b>Платформа AI-агентов.</b> <span class="mut">Равноправная платформа BP рядом с базовой платформой, связь через контракты API без встраивания в монолит.</span></li>
+      <li><b>Шесть ролей и ритм.</b> <span class="mut">Продакт AI, лид AI и ML, техлид AI-контура, ML-инженеры, CPO, Head PM; суперспринты по 6 недель (3 спринта).</span></li>
+      <li><b>Четыре стыка.</b> <span class="mut">R&amp;D (пакет переноса и нарезка), Enablement (клиентская интеграция АВК и пилоты), Базовая платформа (ТЗ из 3 полей и W1), CPO (выход к клиентам).</span></li>
+      <li><b>Качество до показа.</b> <span class="mut">Наборы оценок, QA-скилы, трассировка и отчёты evals в Langfuse, единый набор передачи заказчику.</span></li>
+     </ul>
+    </div>
+    <div class="side bp">
+     <h4><span class="chip p">Документ 05</span> Фазы «Старт» и «Переход»</h4>
+     <ul class="clean col" style="gap:7px;font-size:13px">
+      <li><b>Этап 0 «Старт» (декабрь 2026).</b> <span class="mut">13 подготовительных задач: каталог 30 агентов, шаблон поставки, двухчастное ТЗ на Платформу, судьба задач в монолите и общие AI-скиллы.</span></li>
+      <li><b>Раскладка 10 объектов.</b> <span class="mut">Для каждого агента зафиксированы фаза Ф1–Ф5, получатель, пробелы до передачи и конкретные шаги с ответственными.</span></li>
+      <li><b>Три очереди передачи.</b> <span class="mut">1) Демо и пилот (выписка, тендеры, настройщик + фабрика, Вики, договор); 2) ранее переданные R&amp;D (импорт, поиск); 3) готовая аналитика (Wiki Hub 03, MagicPad).</span></li>
+      <li><b>Этапы 1–3 перехода.</b> <span class="mut">Q1 2027 работа по стыкам, Q2 2027 переход в трекер BP и governance AI-сервисов, далее перевод в норму и пересборка после релизов.</span></li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2. Сквозной сценарий -->
+<section class="slide" data-id="e2e" data-title="Сквозной цикл работы AI команды" data-short="Сквозной цикл">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Сквозная карта · жизненный цикл агента и контуры взаимодействия</div>
+    <h2 class="ttl">От прототипа R&amp;D и заказа до пилота в Enablement и перевода в норму</h2>
+   </div>
+   <div class="row">
+    <button class="btn pri" id="e2ePlay">▶ Проиграть путь (8 шагов)</button>
+    <button class="btn ghost" id="e2eReset">Сброс</button>
+    <span class="chip p" id="e2eBadge">Шаг 1 из 8</span>
+   </div>
+  </div>
+  <div class="e2e-wrap">
+   <div class="e2e-box">
+    <svg class="dg e2e-svg" viewBox="0 0 1320 430" role="img" aria-label="Сквозной цикл работы AI команды">
+     <defs>
+      <marker id="ear" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
+      <marker id="ears" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker>
+     </defs>
+     <!-- Zone headers -->
+     <rect x="14" y="10" width="302" height="26" rx="6" fill="#EFF0F6"/><text class="cap" x="26" y="27">ВХОД: ЗАКАЗ И ПРОТОТИП</text>
+     <rect x="336" y="10" width="636" height="26" rx="6" fill="#FFEBE4"/><text class="cap" x="348" y="27">ПЛАТФОРМА AI-АГЕНТОВ (DEV-КОНТУР И КАЧЕСТВО)</text>
+     <rect x="992" y="10" width="314" height="26" rx="6" fill="#EDF7ED"/><text class="cap" x="1004" y="27" style="fill:#599C16">ВЫХОД: КЛИЕНТЫ И НОРМА</text>
+
+     <!-- Connectors -->
+     <path id="c12" class="ln" d="M306 118 H344" marker-end="url(#ear)"/>
+     <path id="c23" class="ln d" d="M490 190 V250" marker-end="url(#ear)"/>
+     <path id="c32" class="ln d" d="M518 250 V190" marker-end="url(#ear)"/>
+     <path id="c24" class="ln" d="M648 118 H686" marker-end="url(#ear)"/>
+     <path id="c45" class="ln" d="M826 190 V250" marker-end="url(#ear)"/>
+     <path id="c56" class="ln" d="M966 320 H1002 V155" marker-end="url(#ear)"/>
+     <path id="c67" class="ln" d="M1150 190 V250" marker-end="url(#ear)"/>
+     <path id="c78" class="ln s" d="M998 378 H656" marker-end="url(#ears)"/>
+     <path id="c82" class="ln s d" d="M336 320 H164 V190" marker-end="url(#ears)"/>
+
+     <!-- Node 1 -->
+     <g class="nd" data-step="0">
+      <rect class="bx p" x="16" y="48" width="290" height="142" rx="10"/>
+      <rect class="step-badge" x="28" y="60" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="36" y="75">1</text>
+      <text class="t1" x="62" y="76">Заказ или прототип R&amp;D</text>
+      <text class="t2" x="28" y="102">R&amp;D (Vibe Coding) проверяет гипотезу</text>
+      <text class="t2" x="28" y="121">и готовит пакет переноса (10 полей).</text>
+      <text class="t3" x="28" y="146">Сессия нарезки: продакт R&amp;D + продакт AI</text>
+      <text class="t3" x="28" y="164">Либо прямой заказ R&amp;D / Enablement</text>
+     </g>
+
+     <!-- Node 2 -->
+     <g class="nd" data-step="1">
+      <rect class="bx s" x="348" y="48" width="300" height="142" rx="10"/>
+      <rect class="step-badge" x="360" y="60" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="368" y="75">2</text>
+      <text class="t1" x="394" y="76">Dev-контур AI команды</text>
+      <text class="t2" x="360" y="102">Архитектура агента, аналитический пакет,</text>
+      <text class="t2" x="360" y="121">TDR, реализация ML-инженерами за API.</text>
+      <text class="t3" x="360" y="146">Семантический слой W1 (коллекции + граф)</text>
+      <text class="t3" x="360" y="164">Внутреннее ревью и еженедельное код-ревью</text>
+     </g>
+
+     <!-- Node 3 -->
+     <g class="nd" data-step="2">
+      <rect class="bx m" x="348" y="254" width="300" height="154" rx="10"/>
+      <rect class="step-badge" x="360" y="266" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="368" y="281">3</text>
+      <text class="t1" x="394" y="282">Базовая платформа (BP3)</text>
+      <text class="t2" x="360" y="308">Изменения ядра идут заказом: ТЗ из 3 полей</text>
+      <text class="t2" x="360" y="327">(зачем, скольким агентам, временное решение).</text>
+      <text class="t3" x="360" y="352">TDR → планирование суперспринта → Head PM</text>
+      <text class="t3" x="360" y="370">+ доведение реализованных сервисов под ИИ</text>
+      <text class="t3" x="360" y="388">После релиза: 1-й спринт на пересборку агентов</text>
+     </g>
+
+     <!-- Node 4 -->
+     <g class="nd" data-step="3">
+      <rect class="bx" x="690" y="48" width="276" height="142" rx="10"/>
+      <rect class="step-badge" x="702" y="60" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="710" y="75">4</text>
+      <text class="t1" x="736" y="76">Оценка и Evals в Langfuse</text>
+      <text class="t2" x="702" y="102">QA + аналитик готовят набор оценок</text>
+      <text class="t2" x="702" y="121">и датасет сценариев, прогон QA-скилами.</text>
+      <text class="t3" x="702" y="146">Трассы в Langfuse → отчёт evals</text>
+      <text class="t3" x="702" y="164">Рекомендация лида AI и ML о допуске</text>
+     </g>
+
+     <!-- Node 5 -->
+     <g class="nd" data-step="4">
+      <rect class="bx p" x="690" y="254" width="276" height="154" rx="10"/>
+      <rect class="step-badge" x="702" y="266" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="710" y="281">5</text>
+      <text class="t1" x="736" y="282">Единый набор передачи</text>
+      <text class="t2" x="702" y="308">Описание агента, отчёт evals, стенд,</text>
+      <text class="t2" x="702" y="327">репозиторий, аналитический пакет,</text>
+      <text class="t2" x="702" y="346">инструкция запуска и ограничения.</text>
+      <text class="t3" x="702" y="372">Решение продакта AI о передаче заказчику</text>
+      <text class="t3" x="702" y="390">Обновление каталога работающих агентов</text>
+     </g>
+
+     <!-- Node 6 -->
+     <g class="nd" data-step="5">
+      <rect class="bx" x="1000" y="48" width="304" height="142" rx="10"/>
+      <rect class="step-badge" x="1012" y="60" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="1020" y="75">6</text>
+      <text class="t1" x="1046" y="76">Демонстрации и решение CPO</text>
+      <text class="t2" x="1012" y="102">Демо раз в 2 недели + общее продуктовое</text>
+      <text class="t2" x="1012" y="121">демо из Dev-контура AI команды.</text>
+      <text class="t3" x="1012" y="146">Вход даёт продакт AI после evals</text>
+      <text class="t3" x="1012" y="164">CPO решает о выходе агента к клиентам</text>
+     </g>
+
+     <!-- Node 7 -->
+     <g class="nd" data-step="6">
+      <rect class="bx ok" x="1000" y="254" width="304" height="154" rx="10"/>
+      <rect class="step-badge" x="1012" y="266" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="1020" y="281">7</text>
+      <text class="t1" x="1046" y="282">Enablement и пилот у клиента</text>
+      <text class="t2" x="1012" y="308">Enablement забирает клиентскую интеграцию</text>
+      <text class="t2" x="1012" y="327">АВК и стенд, ведёт пилот по оферте.</text>
+      <text class="t3" x="1012" y="352">AI команда остаётся поставщиком агентов</text>
+      <text class="t3" x="1012" y="370">Запросы клиента идут заказом Enablement</text>
+      <text class="t3" x="1012" y="388">Итоги пилота возвращаются в AI команду</text>
+     </g>
+
+     <!-- Node 8 (Feedback / Norm card on bottom-left) -->
+     <g class="nd" data-step="7">
+      <rect class="bx g" x="16" y="254" width="290" height="154" rx="10"/>
+      <rect class="step-badge" x="28" y="266" width="24" height="22" rx="6" fill="#343A7E"/><text class="tw" x="36" y="281">8</text>
+      <text class="t1" x="62" y="282">Перевод в норму и Governance</text>
+      <text class="t2" x="28" y="308">Отдельное решение о переводе в норму:</text>
+      <text class="t2" x="28" y="327">изолированный сервис или возможности ядра.</text>
+      <text class="t3" x="28" y="352">Реестр AI-сервисов, политика безопасности,</text>
+      <text class="t3" x="28" y="370">библиотека скиллов, переход в трекер BP</text>
+      <text class="t3" x="28" y="388">Удаление временных решений после релизов</text>
+     </g>
+    </svg>
+   </div>
+   <div class="e2e-detail" id="e2eDetail">
+    <div>
+     <h4 id="e2eTitle">Шаг 1 · Заказ или прототип из R&amp;D</h4>
+     <p id="e2eDesc">R&amp;D работает как команда Vibe Coding: проверяет гипотезу и собирает прототип. Передача в AI команду идёт по маршруту 2.6 с пакетом переноса из 10 полей и совместной сессией нарезки. Решение о приёме принимают продакт R&amp;D и продакт AI.</p>
+    </div>
+    <div class="e2e-meta">
+     <div class="mitem"><b>Кто отвечает / решает</b><span id="e2eOwner">Лид AI и ML (шаблон и нарезка); продакт R&amp;D и продакт AI (приём)</span></div>
+     <div class="mitem"><b>Ключевой артефакт</b><span id="e2eArt">Пакет переноса (10 полей) и итоги сессии нарезки</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3. Операционная модель: роли и ритм -->
+<section class="slide" data-id="roles" data-title="Роли, входы и ритм AI команды" data-short="Роли и ритм">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Документ 06 · Разделы 1, 2, 3 и 6 · Операционная модель</div>
+    <h2 class="ttl">Роли AI команды, матрица решений и ритм шестинедельных суперспринтов</h2>
+   </div>
+   <span class="chip p">Разделение: Лид AI и ML (архитектура и эксплуатация) · Продакт AI (приоритеты и выкладка)</span>
+  </div>
+  <table class="mx">
+   <thead><tr><th>Роль</th><th>Отвечает за</th><th>Принимает решение</th></tr></thead>
+   <tbody>
+    <tr><td>Продакт AI</td><td>Продуктовый результат направления, приоритеты агентов, заказы базовой платформе, ведение таблицы спринта и Досье релиза</td><td>Продуктовые приоритеты, выкладка агента заказчику (R&amp;D или Enablement), демонстрации из Dev-контура</td></tr>
+    <tr><td>Лид AI и ML</td><td>Архитектуру и эксплуатацию AI-сервисов, внутреннее ревью, еженедельное код-ревью, наборы оценок, каталог работающих агентов, W1, рост ML-инженеров</td><td>Работа AI-сервисов, норма качества и правила по AI и ML; готовит рекомендацию по продуктовому результату</td></tr>
+    <tr><td>Техлид AI-контура</td><td>Инструменты ИИ для всех команд, библиотеку скиллов, политику безопасности агентов, governance AI-сервисов</td><td>Встраивание правил в инструменты вместе с лидами функций</td></tr>
+    <tr><td>ML-инженеры</td><td>Агентную логику, интеграцию с ядром по API, evals и качество, эксплуатацию семантического слоя W1</td><td>Технические решения в рамках утверждённой архитектуры</td></tr>
+    <tr><td>CPO</td><td>Выход агентов к клиентам (вход даёт продакт AI после прохождения evals и демонстраций)</td><td>Решение о выходе агента к клиентам и запуске пилота по оферте через Enablement</td></tr>
+    <tr><td>Head PM</td><td>Порядок и очерёдность выполнения заказов базовой платформе на планировании суперспринта</td><td>Очерёдность выполнения заказов базовой платформе</td></tr>
+   </tbody>
+  </table>
+  <div class="grid3" style="flex:1;min-height:0">
+   <div class="fact col" style="justify-content:space-between">
+    <div>
+     <h5><span class="nm">1</span>Входы и выходы команды (§3)</h5>
+     <p><b>Входы:</b> заказ R&amp;D или Enablement, прототип R&amp;D с пакетом переноса, аналитический пакет агента, требования клиента через Enablement.</p>
+     <p style="margin-top:6px"><b>Выходы:</b> агент в Dev-контуре, единый набор передачи заказчику, описание по форме справочника, заказы платформе из 3 полей, скиллы и правила, семантика W1.</p>
+    </div>
+   </div>
+   <div class="fact col" style="justify-content:space-between">
+    <div>
+     <h5><span class="nm">2</span>Ритм и контроль качества (§6)</h5>
+     <p><b>Суперспринты:</b> 6 недель (3 спринта), церемонии ведёт продакт AI, демо раз в 2 недели и общее продуктовое демо. Еженедельное код-ревью лида AI и ML.</p>
+     <p style="margin-top:6px"><b>После релиза платформы:</b> первый спринт уходит на пересборку агентов. Тестирование идёт QA-скилами, датасетами и трассами в Langfuse.</p>
+    </div>
+   </div>
+   <div class="fact col" style="justify-content:space-between">
+    <div>
+     <h5><span class="nm">3</span>Каталог работающих агентов (§3)</h5>
+     <p><b>Учёт цели 30 агентов:</b> ведёт лид AI и ML, обновляется после каждого демо и релиза. 9 колонок: код AI-XX, назначение, заказчик, состояние, фаза Ф1–Ф5, evals, временные решения, ML-инженер, ссылка.</p>
+     <p style="margin-top:6px"><b>Описание агента (7 пунктов):</b> назначение, что использует из BP3, чего не хватает, временные решения и срок замены, контракт API, evals, ссылки.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4. Архитектура стыков -->
+<section class="slide" data-id="handoffs-arch" data-title="Архитектура стыков AI команды" data-short="Стыки">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Документ 06 · Раздел 4 · Карта стыков и контрактов</div>
+    <h2 class="ttl">Четыре стыка AI команды: границы ответственности и точки передачи</h2>
+   </div>
+   <button class="btn pri" data-go="ops-stand">Открыть интерактивный стенд стыков →</button>
+  </div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+    <svg class="dg" viewBox="2 6 898 728" role="img" aria-label="Карта стыков AI команды">
+     <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
+      <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker>
+     </defs>
+     <text class="cap" x="14" y="26">ВНЕШНИЕ КОНТУРЫ ЗАКАЗА</text>
+     <text class="cap" x="342" y="26">ПЛАТФОРМА AI-АГЕНТОВ</text>
+     <text class="cap" x="676" y="26">ЭКСПЛУАТАЦИЯ И КЛИЕНТЫ</text>
+
+     <!-- Top Left: R&D -->
+     <rect class="bx p" x="14" y="42" width="256" height="220" rx="10"/>
+     <text class="t1" x="28" y="70">4.1 · R&amp;D (Vibe Coding)</text>
+     <text class="t2" x="28" y="96">Проверяет гипотезу и делает</text>
+     <text class="t2" x="28" y="114">прототип, не пишет прод-агентов.</text>
+     <rect class="bx" x="28" y="130" width="228" height="52" rx="6"/>
+     <text class="t2" x="38" y="150" style="font-weight:600;fill:#343A7E">Приём прототипа (маршрут 2.6)</text>
+     <text class="t3" x="38" y="169">Пакет переноса (10 полей) + нарезка</text>
+     <rect class="bx" x="28" y="192" width="228" height="54" rx="6"/>
+     <text class="t2" x="38" y="212" style="font-weight:600;fill:#343A7E">Заказ без прототипа</text>
+     <text class="t3" x="38" y="231">Приоритет продакта AI → набор передачи</text>
+
+     <!-- Bottom Left: Base Platform -->
+     <rect class="bx m" x="14" y="476" width="256" height="240" rx="10"/>
+     <text class="t1" x="28" y="504">4.3 · Базовая платформа</text>
+     <text class="t2" x="28" y="530">Источник правды о проектных</text>
+     <text class="t2" x="28" y="548">данных BP3. Связь только по API.</text>
+     <rect class="bx" x="28" y="564" width="228" height="64" rx="6"/>
+     <text class="t2" x="38" y="584" style="font-weight:600;fill:#343A7E">ТЗ на изменения ядра</text>
+     <text class="t3" x="38" y="602">3 поля → TDR → суперспринт → Head PM</text>
+     <text class="t3" x="38" y="618">+ доведение готовых сервисов под ИИ</text>
+     <rect class="bx" x="28" y="638" width="228" height="62" rx="6"/>
+     <text class="t2" x="38" y="658" style="font-weight:600;fill:#343A7E">Релиз и семантика W1</text>
+     <text class="t3" x="38" y="676">1-й спринт: пересборка агентов</text>
+     <text class="t3" x="38" y="692">Проектные данные → коллекции W1</text>
+
+     <!-- Center: AI Team -->
+     <rect class="bx s" x="318" y="138" width="268" height="466" rx="12"/>
+     <text class="t1" x="334" y="170" style="font-size:16px">Платформа AI-агентов</text>
+     <text class="t2" x="334" y="192">AI команда BusinessPad</text>
+     <rect class="bx" x="334" y="210" width="236" height="72" rx="7"/>
+     <text class="t2" x="346" y="232" style="font-weight:600;fill:#050819">Dev-контур и архитектура</text>
+     <text class="t3" x="346" y="250">Агентная логика, TDR, контракты API,</text>
+     <text class="t3" x="346" y="266">переиспользуемые возможности</text>
+     <rect class="bx" x="334" y="294" width="236" height="72" rx="7"/>
+     <text class="t2" x="346" y="316" style="font-weight:600;fill:#050819">Семантический слой W1</text>
+     <text class="t3" x="346" y="334">Коллекции: код, контракты, тулы,</text>
+     <text class="t3" x="346" y="350">процессы, паттерны + граф + W2</text>
+     <rect class="bx" x="334" y="378" width="236" height="72" rx="7"/>
+     <text class="t2" x="346" y="400" style="font-weight:600;fill:#050819">Качество и Langfuse</text>
+     <text class="t3" x="346" y="418">Наборы оценок, датасеты, QA-скилы,</text>
+     <text class="t3" x="346" y="434">отчёт evals, код-ревью раз в неделю</text>
+     <rect class="bx" x="334" y="462" width="236" height="64" rx="7"/>
+     <text class="t2" x="346" y="484" style="font-weight:600;fill:#050819">Каталог и Досье релиза</text>
+     <text class="t3" x="346" y="502">Учёт цели 30 агентов, временные</text>
+     <text class="t3" x="346" y="518">решения, единый набор передачи</text>
+     <rect class="bx" x="334" y="538" width="236" height="50" rx="7"/>
+     <text class="t2" x="346" y="559" style="font-weight:600;fill:#FF5722">Governance AI-сервисов</text>
+     <text class="t3" x="346" y="576">Реестр, безопасность, библиотека скиллов</text>
+
+     <!-- Top Right: Product AI & CPO -->
+     <rect class="bx" x="634" y="42" width="254" height="220" rx="10"/>
+     <text class="t1" x="648" y="70">4.4 · Продакт AI и CPO</text>
+     <text class="t2" x="648" y="96">Контроль допуска к показу</text>
+     <text class="t2" x="648" y="114">и выхода на клиентов.</text>
+     <rect class="bx p" x="648" y="130" width="226" height="52" rx="6"/>
+     <text class="t2" x="658" y="150" style="font-weight:600;fill:#343A7E">Продакт AI</text>
+     <text class="t3" x="658" y="169">Передача R&amp;D / Enablement и демо</text>
+     <rect class="bx s" x="648" y="192" width="226" height="54" rx="6"/>
+     <text class="t2" x="658" y="212" style="font-weight:600;fill:#FF5722">CPO</text>
+     <text class="t3" x="658" y="231">Решение о выходе к клиентам (пилот)</text>
+
+     <!-- Bottom Right: Enablement -->
+     <rect class="bx ok" x="634" y="476" width="254" height="240" rx="10"/>
+     <text class="t1" x="648" y="504">4.2 · Enablement</text>
+     <text class="t2" x="648" y="530">Внедрение у клиентов и пилоты</text>
+     <text class="t2" x="648" y="548">по оферте. Владелец фабрики пресетов.</text>
+     <rect class="bx" x="648" y="564" width="226" height="64" rx="6"/>
+     <text class="t2" x="658" y="584" style="font-weight:600;fill:#599C16">Интеграция АВК и стенд</text>
+     <text class="t3" x="658" y="602">Список передачи (Q4) → приёмка (Q1)</text>
+     <text class="t3" x="658" y="618">Архитектура интеграции у AI команды</text>
+     <rect class="bx" x="648" y="638" width="226" height="62" rx="6"/>
+     <text class="t2" x="658" y="658" style="font-weight:600;fill:#599C16">Поставка агентов</text>
+     <text class="t3" x="658" y="676">Выписка, тендеры, настройщик + фабрика</text>
+     <text class="t3" x="658" y="692">Запросы клиента → заказ в AI команду</text>
+
+     <!-- Arrows -->
+     <path class="ln s" d="M270 154 H316" marker-end="url(#ahs)"/>
+     <path class="ln" d="M316 218 H272" marker-end="url(#ah)"/>
+     <path class="ln s" d="M318 552 H272" marker-end="url(#ahs)"/>
+     <path class="ln" d="M270 612 H316" marker-end="url(#ah)"/>
+     <path class="ln s" d="M586 190 H632" marker-end="url(#ahs)"/>
+     <path class="ln" d="M760 262 V474" marker-end="url(#ah)"/>
+     <path class="ln s" d="M586 552 H632" marker-end="url(#ahs)"/>
+     <path class="ln d" d="M634 612 H588" marker-end="url(#ah)"/>
+    </svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>R&amp;D: прототипы по пакету переноса</h5><p>R&amp;D делает прототипы, но не пишет рабочих агентов. Приём идёт с пакетом переноса из 10 полей и сессией нарезки; готовый агент возвращается заказчику единым набором передачи из 7 пунктов.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>Enablement: интеграция АВК и пилоты</h5><p>Клиентская интеграция АВК, доступы и стенд передаются Enablement по списку передачи (декабрь) с приёмкой в Q1 2027. AI команда поставляет агентов, а запросы клиента приходят заказом Enablement.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Базовая платформа: контракт API и ТЗ</h5><p>AI-сервисы не встраиваются в монолит. Новые возможности заказываются через ТЗ из 3 полей, TDR и Head PM. Отдельная часть ТЗ задаёт порядок доведения уже готовых сервисов платформы под агентов.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>Продакт AI и CPO: двухступенчатый допуск</h5><p>Цепочка фиксирована: Dev-контур → внутреннее ревью и evals → рекомендация лида AI и ML → решение продакта AI о передаче и демо → решение CPO о выходе агента к клиентам на пилот.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- 5. Стенд 1: Модель работы и стыки (док. 06) -->
+<section class="slide" data-id="ops-stand" data-title="Стенд: Стыки, артефакты и шаблоны (док. 06)" data-short="Стенд: Стыки" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Интерактивный стенд 1 · по документу 06 «Как работает AI команда»</div>
+    <h2 class="ttl">Трекер прохождения агента: стыки, решения и чек-лист шаблонов передачи</h2>
+   </div>
+   <span class="sm mut">Выберите контур, кликайте по этапам цепочки и отмечайте поля артефакта</span>
+  </div>
+  <div class="stand" id="opsStand"></div>
+ </div>
+</section>
+
+<!-- 6. Фаза Старт: 13 шагов (док. 05) -->
+<section class="slide" data-id="start-plan" data-title="Фаза Старт: 13 задач подготовки" data-short="Фаза Старт">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Документ 05 · Раздел 1 · Этап 0 «Старт» (декабрь 2026)</div>
+    <h2 class="ttl">13 подготовительных задач: от каталога 30 агентов до скиллов ИИ в работе</h2>
+   </div>
+   <div class="row" id="startFilters" style="flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div class="start-wrap">
+   <div class="start-list" id="startList"></div>
+   <div class="start-detail">
+    <div class="paper bd col" id="startDetail" style="gap:10px;flex:1;min-height:0;overflow-y:auto"></div>
+    <div class="note">
+     <div><b>Контрольные даты внутри этапа Старт (декабрь 2026):</b><br/>
+     <b>18.12:</b> оценка объёма агента выписки, выкат субагентов настройщика на стенд, демо договорного агента.<br/>
+     <b>23.12:</b> связка настройщика с фабрикой пресетов, тестовый набор генерации КП (CPQ).</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7. Стенд 2: Переход и 10 агентов (док. 05 + 06) -->
+<section class="slide" data-id="roadmap-stand" data-title="Стенд: Фазы Перехода и 10 агентов (док. 05)" data-short="Стенд: Переход" data-stand="1">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Интерактивный стенд 2 · по документам 05 и 06</div>
+    <h2 class="ttl">Раскладка 10 объектов по фазам Ф1–Ф5 и дорожная карта «Этапы 0–3»</h2>
+   </div>
+   <div class="seg" id="rmModeSeg">
+    <button class="on" data-rmmode="agents">Раскладка 10 объектов (док. 05)</button>
+    <button data-rmmode="stages">Этапы 0–3 и чек-лист готовности (док. 06)</button>
+   </div>
+  </div>
+  <div class="stand" id="roadmapStand"></div>
+ </div>
+</section>
+
+<!-- 8. Развилки, отличия от v2.11 и закрытие рисков -->
+<section class="slide" data-id="decisions-arch" data-title="Развилки, отличия от v2.11 и решения" data-short="Развилки">
+ <div class="sl-in">
+  <div class="cta-row">
+   <div>
+    <div class="kicker">Документ 06 · Разделы 4.3, 7, 8.2–8.3 · Документ 05 · Пункт 1.12</div>
+    <h2 class="ttl">Ключевые развилки перехода: W1, CPQ, монолит и закрытие пункта 7.2</h2>
+   </div>
+   <span class="chip special">3 вопроса на рассмотрение Кириллу Юрьевичу</span>
+  </div>
+  <div class="arch-wrap">
+   <div class="svgbox">
+    <svg class="dg" viewBox="2 6 898 728" role="img" aria-label="Схема ключевых развилок и решений ToBe">
+     <defs>
+      <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5D6198"/></marker>
+      <marker id="ads" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF5722"/></marker>
+     </defs>
+     <!-- Row 1: W1 Semantic Layer -->
+     <text class="cap" x="14" y="26">1 · СЕМАНТИЧЕСКИЙ СЛОЙ W1 (ВОПРОС В189)</text>
+     <rect class="bx m" x="14" y="38" width="246" height="136" rx="8"/>
+     <text class="t1" x="28" y="66">Базовая платформа</text>
+     <text class="t2" x="28" y="90">Источник правды о проектных</text>
+     <text class="t2" x="28" y="108">данных BP3 и релизах ядра.</text>
+     <text class="t3" x="28" y="136">v2.11: хранение на БП,</text>
+     <text class="t3" x="28" y="153">владелец открыт (В189)</text>
+
+     <rect class="bx p" x="304" y="38" width="302" height="136" rx="8"/>
+     <text class="t1" x="318" y="66">Сервис W1 (AI команда)</text>
+     <text class="t2" x="318" y="90">Коллекции по типам данных:</text>
+     <text class="t2" x="318" y="108">код, контракты, тулы, семантика</text>
+     <text class="t2" x="318" y="126">платформы, процессов, паттерны.</text>
+     <text class="t3" x="318" y="153">Граф сущностей + обновление после релизов</text>
+
+     <rect class="bx ok" x="650" y="38" width="238" height="136" rx="8"/>
+     <text class="t1" x="664" y="66">Потребители W1 + W2</text>
+     <text class="t2" x="664" y="90">Агенты и Фабрика пресетов</text>
+     <text class="t2" x="664" y="108">получают семантику из W1.</text>
+     <text class="t3" x="664" y="136">W2 стенда как дополнение</text>
+     <text class="t3" x="664" y="153">с проверкой прав пользователя</text>
+
+     <path class="ln" d="M260 106 H302" marker-end="url(#ad)"/>
+     <path class="ln s" d="M606 106 H648" marker-end="url(#ads)"/>
+
+     <!-- Row 2: CPQ as Preset -->
+     <text class="cap" x="14" y="210">2 · CPQ КАК ПРЕСЕТ (ВОПРОС В17)</text>
+     <rect class="bx g" x="14" y="222" width="246" height="128" rx="8"/>
+     <text class="t1" x="28" y="250">Текущий CPQ</text>
+     <text class="t2" x="28" y="274">В текущем виде никуда</text>
+     <text class="t2" x="28" y="292">не передаётся (Enablement</text>
+     <text class="t2" x="28" y="310">не забирает старую версию).</text>
+     <text class="t3" x="28" y="335">Отдельная передача не нужна</text>
+
+     <rect class="bx s" x="304" y="222" width="302" height="128" rx="8"/>
+     <text class="t1" x="318" y="250">Пересборка в пресет BP3</text>
+     <text class="t2" x="318" y="274">Процессы, справочники и настройки</text>
+     <text class="t2" x="318" y="292">описываются в составе пресета.</text>
+     <text class="t3" x="318" y="318">Тестовый набор генерации КП к 23.12</text>
+     <text class="t3" x="318" y="335">Продолжение на этапах 1 и 2</text>
+
+     <rect class="bx p" x="650" y="222" width="238" height="128" rx="8"/>
+     <text class="t1" x="664" y="250">Пресет CPQ в каталоге</text>
+     <text class="t2" x="664" y="274">Описание по единой форме:</text>
+     <text class="t2" x="664" y="292">что из BP3, чего не хватает,</text>
+     <text class="t2" x="664" y="310">временные решения.</text>
+     <text class="t3" x="664" y="335">Продакт AI + лид AI и ML</text>
+
+     <path class="ln s" d="M260 286 H302" marker-end="url(#ads)"/>
+     <path class="ln" d="M606 286 H648" marker-end="url(#ad)"/>
+
+     <!-- Row 3: Monolith & Tracker -->
+     <text class="cap" x="14" y="386">3 · ЗАДАЧИ В МОНОЛИТЕ И ТАБЛИЦА СПРИНТА → ТРЕКЕР BP</text>
+     <rect class="bx" x="14" y="398" width="414" height="132" rx="8"/>
+     <text class="t1" x="28" y="426">Задачи AI команды в монолите (п. 1.12)</text>
+     <text class="t2" x="28" y="452">Три конкретных компонента: файловый индексатор,</text>
+     <text class="t2" x="28" y="470">Вики, видеотрекер. Для каждого фиксируются:</text>
+     <text class="t2" x="28" y="488">исполнитель, владелец и порядок передачи результата.</text>
+     <text class="t3" x="28" y="514">Отвечают: продакт AI + лид AI и ML → запись в таблице спринта</text>
+
+     <rect class="bx p" x="456" y="398" width="432" height="132" rx="8"/>
+     <text class="t1" x="470" y="426">Инструмент учёта: от таблицы к трекеру BP</text>
+     <text class="t2" x="470" y="452">Этапы 0 и 1: таблица спринта AI команды (7 колонок:</text>
+     <text class="t2" x="470" y="470">задача, агент, стык, владелец, срок, статус, связь с заказом).</text>
+     <text class="t2" x="470" y="488">Как только доступен трекер BP: перенос и выключение таблицы.</text>
+     <text class="t3" x="470" y="514">Принцип 7.1: переходим, когда инструмент удобнее таблицы (Q1–Q2 2027)</text>
+
+     <!-- Row 4: Closing 7.2 -->
+     <text class="cap" x="14" y="566">4 · ЗАКРЫТИЕ ПУНКТА 7.2 «ПЕРЕХОД ПЛАТФОРМЫ AI-АГЕНТОВ К ПОСТАВКЕ РЕЛИЗАМИ»</text>
+     <rect class="bx p" x="14" y="578" width="204" height="136" rx="8"/>
+     <text class="t1" x="28" y="604">Этап 0 · Старт</text>
+     <text class="t2" x="28" y="626">Декабрь 2026</text>
+     <text class="t3" x="28" y="652">Артефакты стыков,</text>
+     <text class="t3" x="28" y="669">каталог 30, evals,</text>
+     <text class="t3" x="28" y="686">шаблоны и Досье</text>
+
+     <rect class="bx s" x="240" y="578" width="204" height="136" rx="8"/>
+     <text class="t1" x="254" y="604">Этап 1 · Переход</text>
+     <text class="t2" x="254" y="626">Q1 2027</text>
+     <text class="t3" x="254" y="652">Передача АВК и стенда,</text>
+     <text class="t3" x="254" y="669">приём R&amp;D по шаблону,</text>
+     <text class="t3" x="254" y="686">ТЗ из 3 полей, пилоты</text>
+
+     <rect class="bx m" x="466" y="578" width="204" height="136" rx="8"/>
+     <text class="t1" x="480" y="604">Этап 2 · Governance</text>
+     <text class="t2" x="480" y="626">Q2 2027</text>
+     <text class="t3" x="480" y="652">Переход в трекер BP,</text>
+     <text class="t3" x="480" y="669">реестр AI-сервисов,</text>
+     <text class="t3" x="480" y="686">безопасность, скиллы</text>
+
+     <rect class="bx ok" x="692" y="578" width="196" height="136" rx="8"/>
+     <text class="t1" x="706" y="604">Этап 3 · Норма</text>
+     <text class="t2" x="706" y="626">Далее</text>
+     <text class="t3" x="706" y="652">Перевод агентов в норму,</text>
+     <text class="t3" x="706" y="669">пересборка после релизов,</text>
+     <text class="t3" x="706" y="686">удаление временных реш.</text>
+
+     <path class="ln" d="M218 646 H238" marker-end="url(#ad)"/>
+     <path class="ln" d="M444 646 H464" marker-end="url(#ad)"/>
+     <path class="ln" d="M670 646 H690" marker-end="url(#ad)"/>
+    </svg>
+   </div>
+   <div class="facts">
+    <div class="fact"><h5><span class="nm">1</span>Семантический слой W1 (вопрос В189)</h5><p>В версии 2.11 хранение отнесено к базовой платформе, а владелец не определён. Слой уже реализован сервисом W1 в AI команде: базовая платформа остаётся источником проектных данных, а W1 даёт агентам и фабрике пресетов граф и коллекции.</p></div>
+    <div class="fact"><h5><span class="nm">2</span>CPQ пересобирается как пресет (вопрос В17)</h5><p>Отдельная передача старого CPQ из AI команды в Enablement не требуется. Функции CPQ переводятся в пресет с описанием по общей форме, а тестовый набор генерации КП готовится к 23.12.</p></div>
+    <div class="fact"><h5><span class="nm">3</span>Закрытие пункта 7.2 планом 0–3</h5><p>В документе 2.11 пункт 7.2 «Переход платформы AI-агентов к поставке релизами» имеет статус «Требует решения». Предложенный план этапов 0–3 с 4 процедурами стыков закрывает его с ответственными и критериями завершения.</p></div>
+    <div class="fact"><h5><span class="nm">4</span>На рассмотрение Кириллу Юрьевичу</h5><p>На утверждение выносятся ровно три пункта из раздела 8.3: 1) семантический слой W1 вместе с вопросом В189; 2) процедуры стыков с R&amp;D, Enablement и базовой платформой; 3) план AI команды по этапам 0–3 как ответ на пункт 7.2.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9. Итог -->
+<section class="slide" data-id="final" data-title="Итог: Запуск фазы Старт" data-short="Итог">
+ <div class="sl-in" style="justify-content:center">
+  <div>
+   <div class="kicker">Итог · Переход AI команды BusinessPad на целевую модель ToBe</div>
+   <h2 class="ttl">Единая система работы AI команды и план старта в декабре 2026</h2>
+  </div>
+  <div class="grid5">
+   <div class="arg"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></div><h5>Две платформы по API</h5><p>AI-сервисы изолированы за контрактом API и не встраиваются в монолит; пересборка после релиза ядра идёт в первый спринт.</p></div>
+   <div class="arg"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13z"/></svg></div><h5>Чёткие стыки команд</h5><p>R&amp;D приносит прототипы с пакетом переноса, Enablement забирает интеграцию АВК и пилоты, AI команда поставляет агентов.</p></div>
+   <div class="arg"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div><h5>Качество до показа</h5><p>QA-скилы, датасеты, отчёт evals в Langfuse и единый набор передачи (7 пунктов) закрывают допуск к демо и решению CPO.</p></div>
+   <div class="arg"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h5>Путь к 30 агентам</h5><p>Каталог работающих агентов и раскладка 10 объектов по фазам Ф1–Ф5 и трём очередям передачи делают прогресс измеримым.</p></div>
+   <div class="arg"><div class="ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5z"/></svg></div><h5>Закрытые развилки</h5><p>W1 (В189), CPQ как пресет (В17), судьба задач монолита и поэтапный план 0–3 (п. 7.2) снимают неопределённость перехода.</p></div>
+  </div>
+  <div class="grid2">
+   <div class="paper bd">
+    <div class="b6" style="margin-bottom:8px;font-size:14.5px;color:var(--p)">Ближайшие шаги: что запускаем на фазе «Старт» (декабрь 2026)</div>
+    <ul class="dots" style="font-size:12.8px;color:var(--g8)">
+     <li><b>18.12:</b> оценка объёма MVP выписки (AI-18), выкат субагентов настройщика (AI-02) на стенд после ревью, демо договорного агента (AI-06).</li>
+     <li><b>23.12:</b> связка ИИ Настройщика с Фабрикой пресетов (API + тесты связки) и тестовый набор генерации КП для пресета CPQ.</li>
+     <li><b>Согласования Старта:</b> список 30 агентов (продакт AI, R&amp;D, Enablement, CPO), утверждение шаблона поставки и двухчастного ТЗ на Базовую платформу.</li>
+     <li><b>Границы и инструменты:</b> решения по задачам монолита (индексатор, Вики, видеотрекер), перечень AI-скиллов по ролям и вынос 3 вопросов Кириллу Юрьевичу.</li>
+    </ul>
+   </div>
+   <div class="paper bd" style="background:linear-gradient(180deg,#fff,var(--v2));display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+     <div class="b6" style="margin-bottom:8px;font-size:14.5px;color:var(--p)">Позиция в одном абзаце</div>
+     <p style="margin:0;font-size:13.6px;line-height:1.48;color:var(--t)">AI команда переходит на модель ToBe как самостоятельная платформа AI-агентов BP, работающая с базовой платформой по контрактам API и с командами R&amp;D и Enablement по прозрачным шаблонам передачи. Подготовка этапа «Старт» в декабре 2026 (каталог 30 агентов, evals в Langfuse, двухчастное ТЗ платформе и раскладка 10 текущих объектов по фазам Ф1–Ф5) позволяет без остановки поставок перейти к целевому ритму в первом и втором кварталах 2027 года.</p>
+    </div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">
+     <button class="btn pri" data-go="e2e">Сквозной цикл</button>
+     <button class="btn out" data-go="ops-stand">Стенд: Стыки и шаблоны</button>
+     <button class="btn out" data-go="roadmap-stand">Стенд: Переход и 10 агентов</button>
+    </div>
+   </div>
+  </div>
+  <div class="sm mut">Источники: «05_Предложения по фазам Старт и Переход AI команды.md» и «06_Как работает AI команда.md» (папка 2026.12.15_Переход_на_ToBe), состояние артефактов на 17.12.2026.</div>
+ </div>
+</section>
+
+</main>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={
+  flow:'<path fill="currentColor" d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>',
+  check:'<path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+  doc:'<path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/>',
+  layers:'<path fill="currentColor" d="M12 2 2 7l10 5 10-5-10-5zm0 12.2L4.2 10 2 11.1 12 16l10-4.9-2.2-1.1L12 14.2zm0 4L4.2 14 2 15.1 12 20l10-4.9-2.2-1.1L12 18.2z"/>',
+  users:'<path fill="currentColor" d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0h-1c1.2.8 2 2 2 3.5V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/>',
+  shield:'<path fill="currentColor" d="M12 2 4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5z"/>',
+  flag:'<path fill="currentColor" d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+function standToast(stand,msg){
+  let t=stand.querySelector('.toast');
+  if(!t){t=document.createElement('div');t.className='toast';stand.appendChild(t)}
+  t.innerHTML=ic('check',15)+'<span>'+esc(msg)+'</span>';
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h=setTimeout(()=>t.classList.remove('on'),2600);
+}
+
+/* ================= deck navigation ================= */
+const slides=$$('.slide'); let cur=0;
+const nav=$('#nav');
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className=s.dataset.stand?'is-stand':'';
+  b.innerHTML=`<span class="n">${i+1}</span><span class="lbl">${esc(s.dataset.short)}</span>`;
+  b.title=s.dataset.title;
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+function go(i){
+  if(typeof i==='string'){
+    const k=slides.findIndex(s=>s.dataset.id===i);
+    if(k<0){console.error('unknown slide '+i);return}
+    i=k;
+  }
+  i=Math.max(0,Math.min(slides.length-1,i)); cur=i;
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  $$('#nav button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  $('#counter').textContent=(i+1)+' / '+slides.length;
+  $('#prog').style.width=((i+1)/slides.length*100)+'%';
+  $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
+  if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  slides[i].scrollTop=0;
+  document.dispatchEvent(new CustomEvent('slide',{detail:i}));
+}
+$('#prev').onclick=()=>go(cur-1);
+$('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){const v=g.dataset.go; go(/^\d+$/.test(v)?+v:v)}
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home'){go(0)}
+  else if(e.key==='End'){go(slides.length-1)}
+});
+
+/* ================= Slide 2: E2E player ================= */
+const E2E_STEPS=[
+  {
+    title:'Шаг 1 · Заказ или прототип из R&D',
+    desc:'R&D работает как команда Vibe Coding: проверяет гипотезу и делает прототип. Прототип приходит по маршруту 2.6 с пакетом переноса (10 полей), затем идёт совместная сессия нарезки. Возможен также прямой заказ R&D или Enablement без прототипа.',
+    owner:'Лид AI и ML (шаблон и нарезка); продакт R&D и продакт AI (решение о приёме)',
+    art:'Пакет переноса (10 полей) и итоги сессии нарезки',
+    conns:['c12']
+  },
+  {
+    title:'Шаг 2 · Разработка в Dev-контуре AI команды',
+    desc:'AI команда проектирует архитектуру агента и его интеграции за контрактом API, ведёт аналитический пакет и TDR. ML-инженеры реализуют агентную логику и используют семантический слой W1. Лид AI и ML проводит внутреннее ревью и еженедельное код-ревью.',
+    owner:'Лид AI и ML (архитектура и ревью), ML-инженеры, аналитика',
+    art:'Аналитический пакет, TDR агента, работающий агент в Dev-контуре',
+    conns:['c12','c24']
+  },
+  {
+    title:'Шаг 3 · Заказ Базовой платформе (BP3)',
+    desc:'AI-сервисы не встраиваются в монолит. Нужные изменения ядра уходят заказом базовой платформе: ТЗ из трёх полей (зачем нужно, скольким агентам нужно, на каком временном решении живём) + порядок доведения уже готовых сервисов платформы под агентов.',
+    owner:'Лид AI и ML (ТЗ и TDR), Head PM (очерёдность на планировании суперспринта)',
+    art:'Двухчастное ТЗ для базовой платформы; пересборка агентов в 1-й спринт после релиза',
+    conns:['c23','c32']
+  },
+  {
+    title:'Шаг 4 · Набор оценок и отчёт Evals в Langfuse',
+    desc:'QA вместе с аналитиком составляет набор оценок (типовые и граничные сценарии, ожидаемый результат, порог качества) и собирает датасет. Прогоны идут QA-скилами с трассировкой в Langfuse, после чего QA выпускает отчёт evals.',
+    owner:'Инженер качества (QA); рекомендацию по допуску даёт лид AI и ML',
+    art:'Набор оценок (5 полей) и отчёт evals в Langfuse (8 полей)',
+    conns:['c24','c45']
+  },
+  {
+    title:'Шаг 5 · Единый набор передачи заказчику',
+    desc:'Готовый к показу агент упаковывается в единый набор передачи: описание агента, отчёт evals, ссылки на стенд, репозиторий и аналитический пакет, инструкция запуска и список ограничений. После показа обновляется каталог работающих агентов.',
+    owner:'Лид AI и ML (содержание набора), продакт AI (проверка и решение о передаче)',
+    art:'Единый набор передачи заказчику (7 пунктов) и запись в каталоге агентов',
+    conns:['c45','c56']
+  },
+  {
+    title:'Шаг 6 · Демонстрации и решение CPO',
+    desc:'AI команда показывает результаты из Dev-контура на демо раз в две недели и на общем продуктовом демо. После прохождения набора оценок продакт AI даёт вход CPO, а CPO принимает решение о выходе агента к клиентам.',
+    owner:'Продакт AI (демо и вход), CPO (решение о выходе к клиентам)',
+    art:'Протокол демо, отчёт evals и решение CPO о запуске пилота',
+    conns:['c56','c67']
+  },
+  {
+    title:'Шаг 7 · Enablement, клиентская интеграция и пилот',
+    desc:'Enablement забирает клиентскую интеграцию АВК, доступы и стенд по списку передачи (декабрь) с приёмкой в Q1 2027 и ведёт пилот по оферте. AI команда остаётся поставщиком агентов; запросы клиента на изменения приходят заказом Enablement.',
+    owner:'Продакт AI (передача), продакт Enablement (приёмка и пилот)',
+    art:'Список передачи интеграции, акт приёмки Enablement, итоги пилота',
+    conns:['c67','c78']
+  },
+  {
+    title:'Шаг 8 · Перевод в норму, Governance и пересборка',
+    desc:'После пилота принимается отдельное решение о переводе агента в норму (изолированный сервис по API или возможности базовой платформы). На этапе 2 вводятся трекер BP, реестр AI-сервисов, политика безопасности и библиотека скиллов; временные решения удаляются.',
+    owner:'Лид AI и ML (норма и пересборка), техлид AI-контура (governance и скиллы)',
+    art:'Реестр AI-сервисов, отчёт о пересборке, список закрытых временных решений',
+    conns:['c78','c82']
+  }
+];
+let e2eIdx=0, e2eTimer=null;
+function showE2E(idx){
+  e2eIdx=idx;
+  const st=E2E_STEPS[idx];
+  $$('.e2e-svg .nd').forEach((g,k)=>g.classList.toggle('lit',k===idx));
+  $$('.e2e-svg path.ln').forEach(p=>p.classList.toggle('fl',st.conns.includes(p.id)));
+  $('#e2eBadge').textContent=`Шаг ${idx+1} из ${E2E_STEPS.length}`;
+  $('#e2eTitle').textContent=st.title;
+  $('#e2eDesc').textContent=st.desc;
+  $('#e2eOwner').textContent=st.owner;
+  $('#e2eArt').textContent=st.art;
+}
+$$('.e2e-svg .nd').forEach(g=>{
+  g.onclick=()=>{ stopE2E(); showE2E(+g.dataset.step); };
+});
+function stopE2E(){
+  if(e2eTimer){clearInterval(e2eTimer);e2eTimer=null; $('#e2ePlay').textContent='▶ Проиграть путь (8 шагов)';}
+}
+$('#e2ePlay').onclick=()=>{
+  if(e2eTimer){stopE2E();return}
+  $('#e2ePlay').textContent='⏸ Пауза';
+  let k=e2eIdx;
+  showE2E(k);
+  e2eTimer=setInterval(()=>{
+    k=(k+1)%E2E_STEPS.length;
+    showE2E(k);
+    if(k===E2E_STEPS.length-1) stopE2E();
+  },2400);
+};
+$('#e2eReset').onclick=()=>{ stopE2E(); showE2E(0); };
+showE2E(0);
+</script>
+<script>
+"use strict";
+/* ================= STAND 1: Ops Tracker (doc 06) ================= */
+const OPS_FLOWS=[
+  {
+    id:'rnd-in', label:'R&D → AI: Приём прототипа', crumb:'Стык 4.1 · Приём прототипа из R&D (маршрут 2.6)',
+    summary:'R&D (Vibe Coding) проверяет гипотезу и собирает прототип; AI команда забирает его по пакету переноса и сессии нарезки в Dev-контур.',
+    steps:[
+      {t:'Прототип в R&D', r:'Автор в R&D', d:'Проверка гипотезы и рабочий показ прототипа на стенде R&D.'},
+      {t:'Пакет переноса по шаблону', r:'R&D + аналитик AI', d:'Заполнение 10 обязательных полей: задача, сценарии, контракты API, зависимости BP3, ограничения, предложение нарезки.'},
+      {t:'Проверка по контрольному перечню', r:'Лид AI и ML', d:'Проверка полноты пакета переноса до назначения сессии нарезки; замечания возвращаются R&D.'},
+      {t:'Совместная сессия нарезки', r:'Лид AI и ML + R&D', d:'Фиксация инкрементов, ответственных, оценки и открытых вопросов.'},
+      {t:'Решение о приёме и Dev-контур', r:'Продакт R&D + Продакт AI', d:'Согласование приёма, перевод агента в Dev-контур AI команды.'}
+    ],
+    artTitle:'Шаблон пакета переноса прототипа (10 полей, §4.1)',
+    artNote:'Срок: шаблон готов на этапе 0 (декабрь 2026), приём прототипов по шаблону на этапе 1.',
+    fields:[
+      '1. Название прототипа и автор в R&D',
+      '2. Задача и гипотеза, которую проверял прототип',
+      '3. Демо и ссылка на стенд',
+      '4. Описание задачи и сценарии',
+      '5. Контракты API и форматы данных',
+      '6. Зависимости от BP3 и других сервисов',
+      '7. Архитектурные решения',
+      '8. Известные ограничения и временные решения',
+      '9. Итоги показов',
+      '10. Предложение нарезки на инкременты'
+    ]
+  },
+  {
+    id:'handoff-out', label:'AI → Заказчик: Набор передачи', crumb:'Стык 4.1 · Единый набор передачи результата заказчику',
+    summary:'Один и тот же утверждённый шаблон поставки агента в R&D и Enablement: описание, evals в Langfuse и рабочие ссылки.',
+    steps:[
+      {t:'Агент готов к показу в Dev-контуре', r:'ML-инженер агента', d:'Агентная логика реализована, собраны ссылки на стенд, репозиторий и аналитический пакет.'},
+      {t:'Описание агента и отчёт evals', r:'Лид AI и ML + QA', d:'Подготовка описания по форме справочника и отчёта прогонов evals в Langfuse.'},
+      {t:'Проверка набора передачи', r:'Продакт AI', d:'Проверка полноты всех 7 пунктов набора перед принятием решения о передаче.'},
+      {t:'Решение о передаче и поставка', r:'Продакт AI', d:'Передача единого набора заказчику (R&D или Enablement) и обновление каталога агентов.'},
+      {t:'Обратная связь заказчика', r:'Заказчик → AI команда', d:'Заказчик принимает набор, замечания фиксируются в задачах AI команды (таблица спринта / трекер BP).'}
+    ],
+    artTitle:'Единый набор передачи заказчику (7 пунктов, §4.1)',
+    artNote:'Применяется уже на этапе 0 к агентам суперспринта: выписка, тендеры, настройщик, помощник по Вики, договор.',
+    fields:[
+      '1. Описание агента: назначение, сценарии, что из BP3, ограничения, временные решения',
+      '2. Отчёт evals: набор оценок, датасеты, результаты прогонов в Langfuse, порог качества',
+      '3. Ссылка на стенд, где работает агент',
+      '4. Ссылка на репозиторий и версию',
+      '5. Ссылка на аналитический пакет',
+      '6. Инструкция запуска и проверки',
+      '7. Открытые вопросы и известные ограничения'
+    ]
+  },
+  {
+    id:'platform-tz', label:'AI → Платформа: ТЗ и релиз', crumb:'Стык 4.3 · Базовая платформа (BP3) и семантический слой W1',
+    summary:'AI-сервис изолирован за API и не встраивается в монолит. ТЗ для платформы состоит из двух частей: новая возможность (3 поля) и доведение готового сервиса.',
+    steps:[
+      {t:'Сбор потребности агентов', r:'Лид AI и ML', d:'Фиксация нехватки возможностей ядра BP3 или неготовности реализованного сервиса к вызову агентами.'},
+      {t:'ТЗ из двух частей', r:'Лид AI и ML', d:'Часть 1: заказ новой возможности из 3 полей. Часть 2: порядок доведения уже реализованного сервиса платформы.'},
+      {t:'Обсуждение на TDR', r:'Лид AI и ML + Платформа', d:'Согласование контракта API, сроков и временного решения до релиза.'},
+      {t:'Планирование суперспринта', r:'Head PM', d:'Согласование очерёдности выполнения заказов базовой платформе.'},
+      {t:'Релиз и пересборка агентов', r:'Платформа → AI команда', d:'Первый спринт после релиза платформы уходит на пересборку агентов, обновление W1 и удаление временных решений.'}
+    ],
+    artTitle:'Структура ТЗ на Базовую платформу (док. 05 п.1.11 + док. 06 §4.3)',
+    artNote:'После релиза базовой платформы формируется отчёт о пересборке и обновляются коллекции семантического слоя W1.',
+    fields:[
+      'Поле 1 (новая возможность): зачем нужно бизнесу и агенту',
+      'Поле 2 (новая возможность): скольким агентам нужна возможность',
+      'Поле 3 (новая возможность): на каком временном решении живём сейчас и когда его удалим',
+      'Часть 2 (готовый сервис): какой реализованный сервис BP3 нужно довести до использования агентами',
+      'Контракт API и формат данных на стыке платформ (TDR)',
+      'Влияние на семантический слой W1 (обновление коллекций и графа после релиза)'
+    ]
+  },
+  {
+    id:'enablement', label:'AI → Enablement: АВК и пилот', crumb:'Стык 4.2 · Enablement, интеграция АВК и выход на пилот',
+    summary:'Enablement забирает клиентскую интеграцию АВК и стенд; AI команда остаётся поставщиком агентов и сохраняет архитектуру интеграции в платформу.',
+    steps:[
+      {t:'Список передаваемой интеграции', r:'Лид AI и ML', d:'Опись клиентской интеграции АВК, доступов, учётных данных, стенда и инструкций эксплуатации (этап 0, декабрь).'},
+      {t:'Согласование и приёмка', r:'Продакт AI + Продакт Enablement', d:'Согласование сроков, передача интеграции и стенда, подписание акта приёмки в Q1 2027.'},
+      {t:'Демо и прохождение evals', r:'Продакт AI + QA', d:'Показ агентов выписки и тендеров из Dev-контура, подтверждение порога качества в Langfuse.'},
+      {t:'Решение о выходе к клиентам', r:'CPO', d:'Вход даёт продакт AI; CPO принимает решение о запуске пилота по оферте у клиента АВК.'},
+      {t:'Пилот и обратный заказ', r:'Enablement → AI команда', d:'Запросы клиента на доработку приходят заказом Enablement; итоги пилота возвращаются в AI команду.'}
+    ],
+    artTitle:'Список передачи клиентской интеграции АВК и стенда (7 полей, §4.2)',
+    artNote:'Срок: список и график в декабре 2026 (этап 0), передача и акт приёмки в Q1 2027 (этап 1).',
+    fields:[
+      '1. Объект передачи (интеграция, стенд, сервис)',
+      '2. Где находится (среда, репозиторий, контур)',
+      '3. Текущий владелец в AI команде',
+      '4. Учётные данные и доступы',
+      '5. Инструкция эксплуатации и развёртывания',
+      '6. Принимающий со стороны Enablement',
+      '7. Дата передачи и акт приёмки Enablement'
+    ]
+  },
+  {
+    id:'qa-evals', label:'QA и Langfuse: Evals', crumb:'Ритм §6.4 · Наборы оценок и отчёты evals в Langfuse',
+    summary:'Тестирование агентов идёт QA-скилами и датасетами с трассировкой в Langfuse. Отчёт evals обязателен для допуска к демонстрации и пилоту.',
+    steps:[
+      {t:'Сценарии и набор оценок', r:'QA + аналитик', d:'Типовые и граничные сценарии, входные данные, ожидаемый результат и порог качества.'},
+      {t:'Сборка датасета', r:'QA', d:'Подготовка датасетов сценариев (ИИ Импорт, субагенты настройщика, генерация КП к 23.12).'},
+      {t:'Прогон QA-скилами в Langfuse', r:'QA', d:'Автоматизированные прогоны с записью полной трассировки, стоимости и времени ответа в Langfuse.'},
+      {t:'Выпуск отчёта evals', r:'QA', d:'Доля пройденных сценариев, ошибки по сценариям, ссылки на трассы и вывод о допуске.'},
+      {t:'Рекомендация и допуск к демо', r:'Лид AI и ML → Продакт AI', d:'Лид AI и ML даёт рекомендацию по качеству, продакт AI решает о демонстрации.'}
+    ],
+    artTitle:'Состав отчёта evals в Langfuse (8 полей, §6.4)',
+    artNote:'На этапе 1 наборы оценок и отчёты evals обязательны для всех бета-агентов до выхода в пилот.',
+    fields:[
+      '1. Версия агента',
+      '2. Дата прогона',
+      '3. Использованный датасет сценариев',
+      '4. Доля пройденных сценариев относительно порога качества',
+      '5. Разбор ошибок по сценариям',
+      '6. Стоимость и время ответа',
+      '7. Ссылки на трассировку в Langfuse',
+      '8. Вывод о допуске к демонстрации'
+    ]
+  }
+];
+let opsFlowIdx=0, opsStepIdx=0;
+const opsChecked={};
+OPS_FLOWS.forEach(f=>{ opsChecked[f.id]=new Set([0,1,2]); });
+
+function renderOpsStand(){
+  const root=$('#opsStand');
+  const f=OPS_FLOWS[opsFlowIdx];
+  const chk=opsChecked[f.id];
+  const pct=Math.round((chk.size/f.fields.length)*100);
+  root.innerHTML=`
+    <div class="st-side">
+      <div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M3 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H21v9.1c0 5.3-3.9 8.9-9 8.9s-9-3.6-9-8.9z"/></svg></div>
+      ${OPS_FLOWS.map((fl,k)=>`<button class="it ${k===opsFlowIdx?'on':''}" data-oflow="${k}" title="${esc(fl.label)}">${ic(['flow','doc','layers','users','shield'][k],19)}</button>`).join('')}
+    </div>
+    <div class="st-main">
+      <div class="st-top">
+        <div class="crumbs">AI команда (ToBe) / <b>${esc(f.crumb)}</b></div>
+        <span class="chip ${pct===100?'ok':'p'}" style="margin-left:auto">Готовность артефакта: ${chk.size} / ${f.fields.length} (${pct}%)</span>
+      </div>
+      <div class="ops-tabs">
+        ${OPS_FLOWS.map((fl,k)=>`<button class="ops-tab ${k===opsFlowIdx?'on':''}" data-oflow="${k}">${esc(fl.label)}</button>`).join('')}
+      </div>
+      <div class="st-body">
+        <div class="ops-left">
+          <div class="note" style="margin-bottom:2px"><div><b>Контур:</b> ${esc(f.summary)}</div></div>
+          <div class="xs b6 mut" style="text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Цепочка шагов и точек решения</div>
+          ${f.steps.map((st,k)=>`
+            <div class="step-card ${k===opsStepIdx?'on':''}" data-ostep="${k}">
+              <div class="sn">${k+1}</div>
+              <div class="col" style="gap:3px">
+                <div class="row" style="justify-content:space-between;gap:6px"><span class="b6" style="font-size:13px">${esc(st.t)}</span><span class="tag">${esc(st.r)}</span></div>
+                <div class="sm" style="color:var(--g8);line-height:1.35">${esc(st.d)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="ops-right">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div>
+              <div class="b6" style="font-size:14.5px;color:var(--p)">${esc(f.artTitle)}</div>
+              <div class="xs mut" style="margin-top:2px">${esc(f.artNote)}</div>
+            </div>
+            <div class="row" style="gap:6px">
+              <button class="btn sm ghost" id="opsCheckAll">Отметить всё</button>
+              <button class="btn sm pri" id="opsVerify">Проверить</button>
+            </div>
+          </div>
+          <div class="pbar"><i style="width:${pct}%"></i></div>
+          <div class="col" style="gap:6px">
+            ${f.fields.map((fld,k)=>{
+              const done=chk.has(k);
+              return `<div class="chk-item ${done?'done':''}" data-ochk="${k}">
+                <div class="chk-box">${done?'✓':''}</div>
+                <div style="line-height:1.35">${esc(fld)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  $$('[data-oflow]',root).forEach(b=>b.onclick=()=>{opsFlowIdx=+b.dataset.oflow; opsStepIdx=0; renderOpsStand();});
+  $$('[data-ostep]',root).forEach(c=>c.onclick=()=>{opsStepIdx=+c.dataset.ostep; renderOpsStand();});
+  $$('[data-ochk]',root).forEach(c=>c.onclick=()=>{
+    const k=+c.dataset.ochk;
+    if(chk.has(k)) chk.delete(k); else chk.add(k);
+    renderOpsStand();
+  });
+  $('#opsCheckAll',root).onclick=()=>{
+    if(chk.size===f.fields.length) chk.clear();
+    else f.fields.forEach((_,k)=>chk.add(k));
+    renderOpsStand();
+  };
+  $('#opsVerify',root).onclick=()=>{
+    if(chk.size===f.fields.length) standToast(root,'Артефакт полон: можно передавать на следующий этап');
+    else standToast(root,`Не хватает ${f.fields.length-chk.size} из ${f.fields.length} обязательных пунктов`);
+  };
+}
+
+/* ================= SLIDE 6: Phase Start 13 Steps (doc 05 §1) ================= */
+const START_ITEMS=[
+  {n:1, track:'process', trackLbl:'Процессы и стыки', title:'Описание AI команды и карта стыков', owner:'Продакт AI, лид AI и ML', base:'Документ 06, разделы 3–6', result:'Описана AI команда в терминах справочника и зафиксирована карта стыков с R&D, Enablement и базовой платформой.'},
+  {n:2, track:'catalog', trackLbl:'Каталог и Продукт', title:'Каталог работающих агентов и описания', owner:'Лид AI и ML, аналитик, ML-инженеры', base:'Документ 06, раздел 3 (9 колонок каталога, 7 пунктов описания)', result:'Составлен каталог работающих агентов и описание каждого: что использует из BP3, чего не хватает, временные решения и срок их замены.'},
+  {n:3, track:'handoff', trackLbl:'R&D и Enablement', title:'Шаблон пакета переноса и сессия нарезки', owner:'Лид AI и ML, аналитик, продакт AI', base:'Документ 06, раздел 4.1 (10 полей пакета)', result:'Готовый шаблон пакета переноса и порядок сессии нарезки для приёма прототипов из R&D, согласованные с продактом R&D.'},
+  {n:4, track:'handoff', trackLbl:'R&D и Enablement', title:'Единый набор передачи заказчику', owner:'Продакт AI, лид AI и ML', base:'Документ 06, раздел 4.1 (7 пунктов набора)', result:'Зафиксирован единый набор передачи результата заказчику: описание агента, отчёт evals и рабочие ссылки.'},
+  {n:5, track:'process', trackLbl:'Процессы и стыки', title:'Досье последнего релиза и список временных решений', owner:'Продакт AI, лид AI и ML', base:'Этап 0 плана перехода (декабрь 2026)', result:'Собрано Досье последнего релиза AI команды «посмертно» и реестр временных решений с TDR.'},
+  {n:6, track:'handoff', trackLbl:'R&D и Enablement', title:'Фиксация текущих передач R&D и Enablement', owner:'Продакт AI', base:'Карта текущих стыков', result:'Записаны фактические текущие передачи между AI командой, R&D и Enablement для выравнивания на ToBe.'},
+  {n:7, track:'handoff', trackLbl:'R&D и Enablement', title:'Объём клиентской интеграции АВК и стенда', owner:'Лид AI и ML, продакт AI', base:'Документ 06, раздел 4.2 (список передачи)', result:'Определён точный объём клиентской интеграции АВК, доступов и стенда, которые передаются Enablement в Q1 2027.'},
+  {n:8, track:'process', trackLbl:'Процессы и стыки', title:'Инструкция AI команды на полстраницы по стыкам', owner:'Продакт AI', base:'Пункты 7.2 и 7.5 справочника', result:'Короткая памятка на полстраницы по стыкам AI команды для быстрого применения всеми ролями.'},
+  {n:9, track:'catalog', trackLbl:'Каталог и Продукт', title:'Согласование списка 30 агентов', owner:'Продакт AI (согласование: R&D, Enablement, CPO)', base:'Цель: 30 работающих агентов к 1 февраля', result:'Согласованный список из 30 агентов в каталоге с приоритетом и заказчиком каждого агента.'},
+  {n:10, track:'handoff', trackLbl:'R&D и Enablement', title:'Утверждение шаблона поставки агента', owner:'Продакт AI, R&D, Enablement', base:'Пункт 4 и документ 06, раздел 4.1', result:'Утверждённый с R&D и Enablement единый шаблон поставки агента (описание, отчёт evals, ссылки).'},
+  {n:11, track:'platform', trackLbl:'Платформа и Монолит', title:'Двухчастное ТЗ для базовой платформы', owner:'Лид AI и ML', base:'Документ 06, раздел 4.3 (заказ из 3 полей)', result:'Шаблон ТЗ для базовой платформы с двумя частями: 1) заказ новой возможности для агентов; 2) порядок доведения уже реализованных сервисов платформы до использования агентами.'},
+  {n:12, track:'platform', trackLbl:'Платформа и Монолит', title:'Решение по задачам AI команды в монолите', owner:'Продакт AI вместе с лидом AI и ML', base:'Задачи: файловый индексатор, Вики, видеотрекер', result:'Для каждой из трёх задач определены исполнитель, владелец и порядок передачи результата; решение записано в таблице спринта.'},
+  {n:13, track:'aiwork', trackLbl:'Качество и AI-скиллы', title:'ИИ в работе AI команды и синхроны', owner:'Техлид AI-контура вместе с лидом AI и ML', base:'Скиллы ML, аналитики, дизайна, QA', result:'Общий перечень скиллов и правил использования ИИ по ролям (ML, аналитика, дизайн, тестирование) + проведённые синхроны с R&D и базовой платформой.'}
+];
+const START_TRACKS=[
+  ['all','Все (13)'],
+  ['catalog','Каталог и Продукт'],
+  ['handoff','R&D и Enablement'],
+  ['platform','Платформа и Монолит'],
+  ['process','Процессы и стыки'],
+  ['aiwork','Качество и AI-скиллы']
+];
+let startTrack='all', startSel=9;
+
+function renderStartPlan(){
+  const fWrap=$('#startFilters');
+  fWrap.innerHTML=START_TRACKS.map(([id,lbl])=>`<button class="fbtn ${startTrack===id?'on':''}" data-strack="${id}">${esc(lbl)}</button>`).join('');
+  $$('[data-strack]',fWrap).forEach(b=>b.onclick=()=>{
+    startTrack=b.dataset.strack;
+    const vis=START_ITEMS.filter(x=>startTrack==='all'||x.track===startTrack);
+    if(!vis.some(x=>x.n===startSel)) startSel=vis[0].n;
+    renderStartPlan();
+  });
+  const list=$('#startList');
+  const vis=START_ITEMS.filter(x=>startTrack==='all'||x.track===startTrack);
+  list.innerHTML=vis.map(it=>`
+    <div class="st-item ${it.n===startSel?'on':''}" data-snum="${it.n}">
+      <div class="num">${it.n}</div>
+      <div class="col" style="min-width:0">
+        <div class="txt">${esc(it.title)}</div>
+        <div class="sub">${esc(it.trackLbl)} · ${esc(it.owner.split('(')[0].trim())}</div>
+      </div>
+    </div>
+  `).join('');
+  $$('[data-snum]',list).forEach(el=>el.onclick=()=>{startSel=+el.dataset.snum; renderStartPlan();});
+  const curIt=START_ITEMS.find(x=>x.n===startSel)||vis[0];
+  $('#startDetail').innerHTML=`
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="chip p">Пункт 1.${curIt.n} · Этап «Старт»</span>
+      <span class="chip neutral">${esc(curIt.trackLbl)}</span>
+    </div>
+    <h3 style="margin:2px 0 0;font-size:18px;color:var(--p);line-height:1.28">${esc(curIt.title)}</h3>
+    <div class="grid2" style="gap:8px">
+      <div style="background:var(--v2);border-radius:7px;padding:9px 11px">
+        <div class="xs b6 mut" style="text-transform:uppercase">Ответственный</div>
+        <div class="b5" style="margin-top:3px;font-size:13px">${esc(curIt.owner)}</div>
+      </div>
+      <div style="background:var(--v2);border-radius:7px;padding:9px 11px">
+        <div class="xs b6 mut" style="text-transform:uppercase">Основа и контекст</div>
+        <div class="b5" style="margin-top:3px;font-size:13px">${esc(curIt.base)}</div>
+      </div>
+    </div>
+    <div style="background:#FAFAFC;border:1px solid var(--g3);border-radius:7px;padding:11px 13px">
+      <div class="xs b6" style="color:var(--s);text-transform:uppercase;letter-spacing:.04em">Ожидаемый итог и артефакт</div>
+      <p style="margin:5px 0 0;font-size:13.5px;line-height:1.45;color:var(--t)">${esc(curIt.result)}</p>
+    </div>
+  `;
+}
+
+/* ================= STAND 2: 10 Agents + Stages 0-3 (doc 05 + 06) ================= */
+const AGENTS=[
+  {
+    id:'AI-18', name:'Агент банковской выписки · AI-18', queue:1, queueLbl:'1. Демо и пилот', target:'Enablement',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Обзор инициативы, бизнес-требования, User story, прототип экранов, разбор выписок; MVP делается на демо-стенде R&D.',
+    to:'Клиенту АВК через пилот; клиентская интеграция и стенд уходят Enablement.',
+    missing:'Нет описания агента, нет набора оценок и отчёта evals, нет техспеки, нет набора передачи и инструкции.',
+    steps:[
+      'Оценка объёма MVP (отвечает: продакт AI, 18.12)',
+      'MVP на демо-стенде R&D (отвечает: ML-инженер агента)',
+      'Набор оценок и датасет выписок → прогон в Langfuse → отчёт evals (отвечает: QA)',
+      'Описание агента и техспека (отвечают: аналитик и лид AI и ML)',
+      'Демо → решение CPO о пилоте (отвечает: продакт AI)',
+      'Набор передачи Enablement → пилот по оферте у АВК (продакт AI, Enablement)'
+    ]
+  },
+  {
+    id:'Тендеры', name:'Агент тендеров АВК', queue:1, queueLbl:'1. Демо и пилот', target:'Enablement',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Обзор инициативы, разбор образца, модель агента в BP, прототип, образцы API трёх площадок, маппинг тендера на BP и Сделку; ключи площадки и создание процесса тендера готовы.',
+    to:'Клиенту АВК через пилот; клиентская интеграция и стенд уходят Enablement.',
+    missing:'Нет BRD и описания агента, нет набора оценок и evals, открытые вопросы по тендерам не закрыты, нет набора передачи.',
+    steps:[
+      'Закрыть открытые вопросы тендеров → BRD v1 (отвечает: аналитик)',
+      'MVP на демо-стенде R&D (отвечает: ML-инженер агента)',
+      'Набор оценок на выгрузках площадок → отчёт evals (отвечает: QA)',
+      'Описание агента (отвечает: лид AI и ML)',
+      'Демо → решение CPO о пилоте → набор передачи Enablement → пилот у АВК (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-02', name:'ИИ Настройщик · AI-02', queue:1, queueLbl:'1. Демо и пилот', target:'Enablement',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Спецификация, TDR, бэкенд и чат развёрнуты, субагенты собраны и на ревью, тестирование QA-скилами идёт.',
+    to:'Enablement вместе с фабрикой пресетов (Enablement конечный владелец фабрики).',
+    missing:'Ревью субагентов не закрыто, нет датасета пресетов и отчёта evals, нет связки с фабрикой, нет описания агента.',
+    steps:[
+      'Ревью субагентов → выкат на стенд (отвечает: лид AI и ML, 18.12)',
+      'Связка с фабрикой пресетов (отвечают: ML-инженеры, 23.12)',
+      'Датасет пресетов → отчёт evals (отвечает: QA)',
+      'Описание агента и набор передачи → решение продакта AI → передача Enablement (продакт AI)'
+    ]
+  },
+  {
+    id:'Фабрика', name:'Фабрика пресетов (ИИ Настройщик пресета)', queue:1, queueLbl:'1. Демо и пилот', target:'Enablement',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Пакет аналитики v1.0: обзор, архитектура и связи с W1/CI/MCP/настройщиком, критерии приёмки, 19 функциональных тестов, метрики качества, 11 нагрузочных профилей, 6 инкрементов, карты экранов ИНК-1/2; сервис работает отдельно.',
+    to:'Enablement (конечный владелец фабрики), передаётся вместе с AI-02 ИИ Настройщиком.',
+    missing:'Нет API под настройщик и тестов связки, нет HTML-прототипа и макетов ИНК-1/2, нет User Story, нет датасетов Langfuse по ТФ-1…ТФ-23, нет описания сервиса и набора передачи.',
+    steps:[
+      'Обновление API под настройщик → тесты связки (отвечают: ML-инженеры, 23.12)',
+      'HTML-прототип и макеты ИНК-1 и ИНК-2 → User Story UC-ФП1-3 и UC-ФП2-1 (аналитик)',
+      'Датасеты Langfuse по ТФ-1…ТФ-23 → отчёт evals (отвечает: QA)',
+      'Описание сервиса: коллекции W1, потребители, порядок обновления (лид AI и ML)',
+      'Набор передачи → решение продакта AI → передача Enablement вместе с настройщиком (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-01', name:'Помощник по Вики · AI-01', queue:1, queueLbl:'1. Демо и пилот', target:'R&D',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Спецификация агента, ТЗ, макеты, фронт; бэкенд в работе.',
+    to:'R&D.',
+    missing:'Бэкенд не готов, TDR не согласован, нет набора оценок и evals, нет описания агента и набора передачи.',
+    steps:[
+      'Бэкенд → накат на стенд AI команды (отвечает: ML-инженер агента)',
+      'Проверка подключения к Вики стенда R&D (отвечает: ML-инженер агента)',
+      'TDR (отвечает: лид AI и ML)',
+      'Набор оценок по вопросам к Вики → отчёт evals (отвечает: QA)',
+      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-06', name:'ИИ Договор · AI-06', queue:1, queueLbl:'1. Демо и пилот', target:'R&D',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Пакет аналитики проверен (обзор, БТ, сценарии, спецификация), макеты, план тестирования; фронт в PR.',
+    to:'R&D.',
+    missing:'Фронт не соединён с бэкендом, нет отчёта evals, нет описания агента и набора передачи.',
+    steps:[
+      'Соединение фронта с бэкендом (отвечает: ML-инженер агента)',
+      'Демо (отвечает: продакт AI, 18.12)',
+      'Прогон по плану тестирования → отчёт evals (отвечает: QA)',
+      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-04', name:'ИИ Импорт · AI-04', queue:2, queueLbl:'2. Ранее переданы R&D', target:'R&D',
+    phase:4, gate:'К4', gateName:'К4 Запуск завершён',
+    has:'Спецификация, TDR, тестирование на стендах S14 и Beta-Test, сервис обновлён в AI стенде; агент работает.',
+    to:'R&D, куда агент передавался ранее.',
+    missing:'Нет отчёта evals по QA-скилам, нет описания агента по форме справочника, нет набора передачи и инструкции.',
+    steps:[
+      'Прогон QA-скилами на черновых датасетах → отчёт evals (отвечает: QA)',
+      'Описание агента: что использует из BP3, временные решения (аналитик)',
+      'Набор передачи с инструкцией (отвечает: лид AI и ML)',
+      'Решение продакта AI → передача R&D → итог «решена ли проблема» (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-10', name:'ИИ Поиск · AI-10', queue:2, queueLbl:'2. Ранее переданы R&D', target:'R&D',
+    phase:3, gate:'К3', gateName:'К3 Готово к выпуску',
+    has:'Спецификация, TDR, документ рефактора, бэкенд и фронт приняты, тестирование на Beta-Test.',
+    to:'R&D, куда агент передавался ранее.',
+    missing:'Ревью не пройдено, нет выката на тестовый стенд, нет отчёта evals и описания агента.',
+    steps:[
+      'Ревью (отвечает: лид AI и ML)',
+      'Выкат на тестовый стенд (отвечает: ML-инженер агента)',
+      'Набор оценок поиска → отчёт evals (отвечает: QA)',
+      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+    ]
+  },
+  {
+    id:'AI-07', name:'MagicPad · AI-07', queue:3, queueLbl:'3. Готовая аналитика', target:'R&D',
+    phase:2, gate:'К2', gateName:'К2 Готово к сборке',
+    has:'Пакет аналитики в статусе Draft: обзор инициативы, модель быстрых действий, стандарт ответов, матрица агентов, критерии приёмки и тестирование, архитектура, 6 инкрементов.',
+    to:'R&D.',
+    missing:'Пакет не согласован, TDR не проведён, разработка не начата, нет UI-спеки, тестов и evals.',
+    steps:[
+      'Согласование пакета аналитики (отвечает: продакт AI)',
+      'TDR и контракт оркестратора (отвечает: лид AI и ML)',
+      'UI-спека единого чата (отвечает: дизайн)',
+      'Разработка инкрементов ИНК-1 → ИНК-2 (отвечают: ML-инженеры)',
+      'Тест-стратегия по критериям приёмки → набор оценок (отвечает: QA)',
+      'Описание агента и набор передачи → решение продакта AI → передача R&D (продакт AI)'
+    ]
+  },
+  {
+    id:'WikiHub-03', name:'Wiki Hub, раздел 03 «Регламенты и проекты»', queue:3, queueLbl:'3. Готовая аналитика', target:'Платформа BP3',
+    phase:2, gate:'К2', gateName:'К2 Готово к сборке',
+    has:'Пакет аналитики v2.10 в статусе Draft (назначение, User Story, точки входа, БТ, сценарии, концептуальная модель, спецификация, BPMN, экраны), макеты экранов и HTML-прототип.',
+    to:'Команде разработки Wiki Hub и платформы BP3 (монолит, BFF, фронт), по аудитории пакета.',
+    missing:'Нет оценки реализуемости и TDR, нет контракта API, нет тест-стратегии и тестов, пакет в статусе Draft.',
+    steps:[
+      'Согласование пакета 2.10, перевод из Draft (отвечает: продакт AI)',
+      'Оценка реализуемости → TDR → контракт API (лид AI и ML с командой Wiki Hub)',
+      'Тест-стратегия и черновики тестов по сценариям (отвечает: QA)',
+      'Передача пакета, макетов и прототипа в разработку → К2 (отвечает: продакт AI)'
+    ]
+  }
+];
+
+const STAGES=[
+  {
+    id:0, tag:'Этап 0 · Старт', period:'Декабрь 2026',
+    goal:'Описать работу AI команды в текущих инструментах и подготовить артефакты стыков до первой передачи по новому процессу.',
+    owner:'Продакт AI; каталог и наборы оценок ведёт лид AI и ML вместе с QA.',
+    works:[
+      'Описание AI команды и карта стыков с R&D, Enablement и базовой платформой',
+      'Каталог работающих агентов (цель 30) и описание каждого агента',
+      'Шаблон пакета переноса и порядок сессии нарезки R&D',
+      'Утверждённый набор передачи результата заказчику и двухчастное ТЗ на Платформу',
+      'Первые наборы оценок и отчёты evals в Langfuse для агентов суперспринта',
+      'Досье последнего релиза «посмертно», список временных решений с TDR, список интеграции АВК, инструкция на полстраницы'
+    ],
+    arts:'Описание команды, карта стыков, каталог 30 агентов, шаблоны переноса и передачи, отчёты evals, Досье релиза, список передачи Enablement.',
+    criteria:[
+      'Каталог и описания агентов суперспринта готовы',
+      'Шаблоны пакета переноса и набора передачи заказчику согласованы с продактом R&D',
+      'Список передачи клиентской интеграции АВК и стенда для Enablement составлен',
+      'Решения по задачам в монолите и перечень AI-скиллов по ролям зафиксированы'
+    ]
+  },
+  {
+    id:1, tag:'Этап 1 · Переход', period:'Первый квартал 2027',
+    goal:'Вести все стыки AI команды по подготовленным процедурам и шаблонам.',
+    owner:'Продакт AI; интеграцию принимает продакт Enablement, пилот решает CPO, заказы платформе согласует Head PM.',
+    works:[
+      'Передача клиентской интеграции АВК и стенда Enablement с актом приёмки',
+      'Приём прототипов из R&D с пакетом переноса и совместной сессией нарезки',
+      'Заказы базовой платформе из трёх полей через TDR и планирование суперспринта',
+      'Наборы оценок и отчёты evals для всех бета-агентов до выхода в пилот',
+      'Пилоты агентов АВК через Enablement по оферте после решения CPO',
+      'Переход в трекер BP, как только инструмент станет доступен'
+    ],
+    arts:'Акт передачи интеграции и стенда, принятые пакеты переноса с итогами нарезки, заказы платформе, отчёты evals, итоги пилотов.',
+    criteria:[
+      'Клиентская интеграция АВК и стенд переданы Enablement по акту',
+      'Каждый принятый прототип R&D прошёл пакет переноса и сессию нарезки',
+      'У каждого бета-агента есть набор оценок и отчёт evals до пилота'
+    ]
+  },
+  {
+    id:2, tag:'Этап 2 · Трекер и Governance', period:'Второй квартал 2027',
+    goal:'Вести агентов и задачи AI команды в трекере BP и закрепить governance AI-сервисов.',
+    owner:'Продакт AI за трекер и приоритеты; техлид AI-контура за governance AI-сервисов.',
+    works:[
+      'Перенос открытых задач и карточек агентов AI команды в трекер BP, выключение таблицы спринта',
+      'Запуск governance AI-сервисов: реестр AI-сервисов, политика безопасности агентов, библиотека скиллов',
+      'Системное движение к цели 30 работающих агентов с учётом в каталоге'
+    ],
+    arts:'Задачи и карточки агентов в трекере BP, реестр AI-сервисов, политика безопасности, обновлённый каталог агентов.',
+    criteria:[
+      'Таблица спринта выключена, все задачи и агенты ведутся в трекере BP',
+      'Governance AI-сервисов ведётся по единому реестру',
+      'Каталог прозрачно отражает число работающих агентов относительно цели 30'
+    ]
+  },
+  {
+    id:3, tag:'Этап 3 · Норма и пересборка', period:'Позже (целевой режим)',
+    goal:'Перевести агентов в норму и поддерживать их рабочими после каждого релиза базовой платформы.',
+    owner:'Лид AI и ML.',
+    works:[
+      'Перевод агентов в норму по дорожке изолированного сервиса или через целевые возможности базовой платформы',
+      'Пересборка агентов в первый спринт после каждого релиза базовой платформы',
+      'Удаление временных решений после появления целевой возможности платформы'
+    ],
+    arts:'Решение о переводе агента в норму, отчёт о пересборке агентов после релиза, список закрытых временных решений.',
+    criteria:[
+      'Агенты в норме стабильно работают по контракту API',
+      'Пересборка после релиза платформы проходит в первый спринт по отчёту',
+      'Временные решения, для которых появилась целевая возможность, удалены'
+    ]
+  }
+];
+
+let rmMode='agents', agFilter='all', agSel=0, stgSel=0;
+const stgChecks={0:new Set([0]), 1:new Set(), 2:new Set(), 3:new Set()};
+
+function renderRoadmapStand(){
+  const root=$('#roadmapStand');
+  if(rmMode==='agents'){
+    const vis=AGENTS.filter(a=>{
+      if(agFilter==='all') return true;
+      if(agFilter==='q1') return a.queue===1;
+      if(agFilter==='q2') return a.queue===2;
+      if(agFilter==='q3') return a.queue===3;
+      return a.target===agFilter;
+    });
+    if(!vis.includes(AGENTS[agSel])) agSel=AGENTS.indexOf(vis[0]);
+    const a=AGENTS[agSel];
+    const PHASES=[['Ф1','Исследование','К1'],['Ф2','Проектирование','К2'],['Ф3','Сборка','К3'],['Ф4','Выпуск','К4'],['Ф5','Обучение','']];
+    root.innerHTML=`
+      <div class="st-side">
+        <div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M3 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H21v9.1c0 5.3-3.9 8.9-9 8.9s-9-3.6-9-8.9z"/></svg></div>
+        <button class="it on" title="10 агентов">${ic('layers',19)}</button>
+        <button class="it" data-swrm="stages" title="Этапы 0–3">${ic('flag',19)}</button>
+      </div>
+      <div class="st-main">
+        <div class="st-top">
+          <div class="crumbs">Документ 05 · Раздел 2 / <b>Раскладка 10 объектов на 17.12.2026</b></div>
+          <span class="chip special" style="margin-left:auto">Очередь: ${esc(a.queueLbl)}</span>
+          <span class="chip p">Получатель: ${esc(a.target)}</span>
+        </div>
+        <div class="st-body">
+          <div class="ag-list">
+            <div class="ag-filters">
+              ${[['all','Все (10)'],['q1','1. Демо/пилот (6)'],['q2','2. R&D ранее (2)'],['q3','3. Аналитика (2)'],['Enablement','Enablement'],['R&D','R&D']].map(([id,lbl])=>`<button class="fbtn ${agFilter===id?'on':''}" data-agf="${id}">${esc(lbl)}</button>`).join('')}
+            </div>
+            <div class="ag-items">
+              ${vis.map(it=>{
+                const idx=AGENTS.indexOf(it);
+                return `<div class="ag-row ${idx===agSel?'on':''}" data-agi="${idx}">
+                  <div class="row" style="justify-content:space-between;gap:6px">
+                    <span class="b6" style="font-size:12.4px">${esc(it.name)}</span>
+                  </div>
+                  <div class="row" style="margin-top:4px;gap:5px;flex-wrap:wrap">
+                    <span class="tag">Ф${it.phase} → ${it.gate}</span>
+                    <span class="chip neutral" style="height:18px;font-size:10.5px">${esc(it.target)}</span>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="ag-detail">
+            <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+              <h3 style="margin:0;font-size:17px;color:var(--p)">${esc(a.name)}</h3>
+              <span class="chip err">Ближайшая контрольная точка: ${esc(a.gateName)}</span>
+            </div>
+            <div class="pg-strip">
+              ${PHASES.map(([ph,nm,gt],idx)=>{
+                const pNum=idx+1;
+                const cls=pNum<a.phase?'done':(pNum===a.phase?'cur':'');
+                const isNext=pNum===a.phase;
+                return `<div class="pg-cell ${cls} ${isNext?'next-gate':''}" data-gate="${a.gate}">
+                  <div class="ph">${ph} · ${nm}</div>
+                  <div class="gt">${pNum<a.phase?'Пройдено':(pNum===a.phase?'Текущая фаза':'Впереди')}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="grid2" style="gap:10px">
+              <div class="paper bd" style="padding:10px 12px">
+                <div class="xs b6" style="color:var(--ok);text-transform:uppercase">Что уже есть (на 17.12.2026)</div>
+                <p style="margin:4px 0 0;font-size:12.6px;line-height:1.4;color:var(--t)">${esc(a.has)}</p>
+                <div class="xs b6 mut" style="text-transform:uppercase;margin-top:8px">Кому передаём</div>
+                <p style="margin:3px 0 0;font-size:12.4px;line-height:1.38;color:var(--g8)">${esc(a.to)}</p>
+              </div>
+              <div class="paper bd" style="padding:10px 12px;border-color:#f2b6b0;background:#fffaf9">
+                <div class="xs b6" style="color:#b21a0b;text-transform:uppercase">Чего не хватает для передачи</div>
+                <p style="margin:4px 0 0;font-size:12.6px;line-height:1.4;color:var(--t)">${esc(a.missing)}</p>
+              </div>
+            </div>
+            <div class="paper bd" style="padding:10px 13px">
+              <div class="xs b6" style="color:var(--p);text-transform:uppercase;margin-bottom:6px">Шаги до передачи и ответственные</div>
+              <ol style="margin:0;padding-left:18px;font-size:12.6px;line-height:1.45;color:var(--t)">
+                ${a.steps.map(s=>`<li style="margin:2px 0">${esc(s)}</li>`).join('')}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    $$('[data-agf]',root).forEach(b=>b.onclick=()=>{agFilter=b.dataset.agf; renderRoadmapStand();});
+    $$('[data-agi]',root).forEach(r=>r.onclick=()=>{agSel=+r.dataset.agi; renderRoadmapStand();});
+    $$('[data-swrm]',root).forEach(b=>b.onclick=()=>{setRmMode(b.dataset.swrm);});
+  } else {
+    const s=STAGES[stgSel];
+    const chk=stgChecks[stgSel];
+    const pct=Math.round((chk.size/s.criteria.length)*100);
+    root.innerHTML=`
+      <div class="st-side">
+        <div class="lg"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#343A7E" d="M3 3h6.5v8.8c0 1.6.8 2.6 2.5 2.6s2.5-1 2.5-2.6V3H21v9.1c0 5.3-3.9 8.9-9 8.9s-9-3.6-9-8.9z"/></svg></div>
+        <button class="it" data-swrm="agents" title="10 агентов">${ic('layers',19)}</button>
+        <button class="it on" title="Этапы 0–3">${ic('flag',19)}</button>
+      </div>
+      <div class="st-main">
+        <div class="st-top">
+          <div class="crumbs">Документ 06 · Раздел 8.2 / <b>План AI команды по этапам 0–3 (ответ на пункт 7.2)</b></div>
+          <span class="chip ${pct===100?'ok':'p'}" style="margin-left:auto">Критерии этапа: ${chk.size} / ${s.criteria.length} (${pct}%)</span>
+        </div>
+        <div class="col" style="flex:1;min-height:0;padding:12px 14px;gap:10px;overflow-y:auto;background:#FAFAFC">
+          <div class="rm-grid">
+            ${STAGES.map((st,k)=>`
+              <div class="rm-card ${k===stgSel?'on':''}" data-stg="${k}">
+                <div class="et">${esc(st.period)}</div>
+                <h5>${esc(st.tag)}</h5>
+                <p>${esc(st.goal)}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid2" style="gap:12px;flex:1;min-height:0">
+            <div class="paper bd col" style="gap:8px;overflow-y:auto">
+              <div class="row" style="justify-content:space-between">
+                <span class="b6" style="font-size:14.5px;color:var(--p)">Состав работ: ${esc(s.tag)}</span>
+                <span class="tag">${esc(s.period)}</span>
+              </div>
+              <ul class="dots" style="font-size:12.6px;line-height:1.42;color:var(--t)">
+                ${s.works.map(w=>`<li>${esc(w)}</li>`).join('')}
+              </ul>
+              <div style="background:var(--v2);border-radius:6px;padding:8px 10px;font-size:12.2px">
+                <b>Ответственные:</b> ${esc(s.owner)}
+              </div>
+              <div style="background:var(--m05);border:1px solid var(--m1);border-radius:6px;padding:8px 10px;font-size:12.2px">
+                <b>Артефакты этапа:</b> ${esc(s.arts)}
+              </div>
+            </div>
+            <div class="paper bd col" style="gap:8px;overflow-y:auto">
+              <div class="row" style="justify-content:space-between">
+                <span class="b6" style="font-size:14.5px;color:var(--p)">Чек-лист готовности (критерии завершения)</span>
+                <button class="btn sm ghost" id="stgAll">Отметить всё</button>
+              </div>
+              <div class="pbar"><i style="width:${pct}%"></i></div>
+              <div class="col" style="gap:6px">
+                ${s.criteria.map((cr,k)=>{
+                  const done=chk.has(k);
+                  return `<div class="chk-item ${done?'done':''}" data-schk="${k}">
+                    <div class="chk-box">${done?'✓':''}</div>
+                    <div style="line-height:1.38">${esc(cr)}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+              <div class="note" style="margin-top:auto">
+                <div><b>Принцип перехода (7.1):</b> понятия вводятся сразу в текущих инструментах, трекер BP готовится параллельно, команда переходит, когда инструмент удобнее таблицы (ориентир полгода; ведут CPO и COO).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    $$('[data-stg]',root).forEach(c=>c.onclick=()=>{stgSel=+c.dataset.stg; renderRoadmapStand();});
+    $$('[data-schk]',root).forEach(c=>c.onclick=()=>{
+      const k=+c.dataset.schk;
+      if(chk.has(k)) chk.delete(k); else chk.add(k);
+      renderRoadmapStand();
+    });
+    $('#stgAll',root).onclick=()=>{
+      if(chk.size===s.criteria.length) chk.clear();
+      else s.criteria.forEach((_,k)=>chk.add(k));
+      renderRoadmapStand();
+    };
+    $$('[data-swrm]',root).forEach(b=>b.onclick=()=>{setRmMode(b.dataset.swrm);});
+  }
+}
+function setRmMode(m){
+  rmMode=m;
+  $$('#rmModeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.rmmode===m));
+  renderRoadmapStand();
+}
+$$('#rmModeSeg button').forEach(b=>b.onclick=()=>setRmMode(b.dataset.rmmode));
+
+/* ================= init ================= */
+renderOpsStand();
+renderStartPlan();
+renderRoadmapStand();
+const initHash=parseInt((location.hash||'').replace('#',''),10);
+go(Number.isFinite(initHash)&&initHash>=1&&initHash<=slides.length?initHash-1:0);
+</script>
+</body>
+</html>
