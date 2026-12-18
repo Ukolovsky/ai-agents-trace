@@ -1475,7 +1475,6 @@ const STAGE_FILTERS=[
 ];
 
 let curStageFilter='all';
-const phaseChecks={0:new Set(), 1:new Set(), 2:new Set(), 3:new Set()};
 
 function renderPhasesSlide(){
   const tabs=$('#phaseTabs');
@@ -1507,37 +1506,17 @@ function renderPhasesSlide(){
   let stageBanner='';
   if(curStageFilter!=='all'){
     const p=PHASES_DATA[+curStageFilter];
-    const chk=phaseChecks[p.id];
-    const pct=Math.round((chk.size/p.criteria.length)*100);
     stageBanner=`
-      <div class="grid2" style="gap:14px">
-        <div class="paper bd col" style="gap:9px">
-          <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-            <span class="b6" style="font-size:16px;color:var(--p)">${esc(p.tag)} · ${esc(p.period)}</span>
-            <span class="chip ${p.stCls}">${esc(p.status)}</span>
-          </div>
-          <div class="sm" style="color:var(--g8);line-height:1.45"><b>Цель этапа:</b> ${esc(p.goal)}</div>
-          <div class="t13-meta">
-            <div class="t13-box"><b>Ответственные и согласование</b>${esc(p.who)}</div>
-            <div class="t13-box art"><b>Ключевые артефакты этапа</b>${esc(p.art)}</div>
-          </div>
-          <div class="t13-box gap"><b>Основные зависимости и риски</b>${esc(p.gap)}</div>
+      <div class="paper bd col" style="gap:10px">
+        <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span class="b6" style="font-size:16px;color:var(--p)">${esc(p.tag)} · ${esc(p.period)}</span>
+          <span class="chip ${p.stCls}">${esc(p.status)}</span>
         </div>
-        <div class="paper bd col" style="gap:9px">
-          <div class="row" style="justify-content:space-between;align-items:center">
-            <span class="b6" style="font-size:15px;color:var(--p)">Критерии завершения этапа (${chk.size} / ${p.criteria.length})</span>
-            <button class="btn sm ghost" id="phChkAll">Отметить всё</button>
-          </div>
-          <div class="pbar"><i style="width:${pct}%"></i></div>
-          <div class="col" style="gap:6px">
-            ${p.criteria.map((cr,k)=>{
-              const done=chk.has(k);
-              return `<div class="chk-item ${done?'done':''}" data-pchk="${k}">
-                <div class="chk-box">${done?'✓':''}</div>
-                <div style="line-height:1.38">${esc(cr)}</div>
-              </div>`;
-            }).join('')}
-          </div>
+        <div class="sm" style="color:var(--g8);line-height:1.45"><b>Цель этапа:</b> ${esc(p.goal)}</div>
+        <div class="grid3" style="gap:10px">
+          <div class="t13-box"><b>Ответственные и согласование</b>${esc(p.who)}</div>
+          <div class="t13-box art"><b>Ключевые артефакты этапа</b>${esc(p.art)}</div>
+          <div class="t13-box gap"><b>Основные зависимости и риски</b>${esc(p.gap)}</div>
         </div>
       </div>
     `;
@@ -1547,7 +1526,7 @@ function renderPhasesSlide(){
     <div class="paper bd row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
       <div class="col" style="gap:3px">
         <div class="b6" style="font-size:15px;color:var(--p)">13 задач дорожной карты по этапам 0–3</div>
-        <div class="sm mut">Нажмите на этап выше или фильтр справа, чтобы отфильтровать задачи и открыть критерии завершения этапа</div>
+        <div class="sm mut">Нажмите на этап выше или выберите фильтр ниже, чтобы отфильтровать задачи по этапам</div>
       </div>
       <div class="row" style="flex-wrap:wrap;gap:6px" id="stStageBtns">
         ${STAGE_FILTERS.map(([id,lbl])=>`<button class="fbtn ${curStageFilter===id?'on':''}" data-stf="${id}">${esc(lbl)}</button>`).join('')}
@@ -1594,21 +1573,6 @@ function renderPhasesSlide(){
   `;
 
   $$('[data-stf]',body).forEach(b=>b.onclick=()=>{curStageFilter=b.dataset.stf; renderPhasesSlide();});
-  if(curStageFilter!=='all'){
-    const p=PHASES_DATA[+curStageFilter];
-    const chk=phaseChecks[p.id];
-    $$('[data-pchk]',body).forEach(el=>el.onclick=()=>{
-      const k=+el.dataset.pchk;
-      if(chk.has(k)) chk.delete(k); else chk.add(k);
-      renderPhasesSlide();
-    });
-    const btnAll=$('#phChkAll',body);
-    if(btnAll) btnAll.onclick=()=>{
-      if(chk.size===p.criteria.length) chk.clear();
-      else p.criteria.forEach((_,k)=>chk.add(k));
-      renderPhasesSlide();
-    };
-  }
 }
 
 /* ================= SLIDE 7: 11 Agents F1-F5 Matrix (ordered by readiness) ================= */
