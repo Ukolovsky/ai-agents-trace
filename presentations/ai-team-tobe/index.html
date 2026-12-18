@@ -315,6 +315,10 @@ table.mx tr.role-new td:last-child{border-right:2px solid var(--s)!important}
 .t13-note{background:#F5F7FB;border-left:3px solid var(--p-d);border-radius:0 7px 7px 0;padding:8px 11px;font-size:12.4px;line-height:1.42;color:var(--t)}
 .t13-note b{color:var(--p);font-weight:600}
 
+
+.chip.plan{background:#EBF4FF;color:#0B5ED7;border:1px solid #B6D8FA}
+.chip.unk{background:#F3F0FA;color:#5B4B8A;border:1px solid #D6CBEF}
+
 </style>
 </head>
 <body>
@@ -1317,7 +1321,7 @@ const ROADMAP_TASKS=[
   {
     n:3, stage:0, date:'До конца декабря 2026',
     title:'Шаблон пакета переноса и порядок сессии нарезки RND & Enablement',
-    status:'Не понятно', stCls:'info',
+    status:'Не понятно', stCls:'unk',
     owner:'Лид AI и ML, аналитик AI команды, продакт AI и продакт RND & Enablement.',
     steps:[
       'Определить состав передачи прототипов и разобраться, что именно имеется в виду под «сессией нарезки».',
@@ -1340,7 +1344,7 @@ const ROADMAP_TASKS=[
   {
     n:5, stage:0, date:'Декабрь 2026', accent:true,
     title:'Досье последнего релиза AI команды и реестр временных решений',
-    status:'В процессе', stCls:'warn',
+    status:'Запланировано', stCls:'plan',
     owner:'Продакт AI (Досье релиза), лид AI и ML (реестр временных решений с TDR), DevOps (Василий) и QA (Анастасия).',
     steps:[
       'Собрать ретроспективный разбор прошлого релиза AI команды: какие агенты и сервисы реально вышли на стенды, что работает стабильно и какие дефекты проявились.',
@@ -1373,7 +1377,7 @@ const ROADMAP_TASKS=[
   {
     n:10, stage:1, date:'Q1 2027',
     title:'Утверждение единого шаблона поставки агента с RND & Enablement',
-    status:'В процессе', stCls:'warn',
+    status:'Запланировано', stCls:'plan',
     owner:'Продакт AI, продакты обоих контуров RND & Enablement, лид AI и ML.',
     steps:[
       'Утвердить единый шаблон поставки (описание агента, отчёт evals в Langfuse, стенд, репозиторий, аналитика, инструкция, ограничения) как стандарт приёмки.',
@@ -1410,7 +1414,7 @@ const ROADMAP_TASKS=[
   {
     n:13, stage:2, date:'Q2 2027 (сбор наработок с декабря)',
     title:'ИИ в работе AI команды: библиотека скиллов и Governance AI-сервисов',
-    status:'В процессе', stCls:'warn',
+    status:'Запланировано', stCls:'plan',
     owner:'Техлид AI-контура (governance и скиллы), лид AI и ML, аналитика, дизайн (Беатрис), QA (Анастасия).',
     steps:[
       'Собрать наработки команды по ролям: скиллы ML-разработки, практики для аналитики и дизайна, QA-скилы и прогоны в Langfuse.',
@@ -1422,7 +1426,7 @@ const ROADMAP_TASKS=[
   {
     n:8, stage:3, date:'Целевой режим (черновик на этапах 0–1)',
     title:'Инструкция взаимодействия AI команды для сотрудников',
-    status:'В процессе', stCls:'warn',
+    status:'Запланировано', stCls:'plan',
     owner:'Продакт AI (Алексей Уколов) при участии лида AI и ML.',
     steps:[
       'Описать простую и понятную всем сотрудникам инструкцию как эталон взаимодействия AI команды с RND & Enablement, Базовой платформой и CPO.',
@@ -1433,7 +1437,7 @@ const ROADMAP_TASKS=[
   {
     n:11, stage:3, date:'Целевой режим (шаблон с этапа 1)',
     title:'Двухчастное ТЗ для Базовой платформы, перевод в норму и пересборка',
-    status:'В процессе', stCls:'warn',
+    status:'Запланировано', stCls:'plan',
     owner:'Лид AI и ML (ТЗ, TDR, пересборка), Head PM (очерёдность заказов), команда Базовой платформы.',
     steps:[
       'Закрепить Часть 1 ТЗ (заказ новой возможности ядра из 3 полей: зачем нужно, скольким агентам нужно, на каком временном решении живём) через TDR и суперспринт.',
