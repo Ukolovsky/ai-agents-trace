@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Прототип «Настройщик (AI-02)» · BusinessPad</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="proto-root">
+    <!-- Left Prototype Navigation (Wiki Hub 03 Shell) -->
+    <aside class="proto-sidebar" aria-label="Навигация прототипа">
+      <div class="proto-brand">
+        <div class="proto-brand-row">
+          <div class="proto-logo">BP</div>
+          <div>
+            <div class="proto-title">Настройщик (AI-02)</div>
+            <div class="proto-subtitle">Фабрика пресетов · Каркас Wiki Hub 03</div>
+          </div>
+        </div>
+        <a class="proto-back-hub" href="../index.html">← Портал прототипов</a>
+      </div>
+
+      <div class="proto-role-box">
+        <div class="proto-section-label">Роль пользователя</div>
+        <div id="role-switcher" class="role-switcher"></div>
+      </div>
+
+      <div class="proto-tabs" role="tablist">
+        <button class="proto-tab active" data-tab="scenarios" role="tab" aria-selected="true">Сценарии <span id="uc-count-badge" class="tab-badge">10</span></button>
+        <button class="proto-tab" data-tab="screens" role="tab" aria-selected="false">Экраны <span id="scr-count-badge" class="tab-badge">10</span></button>
+      </div>
+
+      <div id="sidebar-list" class="proto-nav-scroll"></div>
+    </aside>
+
+    <!-- Right Area: Top Prototype Control Bar + BusinessPad Viewport -->
+    <div class="proto-main">
+      <header class="proto-topbar">
+        <div class="topbar-left">
+          <span id="step-counter" class="step-counter-chip">1 из 3</span>
+          <div class="topbar-titles">
+            <div class="topbar-uc-row">
+              <span id="uc-title" class="topbar-uc-title"></span>
+              <span id="step-type-chip" class="step-type-chip"></span>
+            </div>
+            <div id="step-precond" class="topbar-precond"></div>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <button id="btn-prev" class="bp-btn bp-btn-outlined bp-btn-sm" type="button">← Назад</button>
+          <button id="btn-next" class="bp-btn bp-btn-secondary bp-btn-sm" type="button">Далее →</button>
+          <button id="btn-reset" class="bp-btn bp-btn-text bp-btn-sm" type="button">Сначала</button>
+        </div>
+      </header>
+
+      <main class="proto-stage-wrap">
+        <div id="bp-viewport" class="bp-viewport"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Stage Overlay Modal (interactive preview when clicking a stage on BPM canvas) -->
+  <div id="stage-overlay-backdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="overlay-window">
+      <div class="overlay-header">
+        <div class="overlay-header-left">
+          <button id="overlay-close" class="icon-btn-outline" title="Закрыть">✕</button>
+          <div>
+            <div id="overlay-stage-title" class="overlay-title">Настройки этапа</div>
+            <div id="overlay-stage-sub" class="overlay-sub">Оверлей этапа · вертикальные вкладки</div>
+          </div>
+          <span id="overlay-stage-chip" class="bp-chip chip-lavender">Этап</span>
+        </div>
+      </div>
+      <div class="overlay-body">
+        <nav id="overlay-tabs" class="overlay-vtabs"></nav>
+        <div id="overlay-content" class="overlay-content"></div>
+      </div>
+      <div class="overlay-bottombar">
+        <span class="overlay-counter">Настроено: <strong id="overlay-count">4</strong></span>
+        <div class="overlay-actions">
+          <button id="overlay-cancel" class="bp-btn bp-btn-outlined bp-btn-sm" type="button">Закрыть</button>
+          <button id="overlay-save" class="bp-btn bp-btn-secondary bp-btn-sm" type="button">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Starter Packs Catalog Sidepage -->
+  <div id="catalog-backdrop" class="catalog-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="catalog-drawer">
+      <div class="catalog-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button id="catalog-close" class="icon-btn-outline" title="Закрыть">✕</button>
+          <div>
+            <div style="font-size:17px;font-weight:600">Каталог стартерпаков Фабрики пресетов</div>
+            <div style="font-size:12px;color:var(--text-secondary)">Выберите отраслевой стартерпак для предпросмотра или создания</div>
+          </div>
+        </div>
+      </div>
+      <div id="catalog-body" class="catalog-body"></div>
+      <div class="catalog-foot">
+        <span style="font-size:12px;color:var(--text-secondary)">Показано: <strong>4 стартерпака</strong></span>
+        <button id="catalog-close-btn" class="bp-btn bp-btn-outlined bp-btn-sm" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
