@@ -1,0 +1,86 @@
+/* Режим замечаний для дизайн-ревью. Инструмент ревьюера, не элемент макета BusinessPad. */
+.rv-root,.rv-root *{box-sizing:border-box}
+.rv-root{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.4;color:#263238}
+.rv-root button{font-family:inherit;cursor:pointer}
+.rv-root input:focus,.rv-root textarea:focus{outline:2px solid #455A64 !important;outline-offset:0;border:1px solid #455A64 !important}
+.rv-root :focus-visible{outline:2px solid #455A64 !important;outline-offset:1px}
+
+/* кнопка в шапке прототипа */
+.rv-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;margin-right:8px;border:1px solid #90A4AE;border-radius:6px;background:#ECEFF1;color:#37474F;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.rv-btn:hover{background:#CFD8DC}
+.rv-btn[aria-pressed=true]{background:#FFC107;border-color:#B28704;color:#212121}
+.rv-btn svg{width:15px;height:15px;flex:none}
+.rv-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#37474F;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.rv-btn[aria-pressed=true] .rv-badge{background:#212121}
+.rv-btn-list{width:28px;padding:0;justify-content:center;margin-right:8px}
+
+/* слои поверх области макета */
+.rv-overlay{position:fixed;z-index:2147482000;cursor:crosshair;outline:2px dashed #FFC107;outline-offset:-2px;background:rgba(255,193,7,.06);touch-action:manipulation}
+.rv-banner{position:fixed;z-index:2147482100;pointer-events:none;padding:4px 10px;border-radius:0 0 6px 6px;background:#212121;color:#FFE082;font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rv-pins{position:fixed;left:0;top:0;width:0;height:0;z-index:2147482900}
+.rv-pin{position:fixed;width:26px;height:26px;margin:-26px 0 0 -13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;background:#FFC107;border:2px solid #212121;color:#212121;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rv-pin span{transform:rotate(45deg);pointer-events:none}
+.rv-pin.rv-fixed{background:#B0BEC5;border-color:#546E7A;color:#37474F}
+.rv-pin.rv-draft{background:#fff;border-style:dashed}
+.rv-pin.rv-sel{box-shadow:0 0 0 3px #fff,0 0 0 5px #212121}
+.rv-pin.rv-flash{animation:rvflash .7s ease-in-out 4}
+@keyframes rvflash{0%,100%{box-shadow:0 0 0 0 rgba(255,193,7,.9)}50%{box-shadow:0 0 0 14px rgba(255,193,7,0)}}
+
+/* поповер */
+.rv-pop{position:fixed;z-index:2147483000;width:312px;max-width:calc(100vw - 16px);background:#fff;color:#263238;border:1px solid #455A64;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:12px}
+.rv-pop h4{margin:0 0 8px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rv-pop label{display:block;font-size:12px;color:#546E7A;margin:8px 0 3px}
+.rv-pop textarea,.rv-pop input[type=text]{width:100%;border:1px solid #B0BEC5;border-radius:6px;padding:6px 8px;font:inherit;color:#263238;background:#fff}
+.rv-pop textarea{min-height:84px;resize:vertical}
+.rv-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rv-b{height:30px;padding:0 12px;border-radius:6px;border:1px solid #90A4AE;background:#fff;color:#263238;font-size:13px}
+.rv-b:hover{background:#ECEFF1}
+.rv-b.rv-primary{background:#263238;color:#fff;border-color:#263238}
+.rv-b.rv-primary:hover{background:#37474F}
+.rv-b.rv-danger{color:#B71C1C;border-color:#E57373}
+.rv-b:disabled{opacity:.45;cursor:default}
+.rv-meta{font-size:12px;color:#607D8B}
+.rv-text{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.rv-anchor{font-size:12px;color:#546E7A;background:#F5F7F8;border-radius:6px;padding:5px 8px;margin-top:6px;word-break:break-word}
+.rv-chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;background:#FFF3C4;color:#7A5A00;border:1px solid #E6C34D}
+.rv-chip.rv-chip-fixed{background:#E3EBEE;color:#37474F;border-color:#B0BEC5}
+
+/* side page со списком */
+.rv-panel{position:fixed;top:0;right:0;bottom:0;z-index:2147482800;width:400px;max-width:100vw;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.25);border-left:1px solid #90A4AE;display:flex;flex-direction:column}
+.rv-ph{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#263238;color:#fff}
+.rv-ph h3{margin:0;font-size:15px;font-weight:700;flex:1}
+.rv-ph button{background:none;border:0;color:#fff;font-size:22px;line-height:1;width:30px;height:30px;border-radius:6px}
+.rv-ph button:hover{background:rgba(255,255,255,.15)}
+.rv-sync{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #ECEFF1;font-size:12px;color:#455A64}
+.rv-dot{width:9px;height:9px;border-radius:50%;background:#9E9E9E;flex:none}
+.rv-sync.ok .rv-dot{background:#2E7D32}
+.rv-sync.off .rv-dot{background:#C62828}
+.rv-sync.busy .rv-dot{background:#F9A825}
+.rv-sync .rv-sp{flex:1}
+.rv-link{background:none;border:0;color:#1565C0;text-decoration:underline;padding:0;font-size:12px}
+.rv-filters{padding:10px 14px;border-bottom:1px solid #ECEFF1}
+.rv-seg{display:flex;border:1px solid #90A4AE;border-radius:6px;overflow:hidden}
+.rv-seg button{flex:1;border:0;border-right:1px solid #90A4AE;background:#fff;padding:6px 4px;font-size:12px;color:#37474F}
+.rv-seg button:last-child{border-right:0}
+.rv-seg button[aria-pressed=true]{background:#263238;color:#fff}
+.rv-chk{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#37474F}
+.rv-list{flex:1;overflow:auto;padding:4px 0 12px}
+.rv-g{padding:10px 14px 4px;font-weight:700;font-size:12px;color:#263238;background:#F5F7F8;border-top:1px solid #ECEFF1;position:sticky;top:0}
+.rv-s{padding:6px 14px 0;font-size:11px;color:#78909C;text-transform:none}
+.rv-it{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #F0F3F4;background:#fff;padding:8px 14px;color:#263238}
+.rv-it:hover{background:#FFF8E1}
+.rv-it .rv-num{flex:none;width:24px;height:24px;border-radius:50%;background:#FFC107;border:2px solid #212121;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center}
+.rv-it.rv-fixed .rv-num{background:#B0BEC5;border-color:#546E7A}
+.rv-it .rv-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;white-space:pre-wrap}
+.rv-it .rv-m{font-size:11px;color:#78909C;margin-top:2px}
+.rv-empty{padding:28px 18px;color:#78909C;text-align:center}
+.rv-foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #CFD8DC;background:#fff}
+.rv-foot .rv-b{flex:1}
+.rv-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483100;background:#212121;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;max-width:90vw}
+
+@media (max-width:640px){
+  .rv-btn-text{display:none}
+  .rv-btn{padding:0 8px;margin-right:4px}
+  .rv-pop{left:8px !important;right:8px;bottom:8px;top:auto !important;width:auto;max-width:none}
+  .rv-panel{width:100vw}
+}

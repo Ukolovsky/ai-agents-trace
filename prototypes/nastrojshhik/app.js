@@ -13,6 +13,8 @@
     procTimer: null,
     selectedStage: null,
     overlayTab: "Общие настройки",
+    sideOpen: true,
+    headCollapsed: false,
   };
 
   function allUCs() {
@@ -127,25 +129,28 @@
   }
 
   // ===== Render Left Sidebar =====
+  function setRole(roleId) {
+    state.role = roleId;
+    const vis = visibleGroups().flatMap((g) => g.ucs);
+    if (!vis.some((u) => u.id === state.ucId) && vis.length) {
+      goTo(vis[0].id, 0);
+    } else {
+      renderAll();
+    }
+  }
+
   function renderRoles() {
+    const sel = document.getElementById("role-select");
+    sel.innerHTML = D.roles.map((r) => `<option value="${r.id}" ${state.role === r.id ? "selected" : ""}>${r.label}</option>`).join("");
+    sel.onchange = () => setRole(sel.value);
+    const total = allUCs().length;
+    const avail = visibleGroups().flatMap((g) => g.ucs).length;
+    document.getElementById("role-avail").textContent = `Доступно: ${avail} из ${total} сценариев`;
     const el = document.getElementById("role-switcher");
     el.innerHTML = D.roles
-      .map(
-        (r) =>
-          `<button class="role-btn ${state.role === r.id ? "active" : ""}" data-role="${r.id}" type="button">${r.label}</button>`
-      )
+      .map((r) => `<button class="role-btn ${state.role === r.id ? "active" : ""}" data-role="${r.id}" type="button">${r.label}</button>`)
       .join("");
-    el.querySelectorAll(".role-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.role = btn.dataset.role;
-        const vis = visibleGroups().flatMap((g) => g.ucs);
-        if (!vis.some((u) => u.id === state.ucId) && vis.length) {
-          goTo(vis[0].id, 0);
-        } else {
-          renderAll();
-        }
-      });
-    });
+    el.querySelectorAll(".role-btn").forEach((btn) => btn.addEventListener("click", () => setRole(btn.dataset.role)));
   }
 
   function renderSidebarList() {
@@ -208,19 +213,71 @@
   }
 
   // ===== Render Topbar =====
+  const KIND_COLOR = {
+    "Старт": "lightGrey", "Нажатие": "lightGrey", "Действие": "lightGrey", "Событие": "pastelBlue",
+    "Обработка": "pastelBlue", "Успех": "pastelGreen", "Альтернатива": "pastelBlue",
+    "Валидация": "pastelYellow", "Предупреждение": "pastelYellow",
+    "Ошибка": "pastelOrange", "Нет права": "pastelLavender",
+  };
+  const BRANCH_KINDS = ["Успех", "Альтернатива", "Ошибка", "Нет права"];
+
+  function ucCode(uc) { return "UC-НАСТ-" + uc.id.replace(/^UC-0?/, ""); }
+
+  function flatVisible() { return visibleGroups().flatMap((g) => g.ucs); }
+
   function renderTopbar() {
     const uc = findUC(state.ucId);
     const step = uc.steps[state.stepIdx];
-    document.getElementById("step-counter").textContent = `${state.stepIdx + 1} из ${uc.steps.length}`;
-    document.getElementById("uc-title").textContent = `${uc.id} · ${step.title}`;
-    document.getElementById("step-precond").textContent = step.precond || "";
+    const pos = `${state.stepIdx + 1} из ${uc.steps.length}`;
+    document.getElementById("step-counter").textContent = pos;
+    document.getElementById("uc-title").textContent = `${ucCode(uc)} «${uc.title}»`;
 
     const chip = document.getElementById("step-type-chip");
-    chip.className = "step-type-chip type-" + step.type;
-    chip.innerHTML =
-      step.type === "processing"
-        ? `<span class="bp-spinner-sm"></span> ${step.typeLabel}`
-        : step.typeLabel;
+    chip.className = "hchip head-kind hk-" + (KIND_COLOR[step.typeLabel] || "lightGrey");
+    chip.textContent = step.typeLabel;
+
+    const role = D.roles.find((r) => r.id === state.role);
+    document.getElementById("head-role").textContent = "Роль: " + (role ? role.label : "");
+
+    let n = 0;
+    document.getElementById("head-steps").innerHTML = uc.steps
+      .map((st, idx) => {
+        const branch = BRANCH_KINDS.includes(st.typeLabel);
+        if (!branch) n++;
+        const label = (branch ? "" : n + ". ") + st.typeLabel;
+        const active = idx === state.stepIdx;
+        const color = active ? "active" : (KIND_COLOR[st.typeLabel] || "lightGrey");
+        return `<button class="hchip hk-${color}" data-step="${idx}" data-step-idx="${idx}" type="button">${label}</button>`;
+      })
+      .join("");
+    document.querySelectorAll("#head-steps [data-step-idx]").forEach((b) => {
+      b.addEventListener("click", () => goTo(uc.id, parseInt(b.dataset.stepIdx, 10)));
+    });
+
+    document.getElementById("step-precond").textContent = step.precond || step.title || "";
+
+    const vis = flatVisible();
+    const ui = vis.findIndex((u) => u.id === uc.id);
+    const atStart = state.stepIdx === 0 && ui <= 0;
+    const atEnd = state.stepIdx === uc.steps.length - 1 && ui === vis.length - 1;
+    ["btn-prev", "head-prev", "sb-prev"].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = atStart; });
+    ["btn-next", "head-next", "sb-next"].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = atEnd; });
+
+    document.getElementById("sb-pos").innerHTML = `${pos}<span class="sb-kind">: ${step.typeLabel}</span>`;
+    applyShellState();
+  }
+
+  function applyShellState() {
+    const side = document.querySelector(".proto-sidebar");
+    side.classList.toggle("hidden", !state.sideOpen);
+    document.getElementById("side-open").classList.toggle("hidden", state.sideOpen);
+    const head = document.getElementById("proto-head");
+    head.classList.toggle("collapsed", state.headCollapsed);
+    document.getElementById("head-body").style.display = state.headCollapsed ? "none" : "";
+    document.querySelector(".headnav").style.display = state.headCollapsed ? "none" : "";
+    document.querySelector(".head-titles").style.display = state.headCollapsed ? "none" : "";
+    document.getElementById("ctl-toggle").innerHTML = state.headCollapsed ? "Показать панель&nbsp;управления" : "Скрыть панель&nbsp;управления";
+    document.getElementById("stepbar").classList.toggle("hidden", !state.headCollapsed);
   }
 
   // ===== Render BusinessPad Viewport =====
@@ -1006,6 +1063,12 @@
   document.getElementById("btn-prev").addEventListener("click", prevStep);
   document.getElementById("btn-next").addEventListener("click", nextStep);
   document.getElementById("btn-reset").addEventListener("click", () => goTo(state.ucId, 0));
+  ["head-prev", "sb-prev"].forEach((id) => document.getElementById(id).addEventListener("click", prevStep));
+  ["head-next", "sb-next"].forEach((id) => document.getElementById(id).addEventListener("click", nextStep));
+  document.getElementById("sb-reset").addEventListener("click", () => goTo(state.ucId, 0));
+  document.getElementById("ctl-toggle").addEventListener("click", () => { state.headCollapsed = !state.headCollapsed; applyShellState(); });
+  document.getElementById("side-close").addEventListener("click", () => { state.sideOpen = false; applyShellState(); });
+  document.getElementById("side-open").addEventListener("click", () => { state.sideOpen = true; applyShellState(); });
 
   document.getElementById("overlay-close").addEventListener("click", () => document.getElementById("stage-overlay-backdrop").classList.add("hidden"));
   document.getElementById("overlay-cancel").addEventListener("click", () => document.getElementById("stage-overlay-backdrop").classList.add("hidden"));
