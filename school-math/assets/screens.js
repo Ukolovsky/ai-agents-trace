@@ -197,21 +197,33 @@ route('hero',true,()=>{const s=UI.cur(),st=S.stageOf(s),n=S.passedCount(s),L=S.l
 
 // ---------- сумка, снаряжение, лавка ----------
 const statTxt=it=>Object.entries(it.stats).map(([k,v])=>({power:'сила +'+v,mp:'MP +'+v,hp:'HP +'+v,time:'+'+v+' с на ответ босса'}[k])).join(', ');
-route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned),eq=s.inventory.equipped;const X=S.stats(s);const A=s.abilities;const worn=new Set(S.wornAbilities(s));const stones=S.stonesOf(s),used=S.stonesUsed(s);
+let itemsHero='lumik';
+route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned);const A=s.abilities;const stones=S.stonesOf(s),used=S.stonesUsed(s);
+ const heroes=S.partyHeroes?S.partyHeroes(s):['lumik'];if(!heroes.includes(itemsHero))itemsHero='lumik';const hid=itemsHero;const eq=S.gearOf?S.gearOf(s,hid):s.inventory.equipped;
+ const X=S.stats(s,hid);const worn=new Set(S.wornAbilities(s,hid));
  const abil=id=>{const a=S.ABIL[id];const learned=A.learned.includes(id);const sp=Math.min(A.sparks[id]||0,a.sparks);return {a,learned,sp}};
- const card=it=>{const has=own.has(it.id),on=eq[it.slot]===it.id;const ab=it.ability?abil(it.ability):null;const why=has?null:S.canBuyEquip(s,it);
-  return `<div class="item ${has?'':'off'} ${on?'eq':''}"><div class="ic">${it.ic}</div><b>${esc((S.itemName&&S.itemName(it))||it.nameRu||it.name)}</b><div class="sub">${statTxt(it)||'&nbsp;'}</div>
+ const nm=it=>esc((S.itemName&&S.itemName(it))||it.nameRu||it.name);
+ const who=it=>{const hs=S.itemHeroes?S.itemHeroes(it):null;return hs?hs.map(h=>S.heroNameOf(h)).join(', '):''};
+ const card=it=>{const has=own.has(it.id),on=eq[it.slot]===it.id;const ab=it.ability?abil(it.ability):null;const why=has?null:S.canBuyEquip(s,it);const other=has&&!on&&S.gearHeroes?S.gearHeroes().find(h=>h!==hid&&Object.values(S.gearOf(s,h)).includes(it.id)):null;const pr=S.shopPrice?S.shopPrice(s,it):it.price;
+  return `<div class="item ${has?'':'off'} ${on?'eq':''}" data-item="${it.id}"><div class="ic">${it.ic}</div><b>${nm(it)}</b><div class="sub">${statTxt(it)||'&nbsp;'}${it.element?` · стихия: ${esc({fire:'огонь',ice:'лёд',lightning:'молния',light:'свет'}[it.element]||it.element)}`:''}</div>
+  ${who(it)?`<div class="sub who">носит: ${esc(who(it))}</div>`:''}
   ${ab?`<div class="sub abl">учит «${esc(ab.a.name)}»: ${esc(ab.a.text)}<div class="bar spark"><b style="width:${100*ab.sp/ab.a.sparks}%"></b></div>${ab.learned?'<span class="tag ok">выучено</span>':`искры ${ab.sp} из ${ab.a.sparks}`}</div>`:''}
   ${it.cond?`<div class="sub" style="color:#ffd98a">${esc(it.cond)}</div>`:''}
-  ${has?(on?`<span class="tag gold">надето</span>`:`<button class="btn sm" data-eq="${it.id}" style="margin-top:6px">Надеть</button>`):it.price!=null&&!it.trophy?`<button class="btn sm gold" data-buyeq="${it.id}" ${why?'disabled':''} style="margin-top:6px">${UI.crystal()} ${it.price}</button>${why&&why!=='Не хватает кристаллов'?`<div class="sub">${esc(why)}</div>`:''}`:'<span class="lock"></span>'}</div>`};
- return UI.top('items')+`<div class="row" style="align-items:flex-start"><div class="win" style="width:300px;max-width:100%"><div class="title-plate">Снаряжение</div><img class="sprite idle" src="${UI.heroImg(s)}" style="height:200px;margin:0 auto;${UI.heroCss(s)}" alt="">
-  <table class="t">${Object.entries(S.SLOTS).map(([k,n])=>{const it=S.ITEMS.find(i=>i.id===eq[k]);return `<tr><td>${n}</td><td>${it?it.ic+' '+esc((S.itemName&&S.itemName(it))||it.nameRu||it.name):'<span class="sub">пусто</span>'}</td></tr>`}).join('')}</table>
-  <div class="sub" style="margin-top:6px">Сила магии ${X.power} · HP ${X.hp} · MP ${X.mp}${X.time?` · +${X.time} с на ответ босса`:''}</div>
+  ${other?`<div class="sub">сейчас надето у героя ${esc(S.heroNameOf(other))}</div>`:''}
+  ${has?(on?`<span class="tag gold">надето</span>`:`<button class="btn sm" data-eq="${it.id}" style="margin-top:6px">Надеть</button>`):it.price!=null&&!it.trophy&&it.wave!==2&&!it.startFor?`<button class="btn sm gold" data-buyeq="${it.id}" ${why?'disabled':''} style="margin-top:6px">${UI.crystal()} ${pr}</button>${why&&why!=='Не хватает кристаллов'?`<div class="sub">${esc(why)}</div>`:''}`:'<span class="lock"></span>'}</div>`};
+ const mine=it=>!S.heroCanWear||S.heroCanWear(it,hid);
+ const hname=S.heroNameOf?S.heroNameOf(hid):'Люмик';
+ const SUBJH={mira:'russian',kira:'reading',shustrik:'world',bronek:'english',nyamka:'tech',elya:'music',amarant:'finance',aglaya:'art'};
+ const hc=hid==='lumik'?null:(S.COMPANIONS||[]).find(c=>c.id===hid);const himg=hid==='lumik'?UI.heroImg(s):(((hc&&S.companionLook&&(S.companionLook(s,hc)||{}).img)||(hc&&hc.img))||UI.heroImg(s));
+ const sw=`<div class="hero-switch" id="heroswitch" role="tablist" aria-label="Герой отряда">${heroes.map(h=>`<button type="button" class="btn sm hsw ${h===hid?'gold':''}" data-hero="${h}" role="tab" aria-selected="${h===hid}">${esc(S.heroNameOf(h))}</button>`).join('')}</div>`;
+ return UI.top('items')+`<div class="win hero-switch-win"><div class="title-plate">Герой отряда</div>${sw}<div class="sub" style="margin-top:6px">Выбери героя: ниже его слоты и снаряжение, которое он может носить. Сумка и кристаллы общие.</div></div><div class="row" style="align-items:flex-start"><div class="win" style="width:300px;max-width:100%"><div class="title-plate">Снаряжение: ${esc(hname)}</div><img class="sprite idle" src="${himg}" style="height:200px;margin:0 auto;${hid==='lumik'?UI.heroCss(s):''}" alt="">
+  <table class="t" id="slottable">${Object.entries(S.SLOTS).map(([k,n])=>{const it=S.ITEMS.find(i=>i.id===eq[k]);return `<tr data-slot="${k}"><td>${n}</td><td>${it?it.ic+' '+nm(it):'<span class="sub">пусто</span>'}</td></tr>`}).join('')}</table>
+  <div class="sub" style="margin-top:6px">Сила ${X.power} · HP ${X.hp} · MP ${X.mp}${X.time?` · +${X.time} с на ответ босса`:''}</div>
   <div class="title-plate" style="margin-top:12px">Способности</div><div class="sub">Камни силы: ${used} из ${stones} (1 на старте, ещё по одному за босса класса и редко за босса предмета)</div>
   <ul class="menu abls">${Object.keys(S.ABIL).filter(id=>A.learned.includes(id)||worn.has(id)).map(id=>{const {a,learned}=abil(id);const act=A.active.includes(id);return `<li>${learned?(act?'◆':'◇'):'✧'} ${esc(a.name)} <span class="r">${learned?`<button class="btn sm ${act?'gold':''}" data-ab="${id}">${act?'включена':'включить'} · ${a.stones}◆</button>`:'пока надет предмет'}</span><div class="sub">${esc(a.text)}</div></li>`}).join('')||'<li class="sub">Надень предмет со способностью и отвечай верно: каждая искра приближает обучение.</li>'}</ul></div>
- <div class="grow" style="min-width:280px"><div class="win"><div class="title-plate">Лавка снаряжения</div>
+ <div class="grow" style="min-width:280px"><div class="win"><div class="title-plate">Лавка снаряжения: ${esc(hname)}</div>
   <div class="sub" style="margin-bottom:6px">Кристаллы общие: их можно тратить на желания и на снаряжение. Предмет усиливает урон, HP, MP или время, а его способность выучивается искрами: 1 за верный ответ, 2 за суперкрит. Победу всегда решают верные ответы.</div>
-  ${Object.entries(S.SLOTS).map(([k,n])=>`<h3 class="slot">${n}</h3><div class="items">${S.ITEMS.filter(it=>it.slot===k).map(card).join('')}</div>`).join('')}</div>
+  ${Object.entries(S.SLOTS).map(([k,n])=>{const list=S.ITEMS.filter(it=>it.slot===k&&mine(it));return list.length?`<h3 class="slot">${n}</h3><div class="items">${list.map(card).join('')}</div>`:''}).join('')}</div>
  <div class="win"><div class="title-plate">Лавка зелий и свитков</div><div class="items">
   ${S.SHOP.map(x=>`<div class="item"><div class="ic">${x.ic}</div><b>${esc(x.name)}</b><div class="sub">${esc(x.desc)}</div><div>В сумке: ${s.inventory.bag[x.id]||0}</div><button class="btn sm gold" data-buy="${x.id}" ${S.available(s)<x.price?'disabled':''} style="margin-top:6px">Купить за ${x.price}</button></div>`).join('')}</div>
   <div class="sub" style="margin-top:8px">Расходники для боя покупаются сразу, без одобрения. Реальные желания одобряет родитель.</div></div>
@@ -229,8 +241,9 @@ route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned),eq=s.inv
     return `<div class="item" style="min-width:220px"><b>${esc(rec.name)}</b><div class="sub">${esc(rec.desc||'')}</div><div class="sub">Нужно: ${esc(need)}</div><div>${UI.crystal()} ${rec.cost}</div><button class="btn sm gold" data-craft="${rec.id}" ${ok?'':'disabled'}>Собрать</button></div>`;
   }).join('')}`:`<div class="fb">Лавка синтеза откроется после первой победы над мини-боссом или боссом, когда появится первый трофейный материал.</div>`}
  </div></div></div>`},
- ()=>{$$('[data-eq]').forEach(b=>b.onclick=()=>{S.equip(UI.cur(),b.dataset.eq);UI.render()});
-  $$('[data-buyeq]').forEach(b=>b.onclick=()=>{const e=S.buyEquip(UI.cur(),b.dataset.buyeq);if(e)UI.toast(e);else{S.equip(UI.cur(),b.dataset.buyeq);UI.toast('Куплено и надето!')}UI.render()});
+ ()=>{$$('[data-hero]').forEach(b=>b.onclick=()=>{itemsHero=b.dataset.hero;UI.render()});
+  $$('[data-eq]').forEach(b=>b.onclick=()=>{const e=S.equip(UI.cur(),b.dataset.eq,itemsHero);if(e)UI.toast(e);UI.render()});
+  $$('[data-buyeq]').forEach(b=>b.onclick=()=>{const e=S.buyEquip(UI.cur(),b.dataset.buyeq);if(e)UI.toast(e);else{const e2=S.equip(UI.cur(),b.dataset.buyeq,itemsHero);UI.toast(e2?('Куплено. '+e2):'Куплено и надето!')}UI.render()});
   $$('[data-ab]').forEach(b=>b.onclick=()=>{const e=S.toggleAbility(UI.cur(),b.dataset.ab);if(e)UI.toast(e);UI.render()});
   $$('[data-buy]').forEach(b=>b.onclick=()=>{if(S.buy(UI.cur(),b.dataset.buy)){UI.toast('Куплено!');UI.render()}else UI.toast('Не хватает кристаллов')});
   $$('[data-craft]').forEach(b=>b.onclick=()=>{const e=S.craft(UI.cur(),b.dataset.craft);if(e)UI.toast(e);else UI.toast('Собрано!');UI.render()})});
@@ -363,4 +376,12 @@ function mountParent(){const R=()=>UI.render();
 
  $('#chpin').onclick=()=>{const a=S.app();a.parentPinHash=null;S.saveApp(a);open=false;pin='';pin1=null;R()};
 }
+})();
+
+/* r21: в полях цены желания с клавиатуры и вставкой принимаются только цифры (fill в тестах не затрагивается) */
+(function(){
+ const SEL='#pwprice,#wprice,[data-price],[data-req-price]';
+ const hit=t=>t&&t.matches&&t.matches(SEL);
+ document.addEventListener('keydown',e=>{if(!hit(e.target))return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(['e','E','+','-','.',','].includes(e.key))e.preventDefault()});
+ document.addEventListener('paste',e=>{if(!hit(e.target))return;const txt=((e.clipboardData||window.clipboardData)&&((e.clipboardData||window.clipboardData).getData('text')))||'';if(/[eE+\-.,]/.test(txt)){e.preventDefault();const clean=txt.replace(/[^0-9]/g,'');if(clean){try{document.execCommand('insertText',false,clean)}catch(x){}}}});
 })();

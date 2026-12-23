@@ -847,3 +847,43 @@ body.infight .enemywin #need{display:none!important}}
   .req-title-in{flex:1 0 100%}
   .req-price-in{flex:1 1 100px}
 }
+
+/* r21: переключатель героев на #/items */
+.hero-switch-win{margin-bottom:14px}
+.hero-switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.hero-switch .hsw{min-height:36px;padding:6px 14px;white-space:nowrap}
+.hero-switch .hsw.gold{box-shadow:0 0 0 2px rgba(255,214,107,.55)}
+.item .who{color:#cfe0ff}
+@media (max-width:480px){
+  .hero-switch{gap:6px}
+  .hero-switch .hsw{flex:1 1 auto;padding:6px 10px;font-size:14px;min-height:40px;text-align:center}
+}
+
+/* r21: подменю личных команд героев в бою (Б-26) */
+body.infight .cmd[data-hero] li .r{opacity:.85;font-size:.86em;margin-left:6px}
+body.infight .cmd[data-hero] li.off{opacity:.5;cursor:default}
+/* r21: в длинных подменю героев «Назад» вынесена под прокручиваемый список (.cmdback), чтобы не закрывать пункты */
+body.infight .cmdwin>.cmdback{flex:none;margin-top:4px;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;border:1px solid rgba(255,255,255,.3);background:#15245a;color:inherit;font-size:16px;padding:4px 8px;text-align:center}
+body.infight .cmdwin>.cmdback[hidden]{display:none}
+@media (max-width:700px){body.infight .cmdwin>.cmdback{min-height:40px;font-size:15px}}
+body.infight .cmd[data-menu=wht] li,body.infight .cmd[data-menu=summon] li,body.infight .cmd[data-menu=skill] li,body.infight .cmd[data-menu=swdart] li,body.infight .cmd[data-menu=swdmag] li,body.infight .cmd[data-menu=dragon] li,body.infight .cmd[data-menu=blu] li,body.infight .cmd[data-menu=flair] li,body.infight .cmd[data-menu=throw] li,body.infight .cmd[data-menu=seiken] li{padding-top:4px;padding-bottom:4px}
+@media (max-width:700px){
+  body.infight .cmd[data-hero] li{white-space:normal;line-height:1.15}
+  body.infight .cmd[data-hero] li .r{display:block;margin-left:0;font-size:11px}
+}
+
+/* r21: кнопка «Закрыть кабинет» на 360 px */
+@media (max-width:480px){
+  .topbar:has(#pclose){flex-wrap:wrap;row-gap:6px}
+  .topbar:has(#pclose) .tag{white-space:normal;min-width:0}
+  .topbar #pclose{flex:none;white-space:nowrap;padding:6px 10px;font-size:14px}
+}
+/* r21: «Назад», вынесенная под список подменю героя */
+body.infight #cmd li.backout[data-c="back"]{position:fixed;background:#15245a;box-shadow:none;border:1px solid rgba(255,255,255,.3);box-sizing:border-box}
+body.infight #cmd li.backout[data-c="back"]{border:0}
+/* r21: подменю личных команд героев на узких экранах как подменю магии: 2 колонки, цена под названием */
+@media (max-width:700px){
+ body.infight .cmd[data-hero][data-menu=wht],body.infight .cmd[data-hero][data-menu=summon],body.infight .cmd[data-hero][data-menu=skill],body.infight .cmd[data-hero][data-menu=swdart],body.infight .cmd[data-hero][data-menu=swdmag],body.infight .cmd[data-hero][data-menu=dragon],body.infight .cmd[data-hero][data-menu=blu],body.infight .cmd[data-hero][data-menu=flair],body.infight .cmd[data-hero][data-menu=throw],body.infight .cmd[data-hero][data-menu=seiken]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.infight .cmd[data-hero]:not([data-menu=main]) li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+ body.infight .cmd[data-hero]:not([data-menu=main]) li .r{display:block;margin:2px 0 0}
+}

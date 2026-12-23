@@ -95,7 +95,10 @@
       "price": 0,
       "cond": "выдан на старте",
       "shopTier": "start",
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "staff2",
@@ -109,7 +112,10 @@
       "ability": "doubleBeam",
       "retired": true,
       "cond": "больше не продаётся; если уже куплен, остаётся",
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "staff3",
@@ -128,7 +134,10 @@
         "subject": "math",
         "index": 0
       },
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "hat1",
@@ -325,7 +334,10 @@
       "shopTier": "trophy",
       "hero": "lumik",
       "element": "fire",
-      "nameRu": "Посох жара"
+      "nameRu": "Посох жара",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "staff_frost",
@@ -342,7 +354,10 @@
       "shopTier": "trophy",
       "hero": "lumik",
       "element": "ice",
-      "nameRu": "Посох стужи"
+      "nameRu": "Посох стужи",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "staff_path",
@@ -362,7 +377,10 @@
         "index": 0
       },
       "cond": "лавка после Плясуна Кляксы",
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "hat_path",
@@ -452,7 +470,10 @@
         "index": 0
       },
       "cond": "лавка после первого мини математики 5 класса",
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "hat_year5",
@@ -530,7 +551,10 @@
       "wave": 2,
       "shopTier": "wave2",
       "cond": "задел волны 2, в игре не продаётся",
-      "hero": "lumik"
+      "hero": "lumik",
+      "heroes": [
+        "lumik"
+      ]
     },
     {
       "id": "staff_lightning",
@@ -551,7 +575,1582 @@
         "5": 42
       },
       "shopTier": "g3",
-      "cond": "лавка с 3 класса"
+      "cond": "лавка с 3 класса",
+      "heroes": [
+        "lumik"
+      ]
+    },
+    {
+      "id": "mira_rod",
+      "name": "Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 5,
+        "acc": 8
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 0,
+      "startFor": [
+        "mira"
+      ],
+      "cond": "выдаётся, когда герой входит в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "mira_mythril_rod",
+      "name": "Mythril Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 6,
+        "acc": 8
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 15,
+      "priceByGrade": {
+        "3": 15,
+        "4": 18,
+        "5": 21
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса",
+      "s7": true
+    },
+    {
+      "id": "mira_stardust_rod",
+      "name": "Stardust Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 7,
+        "acc": 8
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 19,
+      "priceByGrade": {
+        "3": 19,
+        "4": 23,
+        "5": 27
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса",
+      "s7": true
+    },
+    {
+      "id": "mira_healing_rod",
+      "name": "Healing Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 44,
+      "priceByGrade": {
+        "3": 44,
+        "4": 53,
+        "5": 62
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "mira_asuras_rod",
+      "name": "Asura's Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 11,
+        "acc": 10
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 80,
+      "priceByGrade": {
+        "3": 80,
+        "4": 96,
+        "5": 112
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "mira_wizard_rod",
+      "name": "Wizard Rod",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 13,
+        "acc": 10
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": 100,
+      "priceByGrade": {
+        "3": 100,
+        "4": 120,
+        "5": 140
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "mira_whale_whisker",
+      "name": "Whale Whisker",
+      "ic": "🪄",
+      "slot": "weapon",
+      "stats": {
+        "power": 15,
+        "acc": 10
+      },
+      "heroes": [
+        "mira"
+      ],
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "multina_racket",
+      "name": "Multina Racket",
+      "ic": "🏸",
+      "slot": "weapon",
+      "stats": {
+        "power": 7,
+        "acc": 8
+      },
+      "heroes": [
+        "mira",
+        "elya"
+      ],
+      "kind": "ракетка",
+      "price": null,
+      "shopTier": "path",
+      "cond": "цена в ТЗ не сверена, в лавке не продаётся",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "s7": true
+    },
+    {
+      "id": "shu_dagger",
+      "name": "Dagger",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 5,
+        "acc": 8
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 0,
+      "startFor": [
+        "shustrik"
+      ],
+      "cond": "выдаётся, когда герой входит в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "shu_mage_masher",
+      "name": "Mage Masher",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 6,
+        "acc": 8
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 15,
+      "priceByGrade": {
+        "3": 15,
+        "4": 18,
+        "5": 21
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса",
+      "s7": true
+    },
+    {
+      "id": "shu_mythril_dagger",
+      "name": "Mythril Dagger",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 8,
+        "acc": 8
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 24,
+      "priceByGrade": {
+        "3": 24,
+        "4": 29,
+        "5": 34
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "shu_butterfly_sword",
+      "name": "Butterfly Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 9,
+        "acc": 10
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "kind": "воровской меч",
+      "price": null,
+      "shopTier": "path",
+      "cond": "цена в ТЗ не сверена, в лавке не продаётся",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "s7": true
+    },
+    {
+      "id": "shu_the_ogre",
+      "name": "The Ogre",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "kind": "воровской меч",
+      "price": null,
+      "shopTier": "path",
+      "cond": "цена в ТЗ не сверена, в лавке не продаётся",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "s7": true
+    },
+    {
+      "id": "shu_gladius",
+      "name": "Gladius",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 12,
+        "acc": 10
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 58,
+      "priceByGrade": {
+        "3": 58,
+        "4": 70,
+        "5": 81
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "shu_zorlin_shape",
+      "name": "Zorlin Shape",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 150,
+      "priceByGrade": {
+        "3": 150,
+        "4": 180,
+        "5": 200
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "shu_orichalcon",
+      "name": "Orichalcon",
+      "ic": "🗡",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "shustrik"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "elya_golems_flute",
+      "name": "Golem's Flute",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 7,
+        "acc": 8
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": 0,
+      "startFor": [
+        "elya"
+      ],
+      "cond": "выдаётся, когда герой входит в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "elya_lamias_flute",
+      "name": "Lamia's Flute",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 9,
+        "acc": 10
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": 95,
+      "priceByGrade": {
+        "3": 95,
+        "4": 114,
+        "5": 133
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "elya_fairy_flute",
+      "name": "Fairy Flute",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": 112,
+      "priceByGrade": {
+        "3": 112,
+        "4": 134,
+        "5": 157
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "elya_hamelin",
+      "name": "Hamelin",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 11,
+        "acc": 10
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": 142,
+      "priceByGrade": {
+        "3": 142,
+        "4": 170,
+        "5": 199
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "elya_sirens_flute",
+      "name": "Siren's Flute",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 12,
+        "acc": 10
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": 175,
+      "priceByGrade": {
+        "3": 175,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "elya_angel_flute",
+      "name": "Angel Flute",
+      "ic": "🎶",
+      "slot": "weapon",
+      "stats": {
+        "power": 14,
+        "acc": 10
+      },
+      "heroes": [
+        "elya"
+      ],
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "bro_broadsword",
+      "name": "Broadsword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 5,
+        "acc": 8
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 0,
+      "startFor": [
+        "bronek"
+      ],
+      "cond": "выдаётся, когда герой входит в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "bro_iron_sword",
+      "name": "Iron Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 7,
+        "acc": 8
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 16,
+      "priceByGrade": {
+        "3": 16,
+        "4": 19,
+        "5": 22
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_mythril_sword",
+      "name": "Mythril Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 8,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 32,
+      "priceByGrade": {
+        "3": 32,
+        "4": 38,
+        "5": 45
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_blood_sword",
+      "name": "Blood Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "bro_ice_brand",
+      "name": "Ice Brand",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 15,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "element": "ice",
+      "price": 94,
+      "priceByGrade": {
+        "3": 94,
+        "4": 113,
+        "5": 132
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_coral_sword",
+      "name": "Coral Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 16,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "element": "lightning",
+      "price": 100,
+      "priceByGrade": {
+        "3": 100,
+        "4": 120,
+        "5": 140
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_diamond_sword",
+      "name": "Diamond Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 118,
+      "priceByGrade": {
+        "3": 118,
+        "4": 142,
+        "5": 165
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_flame_saber",
+      "name": "Flame Saber",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "element": "fire",
+      "price": 130,
+      "priceByGrade": {
+        "3": 130,
+        "4": 156,
+        "5": 182
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_rune_blade",
+      "name": "Rune Blade",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_defender",
+      "name": "Defender",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_ultima_sword",
+      "name": "Ultima Sword",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "kind": "рыцарский меч",
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "bro_excalibur",
+      "name": "Excalibur",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "kind": "рыцарский меч",
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "bro_ragnarok",
+      "name": "Ragnarok",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "kind": "рыцарский меч",
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "bro_excalibur2",
+      "name": "Excalibur II",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "bronek"
+      ],
+      "kind": "рыцарский меч",
+      "price": null,
+      "trophy": true,
+      "shopTier": "trophy",
+      "cond": "находка или трофей, в лавке не продаётся",
+      "s7": true
+    },
+    {
+      "id": "kira_javelin",
+      "name": "Javelin",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 8,
+        "acc": 8
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 22,
+      "priceByGrade": {
+        "3": 22,
+        "4": 26,
+        "5": 31
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_mythril_spear",
+      "name": "Mythril Spear",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 8,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 28,
+      "priceByGrade": {
+        "3": 28,
+        "4": 34,
+        "5": 39
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_partisan",
+      "name": "Partisan",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 40,
+      "priceByGrade": {
+        "3": 40,
+        "4": 48,
+        "5": 56
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_ice_lance",
+      "name": "Ice Lance",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 13,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "element": "ice",
+      "price": 61,
+      "priceByGrade": {
+        "3": 61,
+        "4": 73,
+        "5": 85
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_trident",
+      "name": "Trident",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 15,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 90,
+      "priceByGrade": {
+        "3": 90,
+        "4": 108,
+        "5": 126
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_heavy_lance",
+      "name": "Heavy Lance",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 118,
+      "priceByGrade": {
+        "3": 118,
+        "4": 142,
+        "5": 165
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_obelisk",
+      "name": "Obelisk",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "price": 150,
+      "priceByGrade": {
+        "3": 150,
+        "4": 180,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "kira_holy_lance",
+      "name": "Holy Lance",
+      "ic": "🔱",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "kira"
+      ],
+      "element": "light",
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "nya_fork",
+      "name": "Fork",
+      "ic": "🍴",
+      "slot": "weapon",
+      "stats": {
+        "power": 9,
+        "acc": 10
+      },
+      "heroes": [
+        "nyamka"
+      ],
+      "price": 0,
+      "startFor": [
+        "nyamka"
+      ],
+      "cond": "выдаётся, когда герой входит в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "nya_needle_fork",
+      "name": "Needle Fork",
+      "ic": "🍴",
+      "slot": "weapon",
+      "stats": {
+        "power": 14,
+        "acc": 10
+      },
+      "heroes": [
+        "nyamka"
+      ],
+      "price": 78,
+      "priceByGrade": {
+        "3": 78,
+        "4": 94,
+        "5": 109
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "nya_mythril_fork",
+      "name": "Mythril Fork",
+      "ic": "🍴",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "nyamka"
+      ],
+      "price": 118,
+      "priceByGrade": {
+        "3": 118,
+        "4": 142,
+        "5": 165
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "nya_silver_fork",
+      "name": "Silver Fork",
+      "ic": "🍴",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "nyamka"
+      ],
+      "price": 185,
+      "priceByGrade": {
+        "3": 185,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "nya_bistro_fork",
+      "name": "Bistro Fork",
+      "ic": "🍴",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "nyamka"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_cats_claws",
+      "name": "Cat's Claws",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 100,
+      "priceByGrade": {
+        "3": 100,
+        "4": 120,
+        "5": 140
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини-босса математики 3 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_poison_knuckles",
+      "name": "Poison Knuckles",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 14,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 125,
+      "priceByGrade": {
+        "3": 125,
+        "4": 150,
+        "5": 175
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_mythril_claws",
+      "name": "Mythril Claws",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 16,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 162,
+      "priceByGrade": {
+        "3": 162,
+        "4": 194,
+        "5": 200
+      },
+      "shopTier": "year4",
+      "needMini": {
+        "grade": 4,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 4 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_scissor_fangs",
+      "name": "Scissor Fangs",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_tiger_fangs",
+      "name": "Tiger Fangs",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_avenger",
+      "name": "Avenger",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "ama_kaiser_knuckles",
+      "name": "Kaiser Knuckles",
+      "ic": "🐾",
+      "slot": "weapon",
+      "stats": {
+        "power": 18,
+        "acc": 10
+      },
+      "heroes": [
+        "amarant"
+      ],
+      "price": 200,
+      "priceByGrade": {
+        "3": 200,
+        "4": 200,
+        "5": 200
+      },
+      "shopTier": "year5",
+      "needMini": {
+        "grade": 5,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 5 класса",
+      "s7": true
+    },
+    {
+      "id": "agl_save_the_queen",
+      "name": "Save the Queen",
+      "ic": "⚔",
+      "slot": "weapon",
+      "stats": {
+        "power": 10,
+        "acc": 10
+      },
+      "heroes": [
+        "aglaya"
+      ],
+      "kind": "рыцарский меч",
+      "price": 0,
+      "startFor": [
+        "aglaya"
+      ],
+      "cond": "выдаётся Аглае при входе в отряд",
+      "shopTier": "start",
+      "s7": true
+    },
+    {
+      "id": "ff9_leather_hat",
+      "name": "Leather Hat",
+      "ic": "🎩",
+      "slot": "head",
+      "stats": {
+        "mp": 3
+      },
+      "heroes": [
+        "shustrik",
+        "lumik",
+        "mira",
+        "nyamka",
+        "elya",
+        "amarant"
+      ],
+      "s7": true,
+      "price": 15,
+      "priceByGrade": {
+        "3": 15,
+        "4": 18,
+        "5": 21
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса, только эти герои"
+    },
+    {
+      "id": "ff9_mages_hat",
+      "name": "Mage's Hat",
+      "ic": "🎩",
+      "slot": "head",
+      "stats": {
+        "mp": 7
+      },
+      "heroes": [
+        "lumik",
+        "mira",
+        "nyamka",
+        "elya"
+      ],
+      "s7": true,
+      "price": 15,
+      "priceByGrade": {
+        "3": 15,
+        "4": 18,
+        "5": 21
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 3 класса, только эти герои"
+    },
+    {
+      "id": "ff9_rubber_helm",
+      "name": "Rubber Helm",
+      "ic": "⛑",
+      "slot": "head",
+      "stats": {
+        "mp": 3
+      },
+      "heroes": [
+        "bronek",
+        "kira",
+        "aglaya"
+      ],
+      "s7": true,
+      "price": 15,
+      "priceByGrade": {
+        "3": 15,
+        "4": 18,
+        "5": 21
+      },
+      "shopTier": "g3",
+      "cond": "лавка с 3 класса, только эти герои"
+    },
+    {
+      "id": "ff9_cotton_robe",
+      "name": "Cotton Robe",
+      "ic": "🥋",
+      "slot": "body",
+      "stats": {
+        "hp": 10
+      },
+      "heroes": [
+        "lumik",
+        "mira",
+        "nyamka",
+        "elya"
+      ],
+      "s7": true,
+      "price": 25,
+      "priceByGrade": {
+        "3": 25,
+        "4": 30,
+        "5": 35
+      },
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      },
+      "cond": "лавка после первого мини математики 3 класса, только эти герои"
+    },
+    {
+      "id": "ff9_bronze_armor",
+      "name": "Bronze Armor",
+      "ic": "🛡",
+      "slot": "body",
+      "stats": {
+        "hp": 9
+      },
+      "heroes": [
+        "bronek",
+        "kira"
+      ],
+      "s7": true,
+      "price": null,
+      "cond": "выдаётся Бронеку при входе; цена в ТЗ не сверена, в лавке не продаётся",
+      "shopTier": "g3",
+      "startFor": [
+        "bronek"
+      ]
+    },
+    {
+      "id": "ff9_chain_mail",
+      "name": "Chain Mail",
+      "ic": "🛡",
+      "slot": "body",
+      "stats": {
+        "hp": 12
+      },
+      "heroes": [
+        "bronek",
+        "kira",
+        "aglaya"
+      ],
+      "s7": true,
+      "price": null,
+      "cond": "цена в ТЗ не сверена, в лавке не продаётся",
+      "shopTier": "path",
+      "needMini": {
+        "grade": 3,
+        "subject": "math",
+        "index": 0
+      }
     }
   ],
   "shop": [

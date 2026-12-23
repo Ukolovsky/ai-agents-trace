@@ -88,6 +88,7 @@ function normalize(s){if(!s)return s;
  migrateAmarant(s); migrateStoryHeroes(s);
  if(s.region!=='msk-mo')s.region='general';
  migrateStones(s);
+ migrateHeroGear(s);
  migrateGrade4Scope(s);
  migrateGradeLock(s);
  if(window.SZW&&SZW.tick)SZW.tick(s);
@@ -187,10 +188,10 @@ function stageOf(s){const got=earnedLookIds(s);let best=(X.STAGES&&X.STAGES[0])|
 function visibleStages(){return (X.STAGES||[]).filter(x=>x.wave!==2)}
 const xpNeed=L=>X.P.level.xpBase+X.P.level.xpPerLevel*L;
 function levelOf(s){let L=1,x=s.hero.xp;while(x>=xpNeed(L)){x-=xpNeed(L);L++}return{level:L,into:x,need:xpNeed(L)}}
-function itemStats(s){const r={power:0,mp:0,hp:0,time:0,speed:0};for(const id of Object.values(s.inventory.equipped)){const it=X.ITEMS.find(i=>i.id===id);if(it&&it.stats)for(const k in it.stats)r[k]=(r[k]||0)+it.stats[k]}return r}
+function itemStats(s,hid){const r={power:0,mp:0,hp:0,time:0,speed:0};for(const id of Object.values(gearOf(s,hid))){const it=X.ITEMS.find(i=>i.id===id);if(it&&it.stats)for(const k in it.stats)r[k]=(r[k]||0)+it.stats[k]}return r}
 // эффекты дерева профессий
 function skillMods(s){const r={};if(!X.TREE||!X.TREE.enabled)return r;for(const n of X.TREE.nodes){const k=(s.skills.ranks||{})[n.id]||0;for(let i=0;i<k&&i<n.ranks.length;i++){const e=n.ranks[i].effect;for(const t in e)r[t]=(r[t]||0)+e[t]}}return r}
-function stats(s){const L=levelOf(s).level,b=itemStats(s),B=X.P.baseStats,m=skillMods(s);return{level:L,hp:B.hp+B.hpPerLevel*L+b.hp+(m.hpBonus||0),mp:B.mp+B.mpPerLevel*L+b.mp+(m.mpBonus||0),power:B.power+B.powerPerLevel*L+b.power,time:Math.min(G.items.timeCap||15,b.time),speed:b.speed||0}}
+function stats(s,hid){const L=levelOf(s).level,b=itemStats(s,hid),B=X.P.baseStats,m=skillMods(s);return{level:L,hp:B.hp+B.hpPerLevel*L+b.hp+(m.hpBonus||0),mp:B.mp+B.mpPerLevel*L+b.mp+(m.mpBonus||0),power:B.power+B.powerPerLevel*L+b.power,time:Math.min(G.items.timeCap||15,b.time),speed:b.speed||0}}
 const landDone=(s,g,l,subj)=>{const req=landTopics(g,l,subj).filter(t=>!t.bonus);return req.length>0&&req.every(t=>isPassed(s,t.id))};
 const gradeDone=(s,g)=>{const t=reqTopicsOf(g);return t.length>0&&t.every(x=>isPassed(s,x.id))};
 const readyTopicsOf=(g,subj)=>reqTopicsOf(g,subj).filter(t=>topicReady(t));
@@ -242,7 +243,7 @@ function migrateStones(s){if(!s)return;s.unlocks=s.unlocks||{};if(s.unlocks.ston
 function grantStone(s,why){if(!s||!why)return;s.unlocks=s.unlocks||{};s.unlocks.stones=s.unlocks.stones&&typeof s.unlocks.stones==='object'?s.unlocks.stones:{};if(s.unlocks.stones[why])return false;s.unlocks.stones[why]=true;return true}
 const stonesOf=s=>{migrateStones(s);const start=(G.items.powerStones&&G.items.powerStones.start)||1;const extra=(s.unlocks&&s.unlocks.stoneExtra)||0;const got=s.unlocks&&s.unlocks.stones?Object.keys(s.unlocks.stones).length:0;return start+got+extra};
 const stonesUsed=s=>s.abilities.active.reduce((a,id)=>a+((X.ABIL[id]||{}).stones||0),0);
-function wornAbilities(s){return Object.values(s.inventory.equipped).map(id=>(X.ITEMS.find(i=>i.id===id)||{}).ability).filter(Boolean)}
+function wornAbilities(s,hid){return Object.values(gearOf(s,hid)).map(id=>(X.ITEMS.find(i=>i.id===id)||{}).ability).filter(Boolean)}
 function activeAbilities(s){return new Set([...wornAbilities(s),...s.abilities.active.filter(a=>s.abilities.learned.includes(a))])}
 function toggleAbility(s,id){const A=s.abilities;if(!A.learned.includes(id))return 'Способность ещё не выучена';const i=A.active.indexOf(id);if(i>=0){A.active.splice(i,1)}else{if(stonesUsed(s)+X.ABIL[id].stones>stonesOf(s))return 'Не хватает камней силы';A.active.push(id)}saveStudent(s);return null}
 // искры: 1 за верный ответ (2 за суперкрит) каждой способности надетых предметов
@@ -494,7 +495,7 @@ function storyPending(s){if(!s||window.__skipStory)return null;let ids=storyRead
 function storyFlush(s){if(!s)return;storyReadyIds(s).forEach(id=>applyStory(s,id))}
 function openLandStory(s,subj,g,idx){const id='land:'+subj+':'+g+':'+idx;if(storySeen(s,id))return false;if(window.__skipStory){markStorySeen(s,id);saveStudent(s);return false}offerStory(s,id);saveStudent(s);return true}
 
-function meetHero(s,id){s.unlocks=s.unlocks||{};s.unlocks[id]=true;s.unlocks[id+'Seen']=true;if(!s.party.includes(id)&&s.party.length<4)s.party.push(id);saveStudent(s)}
+function meetHero(s,id){s.unlocks=s.unlocks||{};s.unlocks[id]=true;s.unlocks[id+'Seen']=true;if(!s.party.includes(id)&&s.party.length<4)s.party.push(id);try{migrateHeroGear(s)}catch(e){}saveStudent(s)}
 function setParty(s,ids){const keep=['lumik',...(ids||[]).filter(id=>id!=='lumik'&&heroOpen(s,id))];s.party=[...new Set(keep)].slice(0,4);saveStudent(s);return s.party}
 function isMat(id){return (G.items.materials||[]).some(m=>m.id===id)}
 function matCount(s,id){return (s.inventory.mat&&s.inventory.mat[id])||0}
@@ -502,8 +503,8 @@ function maybeDrop(s,t,repeat){if(repeat||!t)return;s.inventory.mat=s.inventory.
 function isShopItem(id){return (X.SHOP||[]).some(x=>x.id===id)}
 function canCraft(s,rec){if(!rec||available(s)<rec.cost)return false;for(const [id,n] of Object.entries(rec.need||{})){if(isMat(id)){if(matCount(s,id)<n)return false}else if(isShopItem(id)){if((s.inventory.bag[id]||0)<n)return false}else if(!(s.inventory.owned||[]).includes(id))return false}return true}
 function craft(s,recId){const rec=(G.items.synth||[]).find(x=>x.id===recId);if(!rec)return 'Рецепт не найден';if(!canCraft(s,rec))return 'Не хватает материалов или кристаллов';if(!addCrystals(s,-rec.cost,'synth:'+rec.id))return 'Не хватает кристаллов';for(const [id,n] of Object.entries(rec.need||{})){if(isMat(id))s.inventory.mat[id]=matCount(s,id)-n;else if(isShopItem(id))s.inventory.bag[id]=(s.inventory.bag[id]||0)-n}if(rec.bag)s.inventory.bag[rec.out]=(s.inventory.bag[rec.out]||0)+(rec.qty||1);else if(!s.inventory.owned.includes(rec.out))s.inventory.owned.push(rec.out);saveStudent(s);return null}
-function accOf(s){const st=itemStats(s);return st.acc||((X.P.miss&&X.P.miss.startAcc)||8)}
-function missChance(s,kind,topic){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||((topic.land||0)<=2)))L=M.ease.easy;const T=Math.min(40,accOf(s));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
+function accOf(s,hid){const st=itemStats(s,hid);return st.acc||((X.P.miss&&X.P.miss.startAcc)||8)}
+function missChance(s,kind,topic,hid){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||((topic.land||0)<=2)))L=M.ease.easy;const T=Math.min(40,accOf(s,hid));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
 function battleTime(kind,grade,gearTime,speed){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;const spd=Math.floor((speed||0)/2);if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0)+spd:0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,(gearTime||0)+spd);return base?base+extra:0}
 function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
 function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
@@ -538,9 +539,32 @@ function buy(s,itemId){const it=X.SHOP.find(i=>i.id===itemId);const pr=shopPrice
 function shopPrice(s,it){if(!it)return 0;const by=it.priceByGrade;if(by&&s){const p=by[String(s.grade)]??by[s.grade];if(p!=null)return +p}return +it.price||0}
 function canBuyEquip(s,it){if(!it||it.price==null||it.trophy||it.retired||it.wave===2)return it&&it.retired?'Этот предмет больше не продаётся':'Этот предмет не продаётся';if(s.inventory.owned.includes(it.id))return 'Уже есть';if(it.needLands&&landsDoneCount(s)<it.needLands)return `Откроется после ${it.needLands}-й пройденной земли`;if(it.needMini){const g=it.needMini.grade,sub=it.needMini.subject||'math';if(!firstMiniDefeated(s,g,sub))return 'Откроется после первого мини-босса математики '+g+' класса'}if(it.needMiniOwnGrade&&!firstMiniDefeated(s,s.grade,'math'))return 'Откроется после первого мини-босса математики своего класса';if(available(s)<shopPrice(s,it))return 'Не хватает кристаллов';return null}
 function buyEquip(s,id){const it=X.ITEMS.find(i=>i.id===id);const e=canBuyEquip(s,it);if(e)return e;if(!addCrystals(s,-shopPrice(s,it),'equip:'+id))return 'Не хватает кристаллов';s.inventory.owned.push(id);saveStudent(s);return null}
-function itemHeroOk(s,it,subj){if(!it||!it.hero)return true;const hid=it.hero;const cur=subjectHero(subj||'math')||'lumik';return hid===cur||hid==='lumik'&&cur==='lumik'}
-function canEquip(s,id,subj){const it=X.ITEMS.find(i=>i.id===id);if(!it||!s.inventory.owned.includes(id))return 'Нет такого предмета.';if(it.hero&&it.hero!=='lumik'&&(subjectHero(subj||'math')||'lumik')!==it.hero)return 'Этот предмет носит другой герой.';if(it.hero==='lumik'&&(subjectHero(subj||'math')||'lumik')!=='lumik'&&it.slot==='weapon')return 'Посох носит только Люмик.';return null}
-function equip(s,id,subj){const err=canEquip(s,id,subj);if(err)return err;const it=X.ITEMS.find(i=>i.id===id);s.inventory.equipped[it.slot]=id;saveStudent(s);return null}
+// ---------- С-7: снаряжение по героям ----------
+const HERO_IDS=['lumik','mira','kira','shustrik','bronek','nyamka','elya','amarant','aglaya'];
+function heroIdOf(x){if(!x)return 'lumik';if(HERO_IDS.includes(x))return x;return subjectHero(x)||'lumik'}
+function heroNameOf(id){if(id==='lumik')return (X.HEROES[0]&&X.HEROES[0].name)||'Люмик';const c=(X.COMPANIONS||[]).find(x=>x.id===id);return c?c.name:id}
+function itemHeroes(it){if(!it)return null;if(Array.isArray(it.heroes)&&it.heroes.length)return it.heroes;if(it.hero)return [it.hero];return null}
+function heroCanWear(it,hid){const hs=itemHeroes(it);if(!hs)return true;return hs.includes(hid||'lumik')}
+function gearOf(s,hid){hid=hid||'lumik';if(!s||!s.inventory)return {};if(hid==='lumik')return s.inventory.equipped||{};const g=s.inventory.gear&&s.inventory.gear[hid];return g&&typeof g==='object'?g:{}}
+function gearHeroes(){return HERO_IDS.slice()}
+function partyHeroes(s){const out=['lumik'];for(const id of HERO_IDS){if(id!=='lumik'&&heroOpen(s,id))out.push(id)}return out}
+function heroWeaponElem(s,hid){const id=gearOf(s,hid).weapon;const it=id&&X.ITEMS.find(i=>i.id===id);return (it&&(it.element||it.elem))||'phys'}
+function migrateHeroGear(s){const inv=s.inventory;if(!inv)return;inv.gear=inv.gear&&typeof inv.gear==='object'&&!Array.isArray(inv.gear)?inv.gear:{};
+ // старое общее снаряжение остаётся у Люмика; если там оказалось оружие другого героя, переносим его этому герою
+ const eq=inv.equipped||{};
+ for(const k of Object.keys(eq)){const it=X.ITEMS.find(i=>i.id===eq[k]);if(!it)continue;const hs=itemHeroes(it);if(hs&&!hs.includes('lumik')){const h=hs[0];inv.gear[h]=inv.gear[h]||{};if(!inv.gear[h][k])inv.gear[h][k]=it.id;delete eq[k]}}
+ if(!eq.weapon)eq.weapon=G.items.starter.equipped.weapon;
+ for(const hid of Object.keys(inv.gear)){const g=inv.gear[hid];if(!g||typeof g!=='object'){delete inv.gear[hid];continue}for(const k of Object.keys(g)){const it=X.ITEMS.find(i=>i.id===g[k]);if(!it||it.slot!==k||!inv.owned.includes(it.id)||!heroCanWear(it,hid))delete g[k]}}
+ // стартовое снаряжение героев, которые уже вошли в отряд (С-7)
+ for(const it of X.ITEMS){if(!Array.isArray(it.startFor))continue;for(const hid of it.startFor){if(hid==='lumik'||!heroOpen(s,hid))continue;if(!inv.owned.includes(it.id))inv.owned.push(it.id);inv.gear[hid]=inv.gear[hid]||{};const g=inv.gear[hid];if(!g[it.slot]&&!wornByOther(s,it.id,hid))g[it.slot]=it.id}}}
+function wornByOther(s,id,hid){for(const h of HERO_IDS){if(h===hid)continue;if(Object.values(gearOf(s,h)).includes(id))return h}return null}
+function itemHeroOk(s,it,subj){if(!it)return true;return heroCanWear(it,heroIdOf(subj))}
+function canEquip(s,id,who){const it=X.ITEMS.find(i=>i.id===id);if(!it||!s.inventory.owned.includes(id))return 'Нет такого предмета.';const hid=heroIdOf(who);if(!heroCanWear(it,hid)){const hs=itemHeroes(it)||[];return 'Этот предмет носит другой герой: '+hs.map(heroNameOf).join(', ')+'.'}return null}
+function equip(s,id,who){const err=canEquip(s,id,who);if(err)return err;const it=X.ITEMS.find(i=>i.id===id);const hid=heroIdOf(who);
+ for(const h of HERO_IDS){if(h===hid)continue;const g=gearOf(s,h);for(const k of Object.keys(g))if(g[k]===id)delete g[k]}
+ if(hid==='lumik'){s.inventory.equipped[it.slot]=id}else{s.inventory.gear=s.inventory.gear||{};const g=s.inventory.gear[hid]||(s.inventory.gear[hid]={});g[it.slot]=id}
+ saveStudent(s);return null}
+function unequip(s,slot,who){const hid=heroIdOf(who);if(slot==='weapon')return 'Оружие нельзя снять, можно только заменить.';const g=gearOf(s,hid);if(hid==='lumik')delete s.inventory.equipped[slot];else delete g[slot];saveStudent(s);return null}
 function healAmount(it,heroMax){if(!it||!it.effect)return 0;const e=it.effect;if(e.pct)return Math.max(1,Math.round((heroMax||0)*e.pct));return +e.value||0}
 
 
@@ -816,5 +840,5 @@ window.SZ={lastSubjOf,setLastSubj,setRegion,playMapHref,subjectName,subjectHeroI
  isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,circle2Done,mapGraph,mapGraphAudit,circle2Ready,upgradeCircle2,grantTrophy,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,landProgress,nextStep,healLessonPass,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,heroSpeed,statusProtected,statusProtectName,STATUS_GUARD,SPEED_SLOW_RESIST,nodeState,buyRank,
  finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,markRecitation,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
- sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,olympWeekKey,towerState,olympHalls,olympHallOf,hallOpen,hallHint,olympPacksOf,olympFailToday,canStartOlymp,towerLessonOf,towerLessonsOf,towerLessonDone,finishTowerLesson,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage,elemMultFor,elemTableId,healAmount,canEquip,itemHeroOk,equip,itemName,itemById,markFought,hasFought,ratingScore,ratingNickOf,setRatingNick,withdrawRating,journalConsentOf,setJournalConsent,localRatingRows};
+ sha256,setPin,checkPin,exportAll,importAll,importStudent,checkStudent,validStudent,makeCode,readCode,report,shareUrl,telegramNick,finishOlymp,olympWeekKey,towerState,olympHalls,olympHallOf,hallOpen,hallHint,olympPacksOf,olympFailToday,canStartOlymp,towerLessonOf,towerLessonsOf,towerLessonDone,finishTowerLesson,heroOpen,meetHero,setParty,storyPending,storyFlush,applyStory,offerStory,storySeen,markStorySeen,openLandStory,storyReadyIds,craft,canCraft,matCount,isShopItem,missChance,battleTime,answersEqual,isNumericAnswer,inputShare,markInput,accOf,uid,today,combatKind,combatCfg,hitsToKill,combatThreat,combatRefHp,playerUnit,enemyDamage,elemMultFor,elemTableId,healAmount,canEquip,itemHeroOk,equip,itemName,gearOf,gearHeroes,partyHeroes,heroCanWear,itemHeroes,heroIdOf,heroNameOf,heroWeaponElem,unequip,migrateHeroGear,itemById,markFought,hasFought,ratingScore,ratingNickOf,setRatingNick,withdrawRating,journalConsentOf,setJournalConsent,localRatingRows};
 })();
