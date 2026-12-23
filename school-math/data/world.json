@@ -126,8 +126,13 @@
       "hero": "nyamka",
       "kind": "short",
       "grades": [
-        3
-      ]
+        3,
+        4
+      ],
+      "umk": {
+        "3": "Матвеева Н.В., Челак Е.Н., Конопатова Н.К. и др. Информатика. 3 класс. Просвещение",
+        "4": "Матвеева Н.В., Челак Е.Н., Конопатова Н.К. и др. Информатика. 4 класс. Просвещение"
+      }
     },
     {
       "id": "tech",
@@ -180,6 +185,18 @@
       "umk": {
         "5": "Пасечник и др., Биология 5, Просвещение"
       }
+    },
+    {
+      "id": "music",
+      "name": "Музыка",
+      "nameRu": "Музыка",
+      "hero": "mira",
+      "kind": "short",
+      "grades": [
+        3,
+        4,
+        5
+      ]
     }
   ],
   "optional": [
@@ -522,11 +539,6 @@
           "name": "Башня Столбиков",
           "mon": "tihonya",
           "i": 9
-        },
-        {
-          "name": "Крепость Деления",
-          "mon": "cheshuyka",
-          "i": 10
         }
       ],
       "minis": [
@@ -584,8 +596,7 @@
           "lands": [
             7,
             8,
-            9,
-            10
+            9
           ],
           "img": "assets/characters/minibosses/grom.png",
           "hp": 600,
@@ -2689,42 +2700,42 @@
       "bg": null,
       "lands": [
         {
-          "name": "Гряда Минералов",
+          "name": "Земля и человек",
           "mon": "mineral",
           "i": 0
         },
         {
-          "name": "Река Воды",
+          "name": "Природа России",
           "mon": "vodovorot",
           "i": 1
         },
         {
-          "name": "Небо Планет",
+          "name": "Природа и Родной край",
           "mon": "veterok",
           "i": 2
         },
         {
-          "name": "Тропа Организма",
+          "name": "Родной край и История",
           "mon": "organzik",
           "i": 3
         },
         {
-          "name": "Площадь России",
+          "name": "Всемирная история",
           "mon": "rossik",
           "i": 4
         },
         {
-          "name": "Кремлёвский Склон",
+          "name": "Древняя Русь",
           "mon": "kremlik",
           "i": 5
         },
         {
-          "name": "Лента Времени",
+          "name": "Россия в XVII-XIX веках",
           "mon": "vremenik",
           "i": 6
         },
         {
-          "name": "Зал Путешествий",
+          "name": "Новейшая история и Конституция",
           "mon": "puteshest",
           "i": 7
         }
@@ -3674,24 +3685,34 @@
       "bg": null,
       "lands": [
         {
-          "name": "Двор Композиции",
+          "name": "Истоки родного искусства",
           "mon": "kompoz",
           "i": 0
         },
         {
-          "name": "Зал Натюрморта",
+          "name": "Древние города нашей земли",
           "mon": "natursh",
           "i": 1
         },
         {
-          "name": "Улица Пейзажа",
+          "name": "Образ красоты народов",
           "mon": "peyzazh",
           "i": 2
         },
         {
-          "name": "Мастерская Портрета",
-          "mon": "portretik",
+          "name": "Города мира и Эллада",
+          "mon": "ornament",
           "i": 3
+        },
+        {
+          "name": "Средневековье и портрет",
+          "mon": "portretik",
+          "i": 4
+        },
+        {
+          "name": "Искусство объединяет народы",
+          "mon": "antik",
+          "i": 5
         }
       ],
       "minis": [
@@ -3704,7 +3725,9 @@
             0,
             1,
             2,
-            3
+            3,
+            4,
+            5
           ],
           "img": "assets/characters/minibosses/planovik.png",
           "hp": 350,
@@ -3806,11 +3829,15 @@
       },
       "positions": [
         [
-          180,
+          130,
           90
         ],
         [
-          380,
+          280,
+          90
+        ],
+        [
+          430,
           90
         ],
         [
@@ -3818,7 +3845,11 @@
           90
         ],
         [
-          780,
+          730,
+          90
+        ],
+        [
+          880,
           90
         ]
       ],
@@ -5656,6 +5687,267 @@
       "classPos": [
         140,
         420
+      ],
+      "keepLayout": false,
+      "classBoss": null
+    },
+    "inf-4": {
+      "subject": "inf",
+      "grade": 4,
+      "palette": "#2a6a8a",
+      "bg": "img/maps/inf-3.jpg",
+      "illustrated": true,
+      "art": "img/maps/inf-3.jpg",
+      "lands": [
+        {
+          "name": "Долина Понятий",
+          "mon": "bitik",
+          "i": 0,
+          "keepArt": false
+        },
+        {
+          "name": "Мост Суждений",
+          "mon": "infik",
+          "i": 1,
+          "keepArt": false
+        },
+        {
+          "name": "Мастерская Моделей",
+          "mon": "modelik",
+          "i": 2,
+          "keepArt": false
+        },
+        {
+          "name": "Зал Алгоритмов",
+          "mon": "robik",
+          "i": 3,
+          "keepArt": false
+        },
+        {
+          "name": "Башня Управления",
+          "mon": "proektik",
+          "i": 4,
+          "keepArt": false
+        }
+      ],
+      "minis": [
+        {
+          "id": "papkin4",
+          "name": "Папкин-Логик",
+          "key": "inf4-papkin",
+          "section": "Понятия и суждения",
+          "lands": [
+            0,
+            1
+          ],
+          "img": "assets/characters/minibosses/papkin.png",
+          "keepArt": false,
+          "hp": 400,
+          "questions": 8,
+          "needCorrect": 6,
+          "attack": 12,
+          "desc": "Страж понятий и умозаключений",
+          "reward": {
+            "crystals": 30,
+            "skillPoints": 2,
+            "xp": 60
+          },
+          "guard": {
+            "weakTo": [
+              "land"
+            ],
+            "resist": [
+              "attack"
+            ],
+            "immune": []
+          },
+          "tells": {
+            "guessHints": [
+              "заклинанием этой земли"
+            ],
+            "guessBest": "land",
+            "guess": [
+              "кажется, заклинанием этой земли будет эффективней!",
+              "попробуем заклинанием этой земли?",
+              "чую, тут лучше сработает заклинанием этой земли."
+            ],
+            "resistLines": {
+              "attack": "к обычному удару он почти нечувствителен"
+            },
+            "immuneLines": {}
+          }
+        },
+        {
+          "id": "svitok4",
+          "name": "Алгоритмус",
+          "key": "inf4-algoritm",
+          "section": "Модели и управление",
+          "lands": [
+            2,
+            3,
+            4
+          ],
+          "img": "assets/characters/minibosses/svitok.png",
+          "keepArt": false,
+          "hp": 500,
+          "questions": 8,
+          "needCorrect": 6,
+          "attack": 12,
+          "desc": "Хранитель моделей и алгоритмов",
+          "reward": {
+            "crystals": 30,
+            "skillPoints": 2,
+            "xp": 60
+          },
+          "guard": {
+            "weakTo": [
+              "land"
+            ],
+            "resist": [
+              "attack"
+            ],
+            "immune": []
+          },
+          "tells": {
+            "guessHints": [
+              "заклинанием этой земли"
+            ],
+            "guessBest": "land",
+            "guess": [
+              "кажется, заклинанием этой земли будет эффективней!",
+              "попробуем заклинанием этой земли?",
+              "чую, тут лучше сработает заклинанием этой земли."
+            ],
+            "resistLines": {
+              "attack": "к обычному удару он почти нечувствителен"
+            },
+            "immuneLines": {}
+          }
+        }
+      ],
+      "boss": {
+        "id": "kodar4",
+        "name": "Кодар Модельный",
+        "short": "Кодар",
+        "home": "Башня Управления",
+        "img": "assets/characters/bosses/zueva.png",
+        "keepArt": false,
+        "hp": 1000,
+        "questions": 15,
+        "needCorrect": 11,
+        "timeSec": 35,
+        "retryHours": 24,
+        "attack": 12,
+        "level": 16,
+        "title": "Победитель: Кодар Модельный",
+        "desc": "Башня Управления",
+        "guard": {
+          "weakTo": [
+            "attack"
+          ],
+          "resist": [
+            "spell"
+          ],
+          "immune": []
+        },
+        "tells": {
+          "guessHints": [
+            "оружием"
+          ],
+          "guessBest": "attack",
+          "guess": [
+            "кажется, оружием будет эффективней!",
+            "попробуем оружием?",
+            "чую, тут лучше сработает оружием."
+          ],
+          "resistLines": {
+            "spell": "к простой магии он устойчив"
+          },
+          "immuneLines": {}
+        },
+        "phases": [
+          {
+            "name": "Первая стойка",
+            "below": 1,
+            "effect": "none",
+            "text": "Обычные атаки."
+          },
+          {
+            "name": "Укрытие",
+            "below": 0.6,
+            "effect": "shuffle",
+            "text": "Варианты ответов перемешиваются."
+          },
+          {
+            "name": "Последний рубеж",
+            "below": 0.25,
+            "effect": "time_minus",
+            "value": 5,
+            "text": "На ответ чуть меньше времени."
+          }
+        ]
+      },
+      "positions": [
+        [
+          160,
+          190
+        ],
+        [
+          330,
+          320
+        ],
+        [
+          500,
+          180
+        ],
+        [
+          670,
+          310
+        ],
+        [
+          830,
+          190
+        ]
+      ],
+      "nodePos": [
+        [
+          160,
+          190
+        ],
+        [
+          330,
+          320
+        ],
+        [
+          500,
+          180
+        ],
+        [
+          670,
+          310
+        ],
+        [
+          830,
+          190
+        ]
+      ],
+      "miniPos": [
+        [
+          280,
+          420
+        ],
+        [
+          680,
+          420
+        ]
+      ],
+      "bossPos": [
+        860,
+        490
+      ],
+      "classPos": [
+        120,
+        495
       ],
       "keepLayout": false,
       "classBoss": null
@@ -11761,7 +12053,7 @@
   "rareGuest": {
     "3": {
       "id": "pyhtik",
-      "chance": 0.0,
+      "chance": 0,
       "note": "в 3 классе редкий гость не повторяет чужую землю"
     },
     "4": {

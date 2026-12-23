@@ -208,8 +208,7 @@
       "glazastik",
       "zvon",
       "kolyunchik",
-      "tihonya",
-      "cheshuyka"
+      "tihonya"
     ]
   },
   "rareGuest": {
@@ -360,8 +359,7 @@
         "lands": [
           7,
           8,
-          9,
-          10
+          9
         ],
         "section": "Умножение и деление на многозначное",
         "questions": 8,

@@ -212,7 +212,7 @@ route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.pass
 
 
 function worldSubjects(grade){const W=window.SZ_WORLD;if(!W||!W.subjects)return[{id:'math',name:'Математика',hero:'lumik',kind:'full'}];
- return W.subjects.filter(x=>x.grades.includes(grade)&&!(grade===3&&x.id==='tech'))}
+ return W.subjects.filter(x=>x.grades.includes(grade)&&!((grade===3||grade===4)&&x.id==='tech')&&!(grade===4&&x.id==='music'))}
 function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length,bp=S.bonusPassed(s,g);
  const ic={math:'➗',russian:'📜',reading:'📖',literature:'📚',world:'🌿',english:'🔤',art:'🎨',music:'🎵',tech:'🔧',inf:'💻',finance:'💰',history:'🏛',geo:'🌍',bio:'🌱'};
  return list.map(sub=>{
@@ -357,6 +357,9 @@ function poemMemorizeCard(){const poems=window.SZ_POEMS_G3||[];if(!poems.length)
   <div class="poem-lines">${body}</div>
   <p>Прочитай строфу вслух. Когда чтение засчитают, ты получишь 2 кристалла.</p></div>`}
 
+function lessonIsInput(p){return !!p&&(p.form==='input'||!Array.isArray(p.opts)||!p.opts.length)}
+function lessonNumeric(p){return /^-?\d+([.,]\d+)?$/.test(String(p&&p.a!=null?p.a:'').replace(/\s|\u00a0/g,''))}
+function lessonInputHtml(p){const num=lessonNumeric(p);return `<div class="lesson-answer" style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-top:6px"><input id="lessonAns" class="ansin" type="text" inputmode="${num?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Твой ответ" placeholder="${num?'Напиши число':'Напиши ответ'}" value="${esc(LS_.typed||'')}" style="flex:1 1 160px;margin-bottom:0;min-width:0"><button class="btn gold" type="button" data-answer style="flex:0 0 auto">Ответить</button></div>`}
 function startLessonState(t){const spec=S.lessonSpec(t)||{liveGen:t.gen,exampleCount:3,checkCount:3,examples:[],checks:[],explain:''};
  const s=cur;const avoid=[];
  const examples=(spec.examples&&spec.examples.length?spec.examples.slice(0,3):uniqMake(spec.liveGen||t.gen,spec.exampleCount||3,avoid)).map(x=>Object.assign({},x));
@@ -365,7 +368,7 @@ function startLessonState(t){const spec=S.lessonSpec(t)||{liveGen:t.gen,exampleC
  if(spec.checks&&spec.checks.length)checks=spec.checks.slice(0,spec.checkCount||3).map(x=>Object.assign({},x));
  else if(S.takeQuestion){checks=[];for(let i=0;i<(spec.checkCount||3);i++){const it=S.takeQuestion(s,t,avoid);if(!it)break;checks.push(it);avoid.push(S.qKey(it))}}
  else checks=uniqMake(spec.liveGen||t.gen,spec.checkCount||3,avoid);
- LS_={id:t.id,phase:'explain',exI:0,chI:0,examples,checks,spec,miss:0,fb:null,done:false};window.__LS=LS_}
+ LS_={typed:'',id:t.id,phase:'explain',exI:0,chI:0,examples,checks,spec,miss:0,fb:null,done:false};window.__LS=LS_}
 function nextCheckLive(t){const spec=LS_.spec||{};if(spec.checks&&spec.checks.length)return;const avoid=LS_.checks.map(e=>(S.qKey&&S.qKey(e))||(String(e.q)+'|'+String(e.a)));
  const n=(S.takeQuestion&&S.takeQuestion(cur,t,avoid))||uniqMake(spec.liveGen||t.gen,1,avoid)[0];if(n)LS_.checks[LS_.chI]=n}
 
@@ -398,7 +401,8 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
     body=`<h3>Урок пройден</h3><div style="font-size:18px">${canB?S.subjectHeroInfo(s,subj).name+' готов к испытанию. Сначала выбери приём, затем ответь на задание. Страж бьёт каждый ход, побеждает тот, чьё здоровье первым упадёт до нуля.':'Проверка сдана. У этой темы нет боя со стражем: тема засчитывается после урока.'}</div>`;
     nav=`<a class="btn" href="${back}">К карте</a><span class="grow"></span>${canB?`<a class="btn gold pulse" href="#/battle/${t.id}">К испытанию</a>`:''}`;
   }else{
-    const opts=(p.opts||[]).map((o,i)=>`<button class="opt" data-o="${i}">${esc(String(o))}</button>`).join('');
+    const isIn=lessonIsInput(p);
+    const opts=isIn?lessonInputHtml(p):(p.opts||[]).map((o,i)=>`<button class="opt" data-o="${i}">${esc(String(o))}</button>`).join('');
     const fb=LS_.fb?`<div class="fb ${LS_.fb.ok?'ok':'no'}" style="margin-top:10px">${esc(LS_.fb.text)}</div>`:'';
     body=`<h3>Проверка ${LS_.chI+1} из ${n}</h3><div class="sub">Здесь нет сражения и нет потери здоровья. Нужно ответить верно на все вопросы. Если ошибёшься, вопрос можно пройти ещё раз.</div>${vis(p)}<div class="qtext">${esc(p.q)}</div><div class="opts">${opts}</div>${fb}`;
     nav=`<button class="btn" data-prev>Назад</button><span class="grow"></span>`;
@@ -418,9 +422,12 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
     if(LS_.phase==='examples'){if(LS_.exI>0)LS_.exI--;else LS_.phase='explain'}
     else if(LS_.phase==='check'&&!LS_.done){if(LS_.chI>0)LS_.chI--;else{LS_.phase='examples';LS_.exI=Math.max(0,LS_.examples.length-1)}LS_.fb=null}
     render()};
-  $$('[data-o]').forEach(b=>b.onclick=()=>{
+  const judgeLesson=(choice)=>{
     if(LS_.done||LS_.phase!=='check')return;
-    const p=LS_.checks[LS_.chI],choice=String(p.opts[+b.dataset.o]),ok=S.answersEqual?S.answersEqual(choice,p.a):choice===String(p.a);
+    const p=LS_.checks[LS_.chI];
+    let ok=S.answersEqual?S.answersEqual(choice,p.a):choice===String(p.a);
+    if(!ok&&S.answersMatch)ok=S.answersMatch(choice,p.a,p);
+    if(ok)LS_.typed='';
     if(ok){
       LS_.fb={ok:true,text:'Верно. '+(p.why||'')};
       LS_.chI++;
@@ -432,7 +439,16 @@ route('lesson',true,(id)=>{const t=S.topic(id);if(!t)return '<div class="win">Т
       LS_.fb={ok:false,text:LS_.miss>=2?('Пока неверно. '+((p.why||'Разбери ход решения ещё раз.')+' Сейчас будет похожий вопрос.')):('Пока неверно. Посмотри условие ещё раз и попробуй другой ответ.')};
       if(LS_.miss>=2){nextCheckLive(t);LS_.miss=0}
     }
-    render()});
+    render()};
+  $$('[data-o]').forEach(b=>b.onclick=()=>{const p=LS_.checks[LS_.chI];judgeLesson(String(p.opts[+b.dataset.o]))});
+  const ansIn=$('#lessonAns'),ansBtn=$('[data-answer]');
+  if(ansIn&&ansBtn){
+    const submit=()=>{const v=String(ansIn.value||'').trim();LS_.typed=ansIn.value;if(!v){ansIn.focus();return}judgeLesson(v)};
+    ansBtn.onclick=submit;
+    ansIn.oninput=()=>{LS_.typed=ansIn.value};
+    ansIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
+    if(LS_.fb&&!LS_.fb.ok){try{ansIn.focus({preventScroll:true})}catch(e){}}
+  }
  });
 
 
@@ -444,14 +460,17 @@ function subjectLandModal(subj,g,l){const s=cur;const W=window.SZ_WORLD||{};cons
  const allDone=lp?lp.allDone:(req.length>0&&req.every(t=>S.isPassed(s,t.id)));
  const mon=(W.monsters&&W.monsters[L.mon])||{};
  const items=lt.map(t=>{const ok=S.isPassed(s,t.id),av=S.topicAvailable(s,t);const ic=ok?'✓':!S.topicReady(t)?'📖':av?'✦':'🔒';return `<li class="${!av&&!ok?'off':''}" data-mtopic="${t.id}"><span class="ic">${ic}</span>${esc(t.topic)}${t.bonus?' <span class="tag bonus">★ бонус</span>':''}</li>`}).join('');
- modal(`<div class="title-plate">${l+1}. ${esc(L.name)}</div><div class="sub">Обязательных тем ${done} из ${req.length}${mon.name?' · страж: '+esc(mon.name):''}</div>
+ const hasReg=subj==='world'&&g===4&&lt.some(t=>window.SZ_TOPIC_BANKS_G4&&SZ_TOPIC_BANKS_G4.regionalMskMo&&SZ_TOPIC_BANKS_G4.regionalMskMo[t.id]);
+ const regBox=hasReg?`<div class="win" id="regionbox" style="margin:10px 0;padding:10px"><div class="sub" style="margin-bottom:6px">Регион для раздела «Родной край»:</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ${s.region!=='msk-mo'?'gold':''}" data-region="general">Общий вариант</button><button class="btn ${s.region==='msk-mo'?'gold':''}" data-region="msk-mo">Москва и Московская область</button></div></div>`:'';
+ modal(`<div class="title-plate">${l+1}. ${esc(L.name)}</div><div class="sub">Обязательных тем ${done} из ${req.length}${mon.name?' · страж: '+esc(mon.name):''}</div>${regBox}
  ${nx?`<div style="margin:10px 0 4px;font-size:17px">Следующая тема: <b>${esc(nx.topic)}</b></div><a class="btn gold big" id="startlesson" href="#/lesson/${nx.id}">Начать урок</a>`:
   allDone&&first?`<div style="margin:10px 0 4px">Все темы этой земли пройдены. Можно повторить.</div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
   first?`<div style="margin:10px 0 4px;font-size:17px">Следующая тема: <b>${esc(first.topic)}</b></div><a class="btn gold big" id="startlesson" href="#/lesson/${first.id}">Начать урок</a>`:
   `<div class="fb no">${(lp&&lp.reason)||'Эта земля откроется после предыдущих тем.'}</div>`}
  <ul class="menu topics" style="margin-top:10px">${items}</ul><div style="margin-top:10px"><button class="btn" id="mclose">Назад к карте</button></div>`);
  const mcl=$('#mclose');if(mcl)mcl.onclick=closeModal;
- $$('#m [data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic));
+ $$('#modal [data-region]').forEach(b=>b.onclick=()=>{if(S.setRegion)S.setRegion(s,b.dataset.region);subjectLandModal(subj,g,l)});
+ $$('#modal [data-mtopic]').forEach(li=>li.onclick=()=>topicModal(li.dataset.mtopic));
 }
 function renderIllustratedWmap(subj,g){const s=cur;const W=window.SZ_WORLD||{};const mp=W.maps[subj+'-'+g];const subjRec=(W.subjects||[]).find(x=>x.id===subj)||{name:'Предмет'};
  const lands=mp.lands||[];const topics=S.topicsOf(g,subj).filter(tt=>S.topicReady(tt));

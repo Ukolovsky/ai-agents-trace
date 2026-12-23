@@ -827,4 +827,7 @@ body.infight #opts .opt{min-height:44px;padding-top:4px;padding-bottom:4px}}
 @media (max-width:460px){body.infight .statwin #herorole{display:none!important}
 body.infight .enemywin #need{display:none!important}}
 @media (max-width:460px) and (max-height:780px){body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 80px)}}
-@media (max-width:460px) and (max-height:700px){body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 62px)}}
+@media (max-width:460px) and (max-height:700px){body.infight .arenawrap{min-height:calc(var(--ewh,70px) + 40px)}body.infight .qtext{font-size:15.5px;line-height:1.15;margin-bottom:3px}body.infight #opts .opt{min-height:44px;font-size:14.5px;line-height:1.12;padding:3px 6px}}
+
+/* r19: поле ввода ответа в проверке урока занимает всю ширину сетки вариантов */
+.opts .lesson-answer{grid-column:1/-1;width:100%}

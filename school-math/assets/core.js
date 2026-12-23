@@ -27,7 +27,7 @@ function heroStage(s,n){const h=hero(s);return h.stages.find(x=>x.n===n)||h.stag
 function monsterFor(g,land,rnd){const R=G.monsters.rareGuest&&G.monsters.rareGuest[g];const ids=mathLandMons(g);let id=ids[land];if(rnd&&R&&Math.random()<R.chance)id=R.id;const m=monInfo(id)||{};const hp=typeof m.hp==='object'?(m.hp[g]||m.hp[3]||m.hp[5]||80):(m.hp||80);return Object.assign({id:id||'guard',name:m.name||id||'Страж'},m,{hp})}
 // ---------- темы ----------
 function topicReady(t){if(!t||t.ready===false||t.status==='not-ready'||t.notReady)return false;return !!(t.gen||lessonSpec(t))}
-const topicsOf=(g,subj)=>{subj=subj==null?'math':subj;return D.topics.filter(t=>t.grade===g&&(t.subject||'math')===subj)};
+const topicsOf=(g,subj)=>{subj=subj==null?'math':subj;return D.topics.filter(t=>!t.archived&&t.grade===g&&(t.subject||'math')===subj)};
 const reqTopicsOf=(g,subj)=>topicsOf(g,subj).filter(t=>!t.bonus&&topicReady(t));
 const topic=id=>D.topics.find(t=>t.id===id);
 const landTopics=(g,l,subj)=>topicsOf(g,subj).filter(t=>t.land===l&&topicReady(t));
@@ -56,7 +56,7 @@ function newStudent({name,crest,character,grade,ratingNick}){
   hero:{xp:0,aura:{},titles:[]},topics:{},boss:{},mini:{},crystals:{balance:0,history:[]},
   inventory:JSON.parse(JSON.stringify(G.items.starter)),skills:{points:0,ranks:{}},abilities:{sparks:{},learned:[],active:[]},
   spells:{selected:'spark',circle2:{}},streak:{days:0,lastDay:null},stats:{tests:0,perfect:0,threeStars:0},log:[],
-  unlocks:{looksMigrated:true,looks:['pupil'],stonesMigrated:true,stones:{},stoneExtra:0},party:['lumik'],story:{seen:{},queue:[]},fought:{},ratingNick:(ratingNick||'').trim(),ratingWithdrawn:false,publicKey:null};
+  unlocks:{looksMigrated:true,looks:['pupil'],stonesMigrated:true,stones:{},stoneExtra:0},party:['lumik'],story:{seen:{},queue:[]},fought:{},ratingNick:(ratingNick||'').trim(),ratingWithdrawn:false,publicKey:null,region:'general'};
  if(!s.inventory.mat)s.inventory.mat={};
  const list=students();list.push({id,name,crest,createdAt:s.createdAt});LS.set(K.students,list);
  saveStudent(s);return s;
@@ -86,7 +86,9 @@ function normalize(s){if(!s)return s;
  migrateSubjectChain(s);
  migrateLooks(s);
  migrateAmarant(s); migrateStoryHeroes(s);
+ if(s.region!=='msk-mo')s.region='general';
  migrateStones(s);
+ migrateGrade4Scope(s);
  migrateGradeLock(s);
  if(window.SZW&&SZW.tick)SZW.tick(s);
  towerState(s);
@@ -100,8 +102,8 @@ function deleteStudent(id){LS.del(K.stu(id));LS.set(K.students,students().filter
 const isPassed=(s,id)=>!!(s.topics[id]&&s.topics[id].passed);
 // обязательные темы (бонусные сверх ФОП не считаются)
 const topicSubj=t=>t.subject||t.subj||'math';
-const passedCount=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>(!g||t.grade===g)&&topicSubj(t)===sub&&!t.bonus&&topicReady(t)&&isPassed(s,t.id)).length};
-const bonusPassed=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>(!g||t.grade===g)&&topicSubj(t)===sub&&t.bonus&&isPassed(s,t.id)).length};
+const passedCount=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>!t.archived&&(!g||t.grade===g)&&topicSubj(t)===sub&&!t.bonus&&topicReady(t)&&isPassed(s,t.id)).length};
+const bonusPassed=(s,g,subj)=>{const sub=subj==null?'math':subj;return D.topics.filter(t=>!t.archived&&(!g||t.grade===g)&&topicSubj(t)===sub&&t.bonus&&isPassed(s,t.id)).length};
 function firstMiniOf(g,subj){subj=subj||'math';const W=window.SZ_WORLD;const mp=W&&W.maps&&W.maps[subj+'-'+g];const m=mp&&mp.minis&&mp.minis[0];if(m)return m;const list=(typeof mathMinis==='function'&&mathMinis(g))||[];return list[0]||null}
 function firstMiniDefeated(s,g,subj){const m=firstMiniOf(g,subj||'math');return !!(m&&miniDefeated(s,m.key||m.id))}
 function subjectBossDefeated(s,subj,g){return miniDefeated(s,'sboss-'+(subj||'math')+'-'+g)}
@@ -113,6 +115,56 @@ function gradeProgress(s,g){const has=o=>o&&typeof o==='object'&&Object.keys(o).
 function gradeOpen(s,g){g=+g;if(g<=3)return true;if(!s)return false;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};const u=s.unlocks;if(u['grade'+g])return true;if(g===4&&u.grade5){u.grade4=true;return true}
  const met=g===4?coresDone(s,3):(gradeOpen(s,4)&&coresDone(s,4));
  if(met||gradeProgress(s,g)||(+s.grade>=g)){u['grade'+g]=true;return true}return false}
+function setRegion(s,reg){if(!s)return 'general';s.region=(reg==='msk-mo'?'msk-mo':'general');saveStudent(s);return s.region}
+function migrateGrade4Scope(s){
+ if(!s)return s;
+ s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};
+ if(s.unlocks.g4ScopeMigrated)return s;
+ const tp=s.topics||{};
+ const fullMap=[
+  ['rus-4-07',['rus-4n-25']],['rus-4-08',['rus-4n-26']],['rus-4-10',['rus-4n-14','rus-4n-15','rus-4n-16']],
+  ['rus-4-14',['rus-4n-36']],['rus-4-15',['rus-4n-39']],['rus-4-16',['rus-4n-32']],['rus-4-18',['rus-4n-33']],
+  ['rus-4-19',['rus-4n-13']],['rus-4-23',['rus-4n-03']],
+  ['wld-4-03',['wld-4n-18']],['wld-4-14',['wld-4n-08']],['wld-4-15',['wld-4n-09']],
+  ['wld-4-16',['wld-4n-47']],['wld-4-17',['wld-4n-49']],['wld-4-18',['wld-4n-48']],
+  ['read-4-01',['read-4n-02']],['read-4-03',['read-4n-01']],['read-4-04',['read-4n-03']],
+  ['read-4-07',['read-4n-07']],['read-4-09',['read-4n-18']],
+  ['eng-4-08',['eng-4n-13']],['fin-4-01',['fin-4n-05']],['fin-4-03',['fin-4n-03']]
+ ];
+ const partialMap=[
+  ['rus-4-09',['rus-4n-27','rus-4n-28','rus-4n-29']],['rus-4-11',['rus-4n-17','rus-4n-22']],
+  ['rus-4-12',['rus-4n-16']],['rus-4-17',['rus-4n-32']],['rus-4-20',['rus-4n-13']],
+  ['rus-4-21',['rus-4n-13']],['rus-4-22',['rus-4n-02']],
+  ['wld-4-01',['wld-4n-18']],['wld-4-02',['wld-4n-18']],['wld-4-06',['wld-4n-06','wld-4n-07']],
+  ['wld-4-07',['wld-4n-02']],['wld-4-08',['wld-4n-01']],['wld-4-19',['wld-4n-05','wld-4n-04']],
+  ['wld-4-20',['wld-4n-29','wld-4n-30','wld-4n-35']],['wld-4-21',['wld-4n-38','wld-4n-40','wld-4n-41','wld-4n-45']],
+  ['read-4-02',['read-4n-02']],['read-4-05',['read-4n-16','read-4n-10']],['read-4-06',['read-4n-10']],
+  ['read-4-08',['read-4n-08']],['read-4-10',['read-4n-18']],['read-4-11',['read-4n-18']],['read-4-12',['read-4n-18']],
+  ['eng-4-03',['eng-4n-03']],['eng-4-04',['eng-4n-03']],['eng-4-05',['eng-4n-04']],['eng-4-06',['eng-4n-04']],['eng-4-07',['eng-4n-13']],
+  ['art-4-05',['art-4n-06']],['art-4-06',['art-4n-06']],['art-4-07',['art-4n-17']],['art-4-08',['art-4n-17']],
+  ['fin-4-04',['fin-4n-02']],['fin-4-05',['fin-4n-06','fin-4n-07']],['fin-4-07',['fin-4n-08']],['fin-4-08',['fin-4n-09']]
+ ];
+ for(const [oldId,newIds] of fullMap){
+  const r=tp[oldId];
+  if(r&&r.passed){
+   for(const nid of newIds){
+    const curR=tp[nid]||(tp[nid]={});
+    if(!curR.passed){curR.passed=true;curR.lesson=true;curR.best=Math.max(curR.best||0,r.best||10);curR.attempts=Math.max(curR.attempts||0,1);curR.migratedFrom=oldId;}
+   }
+  }
+ }
+ for(const [oldId,newIds] of partialMap){
+  const r=tp[oldId];
+  if(r&&(r.passed||r.lesson)){
+   for(const nid of newIds){
+    const curR=tp[nid]||(tp[nid]={});
+    if(!curR.lesson){curR.lesson=true;curR.migratedPartialFrom=oldId;}
+   }
+  }
+ }
+ s.unlocks.g4ScopeMigrated=true;
+ return s;
+}
 function migrateGradeLock(s){if(!s)return s;gradeOpen(s,5);gradeOpen(s,4);if(!gradeOpen(s,s.grade))s.grade=3;return s}
 function migrateAmarant(s){if(!s)return s;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};if(s.unlocks.amarantMigrated)return s;
  if(subjectStarted(s,'finance')||s.unlocks.elya)s.unlocks.amarant=true;
@@ -592,6 +644,8 @@ function rememberQuestion(s,t,it){if(!s||!it)return;const m=ensureQmem(s);const 
 function forbiddenKeys(s,t,avoid){const set=new Set(avoid||[]);if(!s||!t)return set;const m=ensureQmem(s);const neigh=new Set(neighborTopicIds(t));for(const rec of m.recent){if(!rec||!rec.k)continue;if(rec.topicId===t.id||neigh.has(rec.topicId))set.add(rec.k)}return set}
 function takeQuestion(s,t,avoid){if(!t)return null;const forbid=forbiddenKeys(s,t,avoid);const shelf=shelfOf(t.id);const m=s?ensureQmem(s):{used:{}};const used=m.used[t.id]||[];
  const wrap=(it,fixed)=>{const q=Object.assign({},it);if(q.opts)q.opts=q.opts.slice();rememberQuestion(s,t,q);return Object.assign(q,{topic:t,gen:it.gen||t.gen,fixed:!!fixed,opts:(q.opts||[]).slice()});};
+ const regTB=s&&s.region==='msk-mo'&&window.SZ_TOPIC_BANKS_G4&&SZ_TOPIC_BANKS_G4.regionalMskMo&&SZ_TOPIC_BANKS_G4.regionalMskMo[t.id];
+ if(regTB&&window.SZ_GEN){const rKey='tb_msk_'+t.id.replace(/-/g,'_');for(let i=0;i<80;i++){const cand=SZ_GEN.make(rKey);if(!cand)break;if(!forbid.has(qKey(cand)))return wrap(cand,false)}const fb=SZ_GEN.make(rKey);if(fb)return wrap(fb,false)}
  if(shelf&&shelf.items&&shelf.items.length){const avail=shelf.items.filter(it=>!used.includes(it.id)&&!forbid.has(qKey(it)));if(avail.length)return wrap(avail[0],true)}
  if(t.gen&&window.SZ_GEN){for(let i=0;i<80;i++){const cand=SZ_GEN.make(t.gen);if(!cand)break;if(!forbid.has(qKey(cand)))return wrap(cand,false)}}
  if(shelf&&shelf.items&&shelf.items.length){const own=shelf.items.filter(it=>!forbid.has(qKey(it)));if(own.length)return wrap(own[used.length%own.length],true);
@@ -710,7 +764,7 @@ function localRatingRows(){
   return students().map(x=>loadStudent(x.id)).filter(s=>s&&ratingNickOf(s)&&!s.ratingWithdrawn).map(s=>({nick:ratingNickOf(s),grade:s.grade,score:ratingScore(s),updated_at:s.createdAt,public_key:s.publicKey||s.id})).sort((a,b)=>b.score-a.score);
 }
 
-window.SZ={lastSubjOf,setLastSubj,playMapHref,subjectName,subjectHeroInfo,answersMatch,gradeOpen,gradeLockHint,D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
+window.SZ={lastSubjOf,setLastSubj,setRegion,playMapHref,subjectName,subjectHeroInfo,answersMatch,gradeOpen,gradeLockHint,D,K,LS,init,game:()=>G,hero,heroStage,monsterFor,guardFor,itemStats,xpNeed,topicsOf,reqTopicsOf,topic,topicReady,readyTopicsOf,landTopics,srcList,riteNeedStage,riteDone,riteReady,riteTopicsLeft,applyRite,qKey,shelfOf,neighborTopicIds,takeQuestion,rememberQuestion,forbiddenKeys,lessonSpec,lessonDone,canEnterBattle,landName,lessonBack,synthOpen,openSynth,subjectDone,subjectOpen,subjectHero,subjectOpenHint,subjectStarted,migrateSubjectChain,firstMiniDefeated,firstMiniOf,stageUnlockLabel,earnedLookIds,visibleStages,migrateLooks,riteHint,riteNeedOf,shopPrice,companionLook,grantStone,coreSubjects,coresDone,coresProgress,classBoss,classBossPool,subjectBoss,miniDefeated,app,saveApp,students,wishes,requests,newStudent,loadStudent,saveStudent,deleteStudent,normalize,
  isPassed,passedCount,bonusPassed,stageOf,levelOf,stats,skillMods,landDone,gradeDone,landsDoneCount,spellsOf,spellNames,circle2Done,mapGraph,mapGraphAudit,circle2Ready,upgradeCircle2,grantTrophy,mathLandMons,mathMinis,monInfo,companionSubject,companionShown,reserved,available,topicAvailable,nextTopic,landProgress,nextStep,healLessonPass,hasIllustratedMap,mapHref,bossState,miniState,miniFor,
  stonesOf,stonesUsed,wornAbilities,activeAbilities,toggleAbility,addSparks,heroSpeed,statusProtected,statusProtectName,STATUS_GUARD,SPEED_SLOW_RESIST,nodeState,buyRank,
  finishLesson,finishTest,finishBoss,startBoss,finishMini,markManual,markRecitation,requestWish,proposeWish,editRequest,pendingOf,decide,addCrystals,buy,canBuyEquip,buyEquip,equip,
