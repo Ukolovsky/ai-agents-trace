@@ -341,7 +341,31 @@ function proposeWish(s,title,price,icon){
  if(pendingOf(s).length>=3)return 'Сначала дождитесь решения по другим желаниям';
  if(available(s)<price)return 'Не хватает кристаллов';
  const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:null,title,icon:icon||'🎁',price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null,proposed:true});LS.set(K.req,r);return null}
-function editRequest(id,title,price){const r=requests(),q=r.find(x=>x.id===id);if(!q||q.status!=='pending')return 'Запрос уже обработан';if(title!=null&&String(title).trim())q.title=String(title).trim().slice(0,60);if(price!=null&&price!==''){price=Math.round(+price);if(!isInt(price,1,9999))return 'Цена от 1 до 9999';q.price=price}LS.set(K.req,r);return null}
+function editRequest(id,title,price){
+ const r=requests(),q=r.find(x=>x.id===id);
+ if(!q||q.status!=='pending')return 'Запрос уже обработан';
+ let nextTitle=q.title,nextPrice=q.price;
+ if(title!=null){
+  const t=String(title).trim().slice(0,60);
+  if(!t)return 'Напишите название желания';
+  nextTitle=t;
+ }
+ if(price!=null&&String(price).trim()!==''){
+  const raw=Number(String(price).trim());
+  if(!Number.isFinite(raw)||!Number.isInteger(raw)||raw<1||raw>9999)return 'Цена должна быть целым числом от 1 до 9999';
+  const s=loadStudent(q.studentId);
+  if(s){
+   const otherRes=Math.max(0,reserved(s)-q.price);
+   const maxPrice=Math.max(0,((s.crystals&&s.crystals.balance)||0)-otherRes);
+   if(raw>maxPrice)return 'Не хватает кристаллов: свободно с учётом резерва '+maxPrice+', новая цена '+raw;
+  }
+  nextPrice=raw;
+ } else if(price!=null){
+  return 'Укажите цену в кристаллах';
+ }
+ q.title=nextTitle;q.price=nextPrice;
+ LS.set(K.req,r);return null;
+}
 function telegramNick(){const u=((app().settings||{}).parentTelegram||'').replace(/^@/,'').trim();return/^[A-Za-z0-9_]{5,32}$/.test(u)?u:''}
 function olympWeekKey(d){
  const x=d?new Date(d):new Date();
@@ -418,8 +442,8 @@ function finishOlymp(s,pack,correct,wrong){
  const ev=[];
  let xp=0,cr=0,sp=0;
  const tw=towerState(s);
- tw.weekEntries=(tw.weekEntries||0)+1;
  if(passed){
+  tw.weekEntries=(tw.weekEntries||0)+1;
   rec.passed=true;rec.at=today();rec.failedOn=null;rec.best=Math.max(rec.best||0,correct);
   if(first){cr=15;sp=1;if(s.hero)s.hero.xp+=(xp=80)}
   else {cr=2}
@@ -592,9 +616,33 @@ async function readCode(code){const m=String(code||'').toUpperCase().replace(/\s
  importStudent(obj);return obj}
 
 // ---------- отчёт для Telegram ----------
-function report(s){const g=s.grade,tot=reqTopicsOf(g).length,p=passedCount(s,g),bp=bonusPassed(s,g),st=stageOf(s),L=levelOf(s).level;const hn=hero(s).name;
- const last=[...s.log].reverse().find(e=>e.type==='test');let lt='';if(last){const t=topic(last.topic);lt=`\nПоследнее испытание: «${t?t.topic:last.topic}», ${last.correct} из ${last.total}`}
- return `🏆 ${s.name} · Школа знаний\nМатематика, ${g} класс: пройдено ${p} из ${tot} обязательных тем (${Math.round(100*p/tot)}%)${bp?`, бонусных: ${bp}`:''}\n${hn}: ${st.name}, уровень ${L}\n💎 Кристаллов: ${s.crystals.balance}\n🔥 Дней подряд: ${s.streak.days}${lt}`}
+function reportSubjects(g){
+ const W=window.SZ_WORLD;
+ const raw=(W&&W.subjects)||[{id:'math',name:'Математика',grades:[3,4,5]}];
+ return raw.filter(x=>(x.grades||[]).includes(g)&&!((g===3||g===4)&&x.id==='tech')&&!(g===4&&x.id==='music')&&reqTopicsOf(g,x.id).length>0);
+}
+function report(s){
+ const g=s.grade||3,st=stageOf(s),L=levelOf(s).level,hn=hero(s).name;
+ const subs=reportSubjects(g);
+ let bossesWon=0,bossesTot=0;
+ const lines=subs.map(sub=>{
+  const tot=reqTopicsOf(g,sub.id).length;
+  const p=passedCount(s,g,sub.id);
+  const bp=sub.id==='math'?bonusPassed(s,g):0;
+  const hasBoss=!!subjectBoss(sub.id,g);
+  const bWon=hasBoss&&subjectBossDefeated(s,sub.id,g);
+  if(hasBoss){bossesTot++;if(bWon)bossesWon++}
+  return '• '+sub.name+': '+p+'/'+tot+(bp?' (+'+bp+' бон.)':'')+(bWon?' · босс ✓':'');
+ });
+ const cbWon=!!(s.boss&&s.boss[g]&&s.boss[g].defeated);
+ const bossLine='Боссы предметов: '+bossesWon+' из '+bossesTot+(cbWon?' · босс класса побеждён':'');
+ const pw=pendingOf(s);
+ const wishLine=pw.length?('🎁 Желания: '+pw.map(r=>r.title+' ('+r.price+' кр.)').join(', ')):'🎁 Активных желаний нет';
+ const last=[...(s.log||[])].reverse().find(e=>e.type==='test');
+ let lt='';
+ if(last){const t=topic(last.topic);lt='\nПоследнее испытание: «'+(t?t.topic:last.topic)+'», '+last.correct+' из '+last.total}
+ return '🏆 '+s.name+' · Школа знаний ('+g+' класс)\n'+hn+': '+st.name+', ур. '+L+' · 💎 '+s.crystals.balance+' · 🔥 '+((s.streak&&s.streak.days)||0)+' дн.\n'+lines.join('\n')+'\n⚔️ '+bossLine+'\n'+wishLine+lt;
+}
 function shareUrl(s,extra){const text=report(s)+(extra?'\n'+extra:'');const nick=telegramNick();if(nick)return 'https://t.me/'+nick+'?text='+encodeURIComponent(text);const url=/^https?:/.test(location.protocol)?location.href.split('#')[0]:'';return 'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text)}
 
 

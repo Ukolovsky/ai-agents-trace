@@ -831,3 +831,19 @@ body.infight .enemywin #need{display:none!important}}
 
 /* r19: поле ввода ответа в проверке урока занимает всю ширину сетки вариантов */
 .opts .lesson-answer{grid-column:1/-1;width:100%}
+
+/* Кабинет родителя: правка желаний */
+.req-item{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.req-item:last-of-type{border-bottom:none}
+.req-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.req-btns{display:flex;gap:6px;flex-wrap:wrap}
+.req-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.18)}
+.req-title-in{flex:1 1 160px;min-width:0;max-width:100%}
+.req-price-in{width:96px;max-width:100%}
+.req-hint{flex:1 0 100%;margin-top:0;font-size:12.5px}
+@media (max-width:480px){
+  .req-btns{width:100%}
+  .req-btns .btn{flex:1 1 auto;text-align:center}
+  .req-title-in{flex:1 0 100%}
+  .req-price-in{flex:1 1 100px}
+}
