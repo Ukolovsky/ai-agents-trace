@@ -1,1 +1,2376 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Прототип «Агент Тендеров»</title><link rel="icon" href="favicon.svg" type="image/svg+xml"/><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/proto.css"><link rel="stylesheet" href="assets/review.css"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#root{height:100%;margin:0;font-family:"Fira Sans",sans-serif;background:#F5F5F5}</style></head><body><div id="root"></div><script src="assets/proto.js"></script><script src="assets/review.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Прототип «Агент Тендеров» (AI-19)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+:root {
+  --bp-navy: #2C2F6B;
+  --bp-navy-dark: #222558;
+  --bp-navy-soft: #E8E9F4;
+  --bp-orange: #EB582B;
+  --bp-orange-hover: #D6491E;
+  --bp-bg: #F4F5F8;
+  --bp-surface: #FFFFFF;
+  --bp-border: #E2E4EC;
+  --bp-border-strong: #CBD0DE;
+  --bp-table-head: #B4B6D6;
+  --bp-text: #1F2233;
+  --bp-text-muted: #646B82;
+  --bp-text-light: #8A91A8;
+  --bp-blue-pill-bg: #DCEEFF;
+  --bp-blue-pill-fg: #1B5CA8;
+  --bp-amber-pill-bg: #FEF3C7;
+  --bp-amber-pill-fg: #92400E;
+  --bp-green-bg: #E6F6EC;
+  --bp-green-fg: #177245;
+  --bp-green-solid: #22A06B;
+  --bp-gray-pill-bg: #EEF0F5;
+  --bp-gray-pill-fg: #4B5563;
+  --bp-red-soft: #FDECEC;
+  --bp-red: #D93829;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--bp-text); background: #ECEEF2; font-size: 13px; line-height: 1.4; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; }
+
+/* ===== WIKI HUB 03 SHELL ===== */
+.wh-shell { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+.wh-sidebar {
+  width: 274px; flex: none; background: #FFFFFF; border-right: 1px solid #DDE1EA;
+  display: flex; flex-direction: column; overflow: hidden; z-index: 20;
+}
+.wh-sb-head { padding: 14px 14px 10px; border-bottom: 1px solid #ECEEF4; }
+.wh-sb-title { font-size: 15px; font-weight: 700; color: #1F2233; display: flex; align-items: center; gap: 7px; }
+.wh-sb-badge { font-size: 10px; font-weight: 600; background: #E8E9F4; color: #2C2F6B; padding: 2px 6px; border-radius: 4px; }
+.wh-sb-sub { font-size: 11.5px; color: #6B7280; margin-top: 3px; }
+
+.wh-role-row { margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.wh-role-row label { font-size: 11.5px; color: #6B7280; white-space: nowrap; }
+.wh-role-select {
+  flex: 1; height: 28px; border: 1px solid #D1D5E0; border-radius: 6px;
+  padding: 0 8px; font-size: 12px; color: #1F2233; background: #FAFBFD;
+}
+
+.wh-sb-tabs { display: flex; padding: 8px 14px 0; gap: 6px; border-bottom: 1px solid #ECEEF4; }
+.wh-sb-tab {
+  flex: 1; padding: 7px 8px; font-size: 12.5px; font-weight: 600; color: #646B82;
+  background: transparent; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color .15s, border-color .15s;
+}
+.wh-sb-tab.active { color: var(--bp-navy); border-bottom-color: var(--bp-navy); }
+
+.wh-sb-list { flex: 1; overflow-y: auto; padding: 8px 10px 18px; }
+.wh-group-title {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: #7B839B; padding: 10px 6px 5px;
+}
+.wh-item {
+  width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+  border-radius: 7px; padding: 7px 9px; margin-bottom: 3px; display: flex; flex-direction: column; gap: 2px;
+  transition: background .12s, border-color .12s;
+}
+.wh-item:hover { background: #F5F6FA; }
+.wh-item.active { background: #EEF0FA; border-color: #C7CBE6; }
+.wh-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.wh-item-code { font-size: 11px; font-weight: 700; color: var(--bp-navy); }
+.wh-item-steps { font-size: 10.5px; color: #7B839B; }
+.wh-item-name { font-size: 12.5px; font-weight: 500; color: #1F2233; line-height: 1.3; }
+
+.wh-main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+.wh-topbar {
+  min-height: 54px; background: #FFFFFF; border-bottom: 1px solid #DDE1EA;
+  padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.wh-tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; flex: 1; }
+.wh-step-counter {
+  font-size: 12px; font-weight: 700; color: var(--bp-navy); background: #EEF0FA;
+  padding: 3px 9px; border-radius: 99px; white-space: nowrap;
+}
+.wh-uc-title { font-size: 13.5px; font-weight: 700; color: #1F2233; }
+.wh-step-chip {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+}
+.chip-start { background: #E8E9F4; color: #2C2F6B; }
+.chip-click { background: #DCEEFF; color: #1B5CA8; }
+.chip-success { background: #E6F6EC; color: #177245; }
+.chip-alt { background: #FEF3C7; color: #92400E; }
+.chip-error { background: #FDECEC; color: #B91C1C; }
+.chip-noright { background: #F3E8FF; color: #6B21A8; }
+
+.wh-precond { width: 100%; font-size: 12px; color: #5B6278; margin-top: 2px; }
+.wh-precond strong { color: #363C52; font-weight: 600; }
+
+.wh-tb-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.wh-nav-btn {
+  height: 30px; padding: 0 11px; border-radius: 6px; border: 1px solid #CFD4E2;
+  background: #FFFFFF; color: #1F2233; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.wh-nav-btn:hover:not(:disabled) { background: #F4F5F9; border-color: #AEB5C9; }
+.wh-nav-btn:disabled { opacity: .45; cursor: not-allowed; }
+.wh-nav-btn.primary { background: var(--bp-navy); border-color: var(--bp-navy); color: #FFFFFF; }
+.wh-nav-btn.primary:hover:not(:disabled) { background: var(--bp-navy-dark); }
+
+.wh-stage { flex: 1; overflow: auto; padding: 14px; background: #E9ECF2; }
+
+/* ===== BUSINESSPAD APP VIEWPORT ===== */
+.bp-app {
+  display: flex; height: calc(100vh - 98px); min-height: 680px; width: 100%; max-width: 1380px; margin: 0 auto;
+  background: var(--bp-bg); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(24, 29, 56, 0.10); border: 1px solid #D8DCE8;
+  position: relative;
+}
+
+.bp-rail {
+  width: 50px; flex: none; background: var(--bp-navy);
+  display: flex; flex-direction: column; align-items: center; padding: 10px 0 14px; gap: 6px;
+}
+.bp-rail-btn {
+  width: 36px; height: 36px; border-radius: 8px; border: none; background: transparent;
+  color: rgba(255,255,255,0.78); display: flex; align-items: center; justify-content: center;
+  transition: background .12s, color .12s;
+}
+.bp-rail-btn:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+.bp-rail-btn.active { background: rgba(255,255,255,0.18); color: #FFFFFF; }
+.bp-rail-sep { width: 26px; height: 1px; background: rgba(255,255,255,0.18); margin: 6px 0; }
+.bp-rail-spacer { flex: 1; }
+
+.bp-body { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; background: var(--bp-bg); }
+
+.bp-header {
+  height: 48px; background: #FFFFFF; border-bottom: 1px solid var(--bp-border);
+  padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none;
+}
+.bp-back-link {
+  display: inline-flex; align-items: center; gap: 6px; color: #363C52; font-size: 13px;
+  font-weight: 500; background: none; border: none; padding: 4px 6px; border-radius: 6px;
+}
+.bp-back-link:hover { background: #F3F4F8; }
+.bp-header-right { display: flex; align-items: center; gap: 10px; }
+.bp-global-search {
+  width: 260px; height: 32px; border: 1px solid #D8DCE8; border-radius: 7px;
+  padding: 0 10px 0 30px; font-size: 12.5px; color: var(--bp-text);
+  background: #FAFBFD url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238A91A8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") 10px center no-repeat;
+}
+.bp-avatar-btn {
+  width: 30px; height: 30px; border-radius: 7px; border: 1px solid #D8DCE8; background: #F3F4F8;
+  color: var(--bp-navy); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+
+.bp-content { flex: 1; padding: 18px 22px 22px; overflow: auto; position: relative; }
+
+.bp-page-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.bp-page-title-wrap { display: flex; align-items: center; gap: 10px; }
+.bp-page-title { font-size: 22px; font-weight: 700; color: #1B1E2E; margin: 0; letter-spacing: -0.01em; }
+.bp-page-subpill {
+  font-size: 12px; color: #525970; background: #EAECF2; padding: 3px 9px; border-radius: 6px; font-weight: 500;
+}
+.bp-actions { display: flex; align-items: center; gap: 8px; }
+
+.bp-btn {
+  height: 34px; padding: 0 14px; border-radius: 7px; border: 1px solid #CFD4E2;
+  background: #FFFFFF; color: #1F2233; font-size: 13px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; transition: background .12s, border-color .12s;
+}
+.bp-btn:hover { background: #F5F6FA; border-color: #B4BACB; }
+.bp-btn-orange {
+  background: var(--bp-orange); border-color: var(--bp-orange); color: #FFFFFF; font-weight: 600;
+}
+.bp-btn-orange:hover { background: var(--bp-orange-hover); border-color: var(--bp-orange-hover); }
+.bp-btn-orange:disabled { opacity: .45; cursor: not-allowed; }
+.bp-btn-orange-outline {
+  background: #FFFFFF; border-color: #F3B3A6; color: #D6491E; font-weight: 500;
+}
+.bp-btn-orange-outline:hover { background: #FFF5F2; }
+.bp-btn-navy { background: var(--bp-navy); border-color: var(--bp-navy); color: #FFFFFF; font-weight: 600; }
+.bp-btn-plus {
+  width: 32px; height: 32px; padding: 0; border-radius: 8px; border: none;
+  background: var(--bp-orange); color: #FFFFFF; font-size: 19px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.bp-btn-plus:hover { background: var(--bp-orange-hover); }
+.bp-btn-icon {
+  width: 34px; height: 34px; padding: 0; border-radius: 7px; border: 1px solid #CFD4E2;
+  background: #FFFFFF; color: #363C52; display: inline-flex; align-items: center; justify-content: center;
+}
+.bp-btn-magic {
+  width: 34px; height: 34px; border-radius: 9px; border: none;
+  background: linear-gradient(135deg, #5B6CF9 0%, #7C5CFA 100%); color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,108,249,0.3);
+}
+.bp-close-circle {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid #F3B3A6;
+  background: #FFFFFF; color: #D6491E; font-size: 15px; display: inline-flex;
+  align-items: center; justify-content: center; flex: none;
+}
+.bp-close-circle:hover { background: #FFF4F2; }
+
+.bp-seg-tabs {
+  display: flex; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 8px;
+  overflow: hidden; margin-bottom: 14px;
+}
+.bp-seg-tab {
+  flex: 1; height: 36px; border: none; border-right: 1px solid var(--bp-border);
+  background: #FFFFFF; color: #363C52; font-size: 13px; font-weight: 500;
+  transition: background .12s, color .12s;
+}
+.bp-seg-tab:last-child { border-right: none; }
+.bp-seg-tab:hover:not(.active) { background: #F7F8FC; }
+.bp-seg-tab.active { background: var(--bp-navy); color: #FFFFFF; font-weight: 600; }
+
+.bp-card {
+  background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px; padding: 16px 18px;
+}
+.bp-card + .bp-card { margin-top: 12px; }
+
+.bp-info-card {
+  background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.bp-info-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.bp-info-title { font-size: 15px; font-weight: 700; color: #1F2233; }
+.bp-stage-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--bp-text-muted); }
+.bp-stage-pill {
+  background: #F0F2F7; color: #1F2233; font-weight: 600; padding: 3px 10px; border-radius: 6px;
+}
+.bp-stage-pill.amber { background: #FEF3C7; color: #92400E; }
+.bp-stage-pill.green { background: var(--bp-green-bg); color: var(--bp-green-fg); }
+.bp-kpi-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.bp-kpi-tile {
+  background: #F3F4F8; border-radius: 8px; padding: 8px 13px; min-width: 124px;
+}
+.bp-kpi-label { font-size: 11px; color: #707790; margin-bottom: 2px; }
+.bp-kpi-val { font-size: 13px; font-weight: 600; color: #1F2233; }
+
+.bp-table-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.bp-table-title-row { display: flex; align-items: center; gap: 10px; }
+.bp-table-title { font-size: 15px; font-weight: 700; color: #1F2233; }
+.bp-count-muted { font-size: 13px; color: #7A8299; font-weight: 500; }
+.bp-match-badge {
+  font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+  background: #EEF0F5; color: #4B5563;
+}
+.bp-match-badge.done { background: #2E9E47; color: #FFFFFF; }
+
+.bp-filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bp-chip-group { display: inline-flex; border: 1px solid var(--bp-border); border-radius: 7px; overflow: hidden; background: #FFFFFF; }
+.bp-chip-btn {
+  height: 30px; padding: 0 11px; border: none; border-right: 1px solid var(--bp-border);
+  background: #FFFFFF; color: #363C52; font-size: 12px; font-weight: 500;
+}
+.bp-chip-btn:last-child { border-right: none; }
+.bp-chip-btn.active { background: #E4E6F3; color: var(--bp-navy); font-weight: 600; }
+.bp-chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #363C52; cursor: pointer; }
+.bp-inline-search {
+  height: 30px; width: 200px; border: 1px solid #D4D8E5; border-radius: 7px;
+  padding: 0 10px 0 28px; font-size: 12px;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%238A91A8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") 9px center no-repeat;
+}
+
+.bp-table-wrap { border: 1px solid #D8DCE8; border-radius: 6px; overflow-x: auto; background: #FFFFFF; }
+.bp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.bp-table th {
+  background: var(--bp-table-head); color: #1F2233; font-weight: 600; text-align: left;
+  padding: 8px 10px; border-right: 1px solid rgba(255,255,255,0.35); white-space: nowrap;
+}
+.bp-table th:last-child { border-right: none; }
+.bp-table td {
+  padding: 9px 10px; border-top: 1px solid #E5E7F0; border-right: 1px solid #EEF0F6;
+  color: #1F2233; vertical-align: middle;
+}
+.bp-table td:last-child { border-right: none; }
+.bp-table tbody tr { transition: background .1s; }
+.bp-table tbody tr.clickable { cursor: pointer; }
+.bp-table tbody tr.clickable:hover { background: #F4F6FC; }
+.bp-table tbody tr.selected { background: #EAEFFB; }
+
+.pill-blue {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+  background: var(--bp-blue-pill-bg); color: var(--bp-blue-pill-fg); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.pill-amber {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+  background: var(--bp-amber-pill-bg); color: var(--bp-amber-pill-fg); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.pill-green {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px;
+  background: var(--bp-green-bg); color: var(--bp-green-fg); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.pill-gray {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px;
+  background: #E8EEF5; color: #3B5B82; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.pill-red {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px;
+  background: var(--bp-red-soft); color: var(--bp-red); font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+
+.bp-progress-cell { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+.bp-progress-track { height: 6px; border-radius: 99px; background: #E5E7F0; overflow: hidden; }
+.bp-progress-fill { height: 100%; border-radius: 99px; background: var(--bp-green-solid); }
+.bp-progress-fill.med { background: #F59E0B; }
+.bp-progress-fill.low { background: #94A3B8; }
+.bp-progress-text { font-size: 11px; color: #525970; font-weight: 500; }
+
+/* ===== SCREEN 1: BPM CANVAS ===== */
+.bp-canvas-wrap {
+  position: relative; height: 540px; border: 1px solid var(--bp-border); border-radius: 10px;
+  background-color: #FAFBFD;
+  background-image: radial-gradient(#D5D9E6 1px, transparent 1px);
+  background-size: 18px 18px;
+  overflow: hidden;
+}
+.bp-swimlane {
+  position: absolute; left: 26px; top: 38px; right: 320px; bottom: 72px;
+  border: 1px solid #D4D8E5; border-radius: 6px; background: rgba(255,255,255,0.45);
+}
+.bp-swimlane-label {
+  position: absolute; left: 8px; top: 50%; transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl; font-size: 11.5px; color: #6B7280; white-space: nowrap;
+}
+.bp-stage-node {
+  position: absolute; width: 132px; min-height: 54px; padding: 9px 10px 9px 16px;
+  background: #FFFFFF; border: 1.5px solid #CFD4E2; border-radius: 7px;
+  font-size: 12.5px; font-weight: 600; color: #1F2233; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  box-shadow: 0 2px 6px rgba(24,29,56,0.05); transition: box-shadow .15s, border-color .15s;
+}
+.bp-stage-node::before {
+  content: ""; position: absolute; left: -8px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; border-radius: 3px; background: #FFFFFF; border: 1.5px solid #C8CDDC;
+}
+.bp-stage-node:hover { border-color: #8C95B8; }
+.bp-stage-node.active {
+  border-color: #EF7B63;
+  box-shadow: 0 0 0 5px rgba(235, 88, 43, 0.16), 0 0 24px rgba(235, 88, 43, 0.34);
+}
+.bp-stage-ai-tag {
+  font-size: 10px; font-weight: 600; color: #2C2F6B; background: #E8E9F4;
+  padding: 1px 6px; border-radius: 4px; align-self: flex-start;
+}
+
+.bp-canvas-right-panel {
+  position: absolute; top: 14px; right: 14px; width: 292px; display: flex; flex-direction: column; gap: 10px;
+}
+.bp-stage-card {
+  background: #FFFFFF; border: 1px solid #D8DCE8; border-radius: 10px; padding: 12px 14px;
+  box-shadow: 0 2px 10px rgba(24,29,56,0.06);
+}
+.bp-stage-card-head {
+  display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 700; color: #1F2233;
+}
+.bp-stage-card-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #525970; }
+.bp-canvas-zoom {
+  position: absolute; left: 16px; bottom: 14px; background: #FFFFFF; border: 1px solid #D8DCE8;
+  border-radius: 8px; padding: 5px 10px; display: flex; align-items: center; gap: 10px; font-size: 12px;
+}
+.bp-canvas-palette {
+  position: absolute; left: 42%; transform: translateX(-50%); bottom: 14px;
+  background: #FFFFFF; border: 1px solid #D8DCE8; border-radius: 8px; padding: 6px 14px;
+  display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: #363C52;
+}
+
+/* ===== SCREEN 3: AI AGENT OVERLAY ===== */
+.bp-overlay-layout { display: flex; gap: 16px; align-items: flex-start; position: relative; min-height: 540px; }
+.bp-vmenu {
+  width: 224px; flex: none; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px;
+  padding: 6px; display: flex; flex-direction: column; gap: 3px;
+}
+.bp-vmenu-item {
+  width: 100%; text-align: left; padding: 9px 12px; border: none; border-radius: 7px;
+  background: transparent; color: #363C52; font-size: 13px; font-weight: 500;
+}
+.bp-vmenu-item:hover { background: #F4F5FA; }
+.bp-vmenu-item.active { background: #E4E6F2; color: #1F2233; font-weight: 600; }
+
+.bp-overlay-main {
+  flex: 1; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px;
+  padding: 18px 20px; min-height: 520px; position: relative;
+}
+.bp-form-group { margin-bottom: 14px; max-width: 440px; }
+.bp-form-label { display: block; font-size: 11.5px; color: #6B7280; margin-bottom: 5px; font-weight: 500; }
+.bp-input, .bp-select {
+  width: 100%; height: 36px; border: 1px solid #D4D8E5; border-radius: 7px;
+  padding: 0 11px; font-size: 13px; color: #1F2233; background: #FFFFFF;
+}
+.bp-input:focus, .bp-select:focus { outline: none; border-color: var(--bp-navy); }
+.bp-input.error { border-color: #E06B6B; background: #FFF9F9; }
+.bp-error-hint { font-size: 11px; color: #C93B3B; margin-top: 3px; }
+
+.bp-toggle-row { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13px; color: #1F2233; }
+.bp-switch {
+  width: 38px; height: 21px; border-radius: 99px; background: #CBD0DE; position: relative;
+  transition: background .15s; flex: none; display: inline-block;
+}
+.bp-switch.on { background: var(--bp-navy); }
+.bp-switch::after {
+  content: ""; position: absolute; top: 2.5px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #FFFFFF; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.bp-switch.on::after { transform: translateX(16px); }
+
+.bp-compare-box {
+  display: flex; align-items: center; gap: 18px; border: 1px solid #E5E7F0; border-radius: 8px;
+  padding: 12px 16px; margin-bottom: 14px; background: #FAFBFD;
+}
+.bp-criteria-drawer {
+  position: absolute; top: 70px; right: 0; width: 390px; bottom: 0;
+  background: #FFFFFF; border: 1px solid #D8DCE8; border-radius: 10px;
+  box-shadow: -8px 4px 28px rgba(24,29,56,0.14); padding: 16px 18px; overflow-y: auto; z-index: 15;
+}
+.bp-crit-item { padding: 8px 0; border-bottom: 1px solid #F0F2F7; }
+.bp-crit-item:last-child { border-bottom: none; }
+.bp-crit-map { font-size: 12.5px; font-weight: 600; color: #1F2233; }
+.bp-crit-mode { font-size: 11px; color: #7A8299; margin-top: 2px; }
+
+/* ===== SCREEN 5: MAGICPAD & SPLIT SCREEN ===== */
+.bp-magic-layout { display: flex; gap: 14px; min-height: 540px; }
+.bp-empty-state {
+  flex: 1; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px;
+  padding: 18px; display: flex; flex-direction: column;
+}
+.bp-empty-center {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: #525970; gap: 6px; padding: 40px 20px;
+}
+.bp-magic-panel {
+  width: 310px; flex: none; background: #FFFFFF; border: 1px solid #D8DCE8; border-radius: 12px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 2px 12px rgba(24,29,56,0.06);
+}
+.bp-magic-banner {
+  background: linear-gradient(135deg, #4B66F5 0%, #6E58F7 100%); color: #FFFFFF;
+  border-radius: 10px; padding: 12px 14px;
+}
+.bp-magic-qbtn {
+  width: 100%; text-align: left; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid #E2E5F0; background: #FFFFFF; font-size: 12.5px; font-weight: 500; color: #1F2233;
+}
+.bp-magic-qbtn:hover { background: #F5F6FB; border-color: #BFC5DC; }
+
+.bp-split-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+.bp-doc-preview {
+  background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px; padding: 16px;
+}
+.bp-doc-paper {
+  border: 1px solid #DCE0EB; border-top: 4px solid #1E7E5A; border-radius: 6px;
+  padding: 18px 20px; background: #FFFFFF; margin-top: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.bp-bottom-bar {
+  margin-top: 14px; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 10px;
+  padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+}
+
+/* ===== RIGHT SLIDING SIDEPANEL (SCREENS 7 & 9) ===== */
+.bp-backdrop {
+  position: absolute; inset: 0; background: rgba(24, 29, 56, 0.22); z-index: 30;
+  display: flex; justify-content: flex-end;
+}
+.bp-sidepanel-wrap {
+  position: relative; width: 58%; max-width: 720px; min-width: 500px; height: 100%;
+  display: flex; align-items: flex-start;
+}
+.bp-sidepanel-close-float {
+  position: absolute; left: -42px; top: 18px; z-index: 32;
+}
+.bp-sidepanel {
+  width: 100%; height: 100%; background: #FFFFFF; box-shadow: -8px 0 32px rgba(20, 24, 48, 0.16);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.bp-sp-head { padding: 18px 22px 12px; border-bottom: 1px solid #ECEEF4; }
+.bp-sp-title { font-size: 20px; font-weight: 700; color: #1F2233; margin: 0; }
+.bp-sp-body { flex: 1; overflow-y: auto; padding: 16px 22px; }
+.bp-sp-footer {
+  padding: 12px 22px; border-top: 1px solid #ECEEF4; background: #FFFFFF;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+.bp-kv-grid { display: grid; grid-template-columns: 160px 1fr; row-gap: 6px; column-gap: 12px; font-size: 12.5px; margin-bottom: 14px; }
+.bp-kv-k { color: #767E96; }
+.bp-kv-v { color: #1F2233; font-weight: 500; }
+
+.bp-ai-logic-box {
+  background: #FAFBFD; border: 1px solid #E4E7F2; border-radius: 8px; padding: 12px 14px; margin: 12px 0;
+}
+.bp-ai-crit-row { display: flex; align-items: center; gap: 7px; font-size: 12px; padding: 2.5px 0; }
+.bp-crit-ok { color: #16A34A; font-weight: 700; width: 14px; text-align: center; }
+.bp-crit-no { color: #9CA3AF; font-weight: 700; width: 14px; text-align: center; }
+
+.bp-accordion {
+  border: 1px solid #D8DCE8; border-radius: 8px; overflow: hidden; margin-top: 12px;
+}
+.bp-accordion-btn {
+  width: 100%; background: #FFFFFF; border: none; padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1F2233;
+}
+.bp-accordion-body { padding: 10px 14px 12px; border-top: 1px solid #ECEEF4; background: #FAFBFD; }
+
+.bp-modal-center {
+  position: absolute; inset: 0; background: rgba(24, 29, 56, 0.35); z-index: 45;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.bp-modal-card {
+  width: 680px; max-width: 96%; max-height: 92%; background: #FFFFFF; border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(18, 22, 46, 0.24); display: flex; flex-direction: column; overflow: hidden;
+}
+
+.bp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bp-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.bp-footer-summary {
+  margin-top: 12px; background: #FFFFFF; border: 1px solid var(--bp-border); border-radius: 8px;
+  padding: 9px 16px; display: flex; justify-content: space-between; font-size: 12.5px; color: #525970;
+}
+.bp-link { color: #2B59C3; text-decoration: none; font-weight: 500; cursor: pointer; }
+.bp-link:hover { text-decoration: underline; }
+.bp-toast {
+  position: fixed; bottom: 18px; right: 20px; background: #1F2233; color: #FFFFFF;
+  padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.22); z-index: 99; opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.bp-toast.show { opacity: 1; }
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+// ===== DOMAIN DATA: ТЕНДЕРЫ (AI-19) =====
+const TENDERS_FIELDS = [
+  { name: "Название подборки", desc: "—", kind: "Переменная", type: "строка", req: "Да" },
+  { name: "Дата загрузки", desc: "—", kind: "Переменная", type: "дата", req: "Да" },
+  { name: "Ключ / профиль поиска", desc: "Нефтепродукция", kind: "Переменная", type: "строка", req: "Да" },
+  { name: "ОКПД2", desc: "19.20", kind: "Переменная", type: "строка", req: "Да" },
+  { name: "Площадка (ЭТП)", desc: "ЕИС, РТС-тендер, Сбербанк-АСТ, B2B-Center", kind: "Поле", type: "справочник", req: "Да" },
+  { name: "Номер извещения", desc: "—", kind: "Поле", type: "строка", req: "Да" },
+  { name: "НМЦК (₽)", desc: "—", kind: "Поле", type: "число", req: "Да" },
+  { name: "Дедлайн подачи", desc: "—", kind: "Поле", type: "дата и время", req: "Да" },
+  { name: "Заказчик", desc: "—", kind: "Поле", type: "строка", req: "Да" },
+  { name: "ИНН заказчика", desc: "—", kind: "Поле", type: "строка", req: "Да" },
+  { name: "Регион поставки", desc: "—", kind: "Поле", type: "справочник", req: "Нет" },
+  { name: "Обеспечение заявки", desc: "—", kind: "Поле", type: "число", req: "Нет" },
+  { name: "Связанная Сделка", desc: "Создаётся через Импорт Сделки", kind: "Поле", type: "процесс", req: "Нет" }
+];
+
+const AGENT_CRITERIA = [
+  { map: "ИНН заказчика → Контрагент → ИНН", mode: "Точное совпадение" },
+  { map: "Наименование заказчика → Контрагент → Наименование", mode: "Точное / по названию" },
+  { map: "Код ОКПД2 лота → Профиль закупок → ОКПД2 (19.20)", mode: "Точное совпадение" },
+  { map: "Предмет закупки → Номенклатура → Товарная группа", mode: "Похожее (семантическое)" },
+  { map: "НМЦК лота → Сделка → Бюджет / диапазон маржи", mode: "Похожее (±15%)" },
+  { map: "Регион поставки → Справочник логистики → Зона доставки", mode: "Точное совпадение" },
+  { map: "Срок подачи заявки → Календарь → ≥ 3 рабочих дня", mode: "Пороговое условие" }
+];
+
+const AUTOSCENARIOS = [
+  {
+    id: "as1",
+    name: "Автоотсечение нерелевантных лотов (ОКПД2 ≠ 19.20)",
+    sub: "Если ИИ-оценка релевантности < 40% или просрочен дедлайн — перевести лот в «Отклонён»",
+    enabled: true,
+    status: "опубликован · v2",
+    trigger: "Переход на этап «Анализ и сопоставление»",
+    next: "по событию процесса",
+    scope1: "Подборка тендеров",
+    scope2: "Анализ и сопоставление",
+    action: "Проставить статус «Отклонён»"
+  },
+  {
+    id: "as2",
+    name: "Автоперевод статуса лота при создании Сделки",
+    sub: "При успешном импорте Сделки по лоту обновить ссылку «Документ» и статус «Сделка создана»",
+    enabled: true,
+    status: "опубликован · v2",
+    trigger: "Создание связанной Сделки",
+    next: "по событию процесса",
+    scope1: "Подборка тендеров",
+    scope2: "Принятие решения",
+    action: "Обновить статус → «Сделка создана»"
+  },
+  {
+    id: "as3",
+    name: "Уведомление менеджера о горящем дедлайне (< 48 ч)",
+    sub: "Служебный сценарий контроля сроков подачи заявок по релевантным лотам",
+    enabled: true,
+    status: "опубликован · v1",
+    trigger: "По расписанию (09:00 МСК)",
+    next: "ежедневно",
+    scope1: "весь контур",
+    scope2: "",
+    action: "notify_responsible"
+  }
+];
+
+const LOTS_DATA = [
+  {
+    id: 1,
+    notice: "0142300025926000184",
+    platform: "ЕИС",
+    deadline: "25.12.2026 10:00",
+    nmck: "8 450 000,00 ₽",
+    customer: "ООО «ТрансНефтьСервис»",
+    inn: "7704512389",
+    region: "Московская обл.",
+    okpd2: "19.20.21.110",
+    security: "422 500 ₽ (5%)",
+    subject: "Поставка дизельного топлива ЕВРО класс К5 (зимнее, ДТ-З-К5) — 110 тонн",
+    matchPill: "1 Контрагент · 1 Сделка",
+    matchKind: "blue",
+    score: 6,
+    total: 7,
+    pct: 86,
+    summaryNote: "ИНН и ОКПД2 19.20 совпали. Проверьте объём поставки.",
+    status: "Без решения",
+    docLink: "—",
+    candidates: [
+      { id: "СД-2291", name: "ТрансНефтьСервис · Дизтопливо К5 · Q4", counterparty: "ООО «ТрансНефтьСервис»", sum: "9 100 000 ₽", desc: "Поставка ДТ-З-К5, 120 т, самовывоз/доставка", match: "6 из 7 (86%)" }
+    ],
+    criteria: [
+      { ok: true, text: "ИНН заказчика (7704512389) → Контрагент → ИНН" },
+      { ok: true, text: "Наименование заказчика → Контрагент → Наименование" },
+      { ok: true, text: "Код ОКПД2 (19.20.21.110) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Дизельное топливо К5" },
+      { ok: true, text: "Регион поставки (Московская обл.) → Зона доставки ЦФО" },
+      { ok: true, text: "Срок подачи (25.12.2026) → ≥ 3 рабочих дня" },
+      { ok: false, text: "НМЦК (8 450 000 ₽) → Сделка → Сумма (отличие 7,1% по объёму)" }
+    ],
+    aiComment: "Высокая релевантность: действующий контрагент с историей поставок ДТ-З-К5. Рекомендуется взять в работу или создать новую Сделку."
+  },
+  {
+    id: 2,
+    notice: "32614908812",
+    platform: "РТС-тендер",
+    deadline: "26.12.2026 14:00",
+    nmck: "14 200 000,00 ₽",
+    customer: "АО «ВолгаАгроЛогистика»",
+    inn: "6315800412",
+    region: "Самарская обл.",
+    okpd2: "19.20.21.120",
+    security: "710 000 ₽ (5%)",
+    subject: "Поставка бензина автомобильного АИ-95-К5 и ДТ-Л-К5 на нефтебазу",
+    matchPill: "2 Сделки",
+    matchKind: "amber",
+    score: 5,
+    total: 7,
+    pct: 71,
+    summaryNote: "Найдено 2 похожие Сделки. Требуется выбор менеджера.",
+    status: "Без решения",
+    docLink: "—",
+    candidates: [
+      { id: "СД-2184", name: "ВолгаАгро · АИ-95 + ДТ · Осень 2026", counterparty: "АО «ВолгаАгроЛогистика»", sum: "13 800 000 ₽", desc: "Поставка ГСМ ж/д цистернами", match: "5 из 7 (71%)" },
+      { id: "СД-2209", name: "ВолгаАгро · Рамочный договор ГСМ", counterparty: "АО «ВолгаАгроЛогистика»", sum: "15 000 000 ₽", desc: "Рамочная поставка нефтепродуктов", match: "5 из 7 (71%)" }
+    ],
+    criteria: [
+      { ok: true, text: "ИНН заказчика (6315800412) → Контрагент → ИНН" },
+      { ok: true, text: "Наименование заказчика → Контрагент → Наименование" },
+      { ok: true, text: "Код ОКПД2 (19.20.21.120) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Бензин АИ-95 / ДТ" },
+      { ok: true, text: "Срок подачи (26.12.2026) → ≥ 3 рабочих дня" },
+      { ok: false, text: "Регион поставки (Самарская обл.) → Требуется расчёт ж/д тарифа" },
+      { ok: false, text: "НМЦК → Неоднозначное совпадение (2 Сделки-кандидата)" }
+    ],
+    aiComment: "Найдено 2 Сделки по контрагенту. Выберите базовую Сделку для расчёта или создайте новую через Импорт Сделки."
+  },
+  {
+    id: 3,
+    notice: "SBR-00948215",
+    platform: "Сбербанк-АСТ",
+    deadline: "27.12.2026 11:00",
+    nmck: "4 890 000,00 ₽",
+    customer: "ГУП «МосАвтоДор»",
+    inn: "7708124490",
+    region: "Москва",
+    okpd2: "19.20.29.110",
+    security: "244 500 ₽ (5%)",
+    subject: "Поставка масел моторных и гидравлических для спецтехники",
+    matchPill: "1 Контрагент",
+    matchKind: "blue",
+    score: 7,
+    total: 7,
+    pct: 100,
+    summaryNote: "Полное совпадение 7 из 7 критериев. Готово к работе.",
+    status: "В работу",
+    docLink: "ID СД 2295",
+    candidates: [
+      { id: "СД-2295", name: "МосАвтоДор · Масла моторные 2026", counterparty: "ГУП «МосАвтоДор»", sum: "4 890 000 ₽", desc: "Поставка масел по спецификации", match: "7 из 7 (100%)" }
+    ],
+    criteria: [
+      { ok: true, text: "ИНН заказчика (7708124490) → Контрагент → ИНН" },
+      { ok: true, text: "Наименование заказчика → Контрагент → Наименование" },
+      { ok: true, text: "Код ОКПД2 (19.20.29.110) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Масла моторные" },
+      { ok: true, text: "НМЦК (4 890 000 ₽) → Сделка → Бюджет в норме" },
+      { ok: true, text: "Регион поставки (Москва) → Зона доставки ЦФО" },
+      { ok: true, text: "Срок подачи (27.12.2026) → ≥ 3 рабочих дня" }
+    ],
+    aiComment: "100% совпадение всех 7 критериев. Сделка ID 2295 привязана."
+  },
+  {
+    id: 4,
+    notice: "B2B-3849102",
+    platform: "B2B-Center",
+    deadline: "29.12.2026 16:00",
+    nmck: "11 650 000,00 ₽",
+    customer: "ПАО «СеверСтальРесурс»",
+    inn: "3528000597",
+    region: "Вологодская обл.",
+    okpd2: "19.20.21.110",
+    security: "Без обеспечения",
+    subject: "Закупка битума нефтяного дорожного БНД 70/100 и мазута М-100",
+    matchPill: "1 Контрагент",
+    matchKind: "blue",
+    score: 6,
+    total: 7,
+    pct: 86,
+    summaryNote: "Новый лот по действующему контрагенту. Сделки ещё нет.",
+    status: "Без решения",
+    docLink: "—",
+    candidates: [
+      { id: "КН-412", name: "ПАО «СеверСтальРесурс» (Контрагент)", counterparty: "ПАО «СеверСтальРесурс»", sum: "—", desc: "Действующий контрагент, Сделки по БНД нет", match: "6 из 7 (86%)" }
+    ],
+    criteria: [
+      { ok: true, text: "ИНН заказчика (3528000597) → Контрагент → ИНН" },
+      { ok: true, text: "Наименование заказчика → Контрагент → Наименование" },
+      { ok: true, text: "Код ОКПД2 (19.20.21.110) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Битум БНД 70/100" },
+      { ok: true, text: "Регион поставки (Вологодская обл.) → Зона доставки СЗФО" },
+      { ok: true, text: "Срок подачи (29.12.2026) → ≥ 3 рабочих дня" },
+      { ok: false, text: "Связанная Сделка → Не найдена (рекомендуется создать новую)" }
+    ],
+    aiComment: "Контрагент найден в базе, но Сделки по битуму ещё нет. Нажмите «Создать Сделку» для запуска Импорта Сделки."
+  },
+  {
+    id: 5,
+    notice: "0316300008626000041",
+    platform: "ЕИС",
+    deadline: "30.12.2026 09:00",
+    nmck: "6 340 000,00 ₽",
+    customer: "ООО «СтройТрансКомплект»",
+    inn: "5024198221",
+    region: "Московская обл.",
+    okpd2: "19.20.21.110",
+    security: "317 000 ₽ (5%)",
+    subject: "Поставка дизельного топлива ДТ-З-К5 автоцистернами на объект",
+    matchPill: "1 Сделка",
+    matchKind: "blue",
+    score: 7,
+    total: 7,
+    pct: 100,
+    summaryNote: "Сделка создана автоматически по шаблону импорта.",
+    status: "Сделка создана",
+    docLink: "ID СД 2298",
+    candidates: [
+      { id: "СД-2298", name: "СтройТрансКомплект · ДТ-З-К5 · Декабрь", counterparty: "ООО «СтройТрансКомплект»", sum: "6 340 000 ₽", desc: "Поставка ДТ-З-К5, 82 т", match: "7 из 7 (100%)" }
+    ],
+    criteria: [
+      { ok: true, text: "ИНН заказчика (5024198221) → Контрагент → ИНН" },
+      { ok: true, text: "Наименование заказчика → Контрагент → Наименование" },
+      { ok: true, text: "Код ОКПД2 (19.20.21.110) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Дизельное топливо К5" },
+      { ok: true, text: "НМЦК (6 340 000 ₽) → Сделка → Бюджет совпал" },
+      { ok: true, text: "Регион поставки (Московская обл.) → Зона доставки ЦФО" },
+      { ok: true, text: "Срок подачи (30.12.2026) → ≥ 3 рабочих дня" }
+    ],
+    aiComment: "Все критерии выполнены. Сделка ID 2298 создана."
+  },
+  {
+    id: 6,
+    notice: "RTS-8821044",
+    platform: "РТС-тендер",
+    deadline: "24.12.2026 12:00",
+    nmck: "1 120 000,00 ₽",
+    customer: "МУП «Теплосеть-Урал»",
+    inn: "6671093341",
+    region: "Свердловская обл.",
+    okpd2: "19.20.42.000",
+    security: "56 000 ₽ (5%)",
+    subject: "Поставка смазок пластичных и технических жидкостей",
+    matchPill: "Нет совпадений",
+    matchKind: "gray",
+    score: 3,
+    total: 7,
+    pct: 43,
+    summaryNote: "Низкая сверка (43%): новый заказчик, удалённый регион.",
+    status: "Без решения",
+    docLink: "—",
+    candidates: [],
+    criteria: [
+      { ok: false, text: "ИНН заказчика (6671093341) → Контрагент не найден в базе" },
+      { ok: false, text: "Наименование заказчика → Нет совпадений" },
+      { ok: true, text: "Код ОКПД2 (19.20.42.000) → Профиль «Нефтепродукция» (19.20)" },
+      { ok: true, text: "Предмет закупки → Номенклатура → Частичное совпадение" },
+      { ok: false, text: "Регион поставки (Свердловская обл.) → Вне базовой зоны логистики" },
+      { ok: false, text: "Срок подачи (24.12.2026) → Менее 48 часов" },
+      { ok: true, text: "НМЦК (1 120 000 ₽) → Минимальный порог пройден" }
+    ],
+    aiComment: "Новый заказчик и короткий срок подачи. Можно отклонить или завести нового контрагента и Сделку."
+  }
+];
+
+function renderScreen1Canvas() {
+  const st = APP.canvasStage;
+  const stages = [
+    { id: "load", label: "Загрузка лотов", x: 38, y: 120, ai: false, status: "Черновик", desc: "Загрузка из Tenderplan API / B2B-Center или ручной импорт ТЗ через MagicPad." },
+    { id: "analyze", label: "Анализ и сопоставление", x: 194, y: 145, ai: true, status: "Анализ ИИ", desc: "ИИ-агент проверяет ОКПД2 19.20, сверяет заказчика с Контрагентами и ищет похожие Сделки." },
+    { id: "decide", label: "Принятие решения", x: 354, y: 145, ai: false, status: "На проверке", desc: "Менеджер проверяет разбор критериев ИИ в сайдпанели и берёт лот в работу или создаёт Сделку." },
+    { id: "done", label: "Завершение", x: 512, y: 145, ai: false, status: "Завершено", desc: "Подборка закрыта, все выбранные лоты переведены в Сделки." }
+  ];
+  const cur = stages.find(s => s.id === st) || stages[1];
+
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <h1 class="bp-page-title">Тендеры</h1>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn" onclick="toast('Режим редактирования полотна активен')">Редактировать</button>
+        <button class="bp-btn">CFF ▾</button>
+        <button class="bp-btn-icon" title="Меню">⋮</button>
+      </div>
+    </div>
+
+    <div class="bp-seg-tabs">
+      <button class="bp-seg-tab active">Полотно процесса</button>
+      <button class="bp-seg-tab" onclick="toast('Общие параметры процесса «Тендеры»')">Настройка процесса</button>
+      <button class="bp-seg-tab" onclick="toast('Права и роли: Администратор, Менеджер по тендерам')">Настройка прав и ролей</button>
+      <button class="bp-seg-tab" onclick="goScreen('s2')">Настройка полей и переменных</button>
+    </div>
+
+    <div class="bp-canvas-wrap">
+      <div class="bp-swimlane">
+        <div class="bp-swimlane-label">Зона ответственности · Отдел тендеров</div>
+        <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9AA1B8"/>
+            </marker>
+          </defs>
+          <path d="M 170 147 L 181 147 L 181 172 L 188 172" fill="none" stroke="#9AA1B8" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 326 172 L 348 172" fill="none" stroke="#9AA1B8" stroke-width="1.5" marker-end="url(#arr)"/>
+          <path d="M 486 172 L 506 172" fill="none" stroke="#9AA1B8" stroke-width="1.5" marker-end="url(#arr)"/>
+        </svg>
+        ${stages.map(s => `
+          <div class="bp-stage-node ${s.id === cur.id ? 'active' : ''}" style="left:${s.x}px;top:${s.y}px" onclick="APP.canvasStage='${s.id}';render()">
+            <div>${s.label}</div>
+            ${s.ai ? '<span class="bp-stage-ai-tag">✦ ИИ-агент</span>' : ''}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="bp-canvas-right-panel">
+        <div class="bp-stage-card">
+          <div class="bp-stage-card-head">
+            <span>› &nbsp; Настройка этапа</span>
+            <span class="bp-stage-pill" style="font-size:11px">${cur.label}</span>
+          </div>
+        </div>
+        <div class="bp-stage-card">
+          <div class="bp-stage-card-head"><span>Общие настройки</span><span>▾</span></div>
+          <div class="bp-stage-card-body">
+            <div><strong>Название:</strong> ${cur.label}</div>
+            <div>${cur.desc}</div>
+          </div>
+        </div>
+        <div class="bp-stage-card">
+          <div class="bp-stage-card-head"><span>Статус</span><span class="pill-blue">${cur.status}</span></div>
+        </div>
+        <div class="bp-stage-card" style="border-color:${cur.ai ? '#C5C9E8' : '#D8DCE8'}">
+          <div class="bp-stage-card-head">
+            <span>✦ ИИ-агент</span>
+            <span class="${cur.ai ? 'pill-green' : 'pill-gray'}">${cur.ai ? 'Подключён' : 'Не задан'}</span>
+          </div>
+          <div class="bp-stage-card-body">
+            ${cur.ai ? `
+              <div><strong>Агент анализа тендеров</strong></div>
+              <div style="color:#6B7280">Модель: gpt-4o · 7 критериев сверки · Всегда подтверждать вручную</div>
+              <button class="bp-btn bp-btn-orange" style="margin-top:4px;justify-content:center" onclick="goScreen('s3')">Открыть настройки</button>
+            ` : `
+              <div style="color:#6B7280">На этом этапе ИИ-агент не назначен. Выберите этап «Анализ и сопоставление».</div>
+              <button class="bp-btn" style="margin-top:4px;justify-content:center" onclick="APP.canvasStage='analyze';render()">Перейти к этапу с ИИ</button>
+            `}
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-canvas-zoom">
+        <span>+</span><strong>100 %</strong><span>−</span><span style="color:#8A91A8">|</span><span>⛶</span>
+      </div>
+      <div class="bp-canvas-palette">
+        <span>☐ Процессы ⌃</span>
+        <span>↳ Связи ⌃</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderScreen2Fields() {
+  const f = APP.fieldsFilter;
+  const q = APP.fieldsQuery.toLowerCase();
+  const rows = TENDERS_FIELDS.filter(r => {
+    if (f !== 'Все' && r.kind !== f) return false;
+    if (q && !(r.name.toLowerCase().includes(q) || r.type.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap"><h1 class="bp-page-title">Тендеры</h1></div>
+      <div class="bp-actions">
+        <button class="bp-btn" onclick="toast('Режим редактирования полей')">Редактировать</button>
+        <button class="bp-btn-icon">⋮</button>
+      </div>
+    </div>
+
+    <div class="bp-seg-tabs">
+      <button class="bp-seg-tab" onclick="goScreen('s1')">Полотно процесса</button>
+      <button class="bp-seg-tab" onclick="toast('Общие параметры процесса')">Настройка процесса</button>
+      <button class="bp-seg-tab" onclick="toast('Права и роли')">Настройка прав и ролей</button>
+      <button class="bp-seg-tab active">Настройка полей и переменных</button>
+    </div>
+
+    <div class="bp-card">
+      <div class="bp-table-toolbar">
+        <div class="bp-table-title-row">
+          <span class="bp-table-title">Список полей и переменных</span>
+          <span class="bp-count-muted">${rows.length}</span>
+          <button class="bp-btn-icon" style="width:28px;height:28px;border-radius:50%;background:#D5D8E4;border:none;color:#FFFFFF;font-size:17px" onclick="toast('Добавление нового поля процесса «Тендеры»')">+</button>
+        </div>
+        <div class="bp-filter-bar">
+          <div class="bp-chip-group">
+            ${['Все','Переменная','Поле'].map(k => {
+              const label = k === 'Переменная' ? 'Переменные' : (k === 'Поле' ? 'Поля' : 'Все');
+              return `<button class="bp-chip-btn ${f===k?'active':''}" onclick="APP.fieldsFilter='${k}';render()">${label}</button>`;
+            }).join('')}
+          </div>
+          <input class="bp-inline-search" placeholder="Введите поисковый запрос..." value="${APP.fieldsQuery}" oninput="APP.fieldsQuery=this.value;render()">
+        </div>
+      </div>
+
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead>
+            <tr>
+              <th>Название</th>
+              <th>Значение по умолчанию / описание</th>
+              <th>Вид</th>
+              <th>Тип данных</th>
+              <th>Обязательное</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr class="${i===1?'selected':''}">
+                <td><strong>${r.name}</strong></td>
+                <td style="color:#6B7280">${r.desc}</td>
+                <td>${r.kind}</td>
+                <td>${r.type}</td>
+                <td>${r.req}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderScreen3AgentOverlay() {
+  const tab = APP.agentTab;
+  const drawer = APP.criteriaDrawerOpen;
+
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <button class="bp-close-circle" title="Закрыть оверлей" onclick="goScreen('s1')">✕</button>
+        <h1 class="bp-page-title">ИИ-агент на этапе «Анализ и сопоставление»</h1>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn bp-btn-orange" onclick="toast('Настройки ИИ-агента сохранены')">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="bp-overlay-layout">
+      <div class="bp-vmenu">
+        <button class="bp-vmenu-item ${tab==='launch'?'active':''}" onclick="APP.agentTab='launch';APP.criteriaDrawerOpen=false;render()">Агент и запуск</button>
+        <button class="bp-vmenu-item ${tab==='sources'?'active':''}" onclick="APP.agentTab='sources';render()">Источники сопоставления</button>
+      </div>
+
+      <div class="bp-overlay-main">
+        ${tab === 'launch' ? `
+          <h2 style="font-size:16px;margin:0 0 16px">Агент и запуск</h2>
+          <div class="bp-form-group">
+            <label class="bp-form-label">ИИ-агент (роль процесса)</label>
+            <input class="bp-input" value="Агент анализа тендеров" readonly>
+          </div>
+          <div class="bp-form-group">
+            <label class="bp-form-label">Модель</label>
+            <select class="bp-select" onchange="APP.agentModel=this.value">
+              <option ${APP.agentModel==='gpt-4o'?'selected':''}>gpt-4o</option>
+              <option ${APP.agentModel==='gpt-4.1-mini'?'selected':''}>gpt-4.1-mini</option>
+            </select>
+          </div>
+          <div class="bp-form-group">
+            <label class="bp-form-label">Когда запускать</label>
+            <select class="bp-select">
+              <option selected>Экземпляр перешёл на этап «Анализ и сопоставление»</option>
+              <option>При загрузке подборки через Tenderplan API</option>
+              <option>Только по кнопке «Подобрать с ИИ»</option>
+            </select>
+          </div>
+          <div class="bp-form-group" style="margin-top:18px">
+            <label class="bp-toggle-row" onclick="APP.agentManualConfirm=!APP.agentManualConfirm;render()">
+              <span class="bp-switch ${APP.agentManualConfirm?'on':''}"></span>
+              <span>Всегда подтверждать вручную</span>
+            </label>
+            <div style="font-size:11.5px;color:#767E96;margin-top:6px">
+              ИИ подбирает Контрагента и Сделки-кандидаты, но решение «Взять в работу» или «Создать Сделку» подтверждает менеджер.
+            </div>
+          </div>
+        ` : `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <h2 style="font-size:16px;margin:0">Источники сопоставления</h2>
+            <button class="bp-btn" onclick="APP.criteriaDrawerOpen=!APP.criteriaDrawerOpen;render()">
+              ${drawer ? 'Скрыть критерии' : 'Показать критерии (7)'}
+            </button>
+          </div>
+          <div class="bp-compare-box">
+            <div>
+              <div style="font-size:11px;color:#767E96">Что сравнивать</div>
+              <div style="font-size:13.5px;font-weight:600;margin-top:2px">Все лоты подборки тендеров (ОКПД2 19.20)</div>
+            </div>
+            <div style="color:#8A91A8;font-size:18px">→</div>
+            <div>
+              <div style="font-size:11px;color:#767E96">С чем сравнивать</div>
+              <div style="font-size:13.5px;font-weight:600;margin-top:2px">Контрагенты, Сделки, Номенклатура</div>
+            </div>
+          </div>
+
+          <div class="bp-table-wrap">
+            <table class="bp-table">
+              <thead>
+                <tr>
+                  <th>Область</th>
+                  <th>Тип</th>
+                  <th>Объект</th>
+                  <th>Набор записей</th>
+                  <th>Критерии</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="clickable ${drawer?'selected':''}" onclick="APP.criteriaDrawerOpen=true;render()">
+                  <td>Продажи</td>
+                  <td>Процесс</td>
+                  <td><strong>Сделка</strong></td>
+                  <td>Все активные и завершённые</td>
+                  <td><span style="color:#D93829;font-weight:700">4</span></td>
+                </tr>
+                <tr class="clickable" onclick="APP.criteriaDrawerOpen=true;render()">
+                  <td>CRM</td>
+                  <td>Справочник</td>
+                  <td><strong>Контрагенты</strong></td>
+                  <td>Все записи (по ИНН)</td>
+                  <td><span style="color:#D93829;font-weight:700">2</span></td>
+                </tr>
+                <tr class="clickable" onclick="APP.criteriaDrawerOpen=true;render()">
+                  <td>Каталог</td>
+                  <td>Справочник</td>
+                  <td><strong>Номенклатура (Нефтепродукция)</strong></td>
+                  <td>Раздел ОКПД2 19.20</td>
+                  <td><span style="color:#D93829;font-weight:700">1</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          ${drawer ? `
+            <div class="bp-criteria-drawer">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <strong style="font-size:15px">Критерии сопоставления</strong>
+                <button class="bp-close-circle" style="width:26px;height:26px;font-size:13px" onclick="APP.criteriaDrawerOpen=false;render()">✕</button>
+              </div>
+              ${AGENT_CRITERIA.map(c => `
+                <div class="bp-crit-item">
+                  <div class="bp-crit-map">${c.map}</div>
+                  <div class="bp-crit-mode">${c.mode}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function renderScreen4Autoscenarios() {
+  const tab = APP.autoTab;
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <h1 class="bp-page-title">Авто-сценарии</h1>
+        <button class="bp-btn-plus" title="Новый сценарий" onclick="toast('Создание нового автосценария для Тендеров')">+</button>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn-icon" title="Помощь">P</button>
+        <button class="bp-btn-magic" title="MagicPad" onclick="goScreen('s5')">✦</button>
+        <button class="bp-btn-icon">⋮</button>
+      </div>
+    </div>
+
+    <div class="bp-seg-tabs">
+      <button class="bp-seg-tab ${tab==='list'?'active':''}" onclick="APP.autoTab='list';render()">Сценарии</button>
+      <button class="bp-seg-tab ${tab==='log'?'active':''}" onclick="APP.autoTab='log';render()">Журнал запусков</button>
+      <button class="bp-seg-tab ${tab==='feed'?'active':''}" onclick="APP.autoTab='feed';render()">Лента событий</button>
+    </div>
+
+    <div class="bp-card">
+      ${tab === 'list' ? `
+        <div style="background:#FAFBFD;border:1px solid #ECEEF4;border-radius:7px;padding:9px 12px;font-size:12px;color:#8A91A8;margin-bottom:12px">
+          Наведите курсор на сценарий — покажу полотно его процесса «Тендеры»
+        </div>
+        <div class="bp-table-toolbar">
+          <div class="bp-table-title-row">
+            <span class="bp-table-title">Сценарии</span>
+            <span class="bp-count-muted">${AUTOSCENARIOS.length}</span>
+          </div>
+          <input class="bp-inline-search" placeholder="Поиск">
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>Название</th>
+                <th>Статус</th>
+                <th>Когда срабатывает</th>
+                <th>Следующее срабатывание</th>
+                <th>Область</th>
+                <th>Действие</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${AUTOSCENARIOS.map((s, idx) => `
+                <tr>
+                  <td>
+                    <div style="font-weight:600">${s.name}</div>
+                    <div style="font-size:11px;color:#7A8299;margin-top:2px">${s.sub}</div>
+                  </td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span class="bp-switch ${s.enabled?'on':''}" onclick="AUTOSCENARIOS[${idx}].enabled=!AUTOSCENARIOS[${idx}].enabled;render()"></span>
+                      <span class="pill-green">${s.status}</span>
+                    </div>
+                  </td>
+                  <td>${s.trigger}</td>
+                  <td style="color:#6B7280">${s.next}</td>
+                  <td>
+                    <div style="display:flex;flex-direction:column;gap:4px">
+                      <span class="bp-stage-pill" style="font-size:11px;align-self:flex-start">${s.scope1}</span>
+                      ${s.scope2 ? `<span class="bp-stage-pill" style="font-size:11px;align-self:flex-start;background:#F7F8FC">${s.scope2}</span>` : ''}
+                    </div>
+                  </td>
+                  <td>${s.action}</td>
+                  <td style="text-align:center;color:#7A8299">⋮</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : tab === 'log' ? `
+        <div class="bp-table-title" style="margin-bottom:10px">Журнал запусков · сегодня</div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead><tr><th>Время</th><th>Сценарий</th><th>Экземпляр</th><th>Результат</th></tr></thead>
+            <tbody>
+              <tr><td>22.12.2026 09:14</td><td>Автоотсечение нерелевантных лотов</td><td>Тендеры за 22.12.2026</td><td><span class="pill-green">Успешно · отсечено 2</span></td></tr>
+              <tr><td>22.12.2026 09:28</td><td>Автоперевод статуса при создании Сделки</td><td>Лот № 5 · ООО «СтройТрансКомплект»</td><td><span class="pill-green">Успешно · ID СД 2298</span></td></tr>
+              <tr><td>22.12.2026 09:00</td><td>Уведомление о горящем дедлайне</td><td>Лот № 6 · МУП «Теплосеть-Урал»</td><td><span class="pill-blue">Отправлено менеджеру</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="bp-table-title" style="margin-bottom:10px">Лента событий процесса «Тендеры»</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+          <div style="padding:10px 12px;border:1px solid #ECEEF4;border-radius:8px"><strong>09:28</strong> · Создана Сделка <strong>ID 2298</strong> по лоту № 5 (СтройТрансКомплект)</div>
+          <div style="padding:10px 12px;border:1px solid #ECEEF4;border-radius:8px"><strong>09:14</strong> · ИИ-агент завершил сверку 6 лотов по ключу «Нефтепродукция» (ОКПД2 19.20)</div>
+          <div style="padding:10px 12px;border:1px solid #ECEEF4;border-radius:8px"><strong>09:10</strong> · Загружена подборка из Tenderplan API</div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderScreen5MagicAndSplit() {
+  if (APP.s5Mode === 'split') {
+    return `
+      <div class="bp-page-head">
+        <div class="bp-page-title-wrap">
+          <button class="bp-close-circle" onclick="APP.s5Mode='magic';render()">✕</button>
+          <h1 class="bp-page-title" style="font-size:19px">Извещение № 0142300025926000184 от 22.12.2026 для процесса «Тендеры»</h1>
+        </div>
+        <div class="bp-actions">
+          <button class="bp-btn" onclick="APP.s5Mode='magic';render()">← К реестру и MagicPad</button>
+        </div>
+      </div>
+
+      <div class="bp-split-layout">
+        <div class="bp-doc-preview">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><strong style="font-size:15px">Документ</strong> <span style="color:#7A8299;font-size:12px;margin-left:8px">Страница 1/4 · ТЗ и Извещение</span></div>
+            <label class="bp-toggle-row" style="font-size:12px"><span class="bp-switch"></span> Показать страницы</label>
+          </div>
+          <div class="bp-doc-paper">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#1E7E5A;font-weight:700;margin-bottom:8px">
+              <span>ЕДИНАЯ ИНФОРМАЦИОННАЯ СИСТЕМА (ЕИС)</span>
+              <span style="color:#7A8299">ИЗВЕЩЕНИЕ 44-ФЗ / 223-ФЗ</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+              <div style="font-size:18px;font-weight:700">Извещение о закупке</div>
+              <div style="font-size:13px;font-weight:700">№ 0142300025926000184</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:12px">
+              <div><span style="color:#7A8299">Заказчик:</span> <strong>ООО «ТрансНефтьСервис»</strong></div>
+              <div><span style="color:#7A8299">ИНН:</span> <strong>7704512389</strong></div>
+              <div><span style="color:#7A8299">ОКПД2:</span> <strong>19.20.21.110</strong></div>
+              <div><span style="color:#7A8299">Дедлайн:</span> <strong>25.12.2026 10:00</strong></div>
+            </div>
+            <div style="background:#EDF8F3;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <span style="color:#1E7E5A;font-weight:600">Начальная (максимальная) цена (НМЦК)</span>
+              <span style="font-size:18px;font-weight:700;color:#177245">8 450 000,00 ₽</span>
+            </div>
+            <div style="font-weight:700;margin-bottom:6px">Спецификация позиций (4)</div>
+            <table class="bp-table" style="font-size:11.5px">
+              <thead><tr><th>№</th><th>Номенклатура</th><th>Кол-во</th><th>Сумма, ₽</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Дизельное топливо ЕВРО К5 зимнее (ДТ-З-К5)</td><td>80 т</td><td>6 240 000</td></tr>
+                <tr><td>2</td><td>Дизельное топливо арктическое (ДТ-А-К5)</td><td>20 т</td><td>1 680 000</td></tr>
+                <tr><td>3</td><td>Присадка депрессорно-диспергирующая</td><td>500 л</td><td>280 000</td></tr>
+                <tr><td>4</td><td>Доставка бензовозом до нефтебазы заказчика</td><td>1 усл.</td><td>250 000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bp-card" style="display:flex;flex-direction:column">
+          <div style="font-size:17px;font-weight:700;margin-bottom:10px">Распознанные поля</div>
+          <div class="bp-seg-tabs" style="margin-bottom:12px">
+            <button class="bp-seg-tab ${APP.splitTab==='lot'?'active':''}" onclick="APP.splitTab='lot';render()">Лот</button>
+            <button class="bp-seg-tab ${APP.splitTab==='pos'?'active':''}" onclick="APP.splitTab='pos';render()">Позиции (4)</button>
+          </div>
+          ${APP.splitTab === 'lot' ? `
+            <input class="bp-inline-search" style="width:100%;margin-bottom:12px" placeholder="Поиск по полям">
+            <div class="bp-form-group" style="max-width:none">
+              <label class="bp-form-label">Дедлайн подачи заявки *</label>
+              <input class="bp-input ${APP.splitDeadlineFixed?'':'error'}" value="${APP.splitDeadlineFixed?'25.12.2026 10:00':''}" placeholder="ДД.ММ.ГГГГ ЧЧ:ММ" oninput="APP.splitDeadlineFixed=this.value.trim().length>0;render()">
+              ${APP.splitDeadlineFixed ? '' : '<div class="bp-error-hint">Время подачи не распознано однозначно. Укажите вручную или <span class="bp-link" onclick="APP.splitDeadlineFixed=true;render()">подставить 25.12.2026 10:00</span></div>'}
+            </div>
+            <div class="bp-form-group" style="max-width:none">
+              <label class="bp-form-label">ИНН заказчика *</label>
+              <input class="bp-input" value="7704512389">
+            </div>
+            <div class="bp-form-group" style="max-width:none">
+              <label class="bp-form-label">НМЦК (₽) *</label>
+              <input class="bp-input" value="8 450 000.00">
+            </div>
+            <div class="bp-form-group" style="max-width:none">
+              <label class="bp-form-label">ОКПД2 *</label>
+              <input class="bp-input" value="19.20.21.110 · Нефтепродукция">
+            </div>
+          ` : `
+            <div class="bp-table-wrap">
+              <table class="bp-table" style="font-size:12px">
+                <thead><tr><th>Позиция</th><th>Ед.</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+                <tbody>
+                  <tr><td>ДТ-З-К5 зимнее</td><td>т</td><td>80</td><td>6 240 000 ₽</td></tr>
+                  <tr><td>ДТ-А-К5 арктическое</td><td>т</td><td>20</td><td>1 680 000 ₽</td></tr>
+                  <tr><td>Присадка депрессорная</td><td>л</td><td>500</td><td>280 000 ₽</td></tr>
+                  <tr><td>Доставка бензовозом</td><td>усл.</td><td>1</td><td>250 000 ₽</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      </div>
+
+      <div class="bp-bottom-bar">
+        <div style="display:flex;align-items:center;gap:14px;font-size:12.5px">
+          <span style="color:#2C2F6B;font-weight:600">① Общие данные</span>
+          <span style="color:#EB582B;font-weight:700">② Распознанные поля</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="bp-btn bp-btn-orange" ${APP.splitDeadlineFixed?'':'disabled'} onclick="goScreen('s6');toast('Подборка тендеров создана')">Создать подборку</button>
+          <button class="bp-btn bp-btn-orange-outline" onclick="APP.s5Mode='magic';render()">Назад</button>
+          <button class="bp-btn" onclick="APP.s5Mode='magic';render()">Отмена</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <span style="font-size:20px">💼</span>
+        <h1 class="bp-page-title">Тендеры</h1>
+        <span class="bp-page-subpill">Подборки тендеров</span>
+        <button class="bp-btn-plus" title="Загрузить ТЗ / подборку" onclick="APP.s5Mode='split';render()">+</button>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn">Фильтры</button>
+        <button class="bp-btn-magic" title="MagicPad открыт">✦</button>
+        <button class="bp-btn-icon">⋮</button>
+      </div>
+    </div>
+
+    <div class="bp-magic-layout">
+      <div class="bp-empty-state">
+        <div class="bp-table-toolbar">
+          <div class="bp-table-title-row">
+            <span class="bp-table-title">Все подборки тендеров</span>
+            <span class="bp-count-muted">0</span>
+          </div>
+          <input class="bp-inline-search" placeholder="Найти экземпляр">
+        </div>
+        <div class="bp-empty-center">
+          <div style="font-size:34px;opacity:.45">💼</div>
+          <div style="font-size:15px;font-weight:700;color:#1F2233">Необходимо добавить экземпляр процесса</div>
+          <div style="font-size:12.5px;color:#7A8299">Это можно сделать через «плюс» рядом с заголовком, по API или через MagicPad справа</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="bp-btn bp-btn-orange" onclick="APP.s5Mode='split';render()">Загрузить ТЗ (распознать)</button>
+            <button class="bp-btn" onclick="goScreen('s9')">Подключить Tenderplan API</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-magic-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:24px;height:24px;border-radius:50%;border:1px solid #D8DCE8;display:inline-flex;align-items:center;justify-content:center;font-size:11px">✕</span>
+            <strong style="font-size:15px;color:#4B66F5">MagicPad</strong>
+          </div>
+          <span style="color:#8A91A8">⛶</span>
+        </div>
+        <div class="bp-magic-banner">
+          <div style="font-weight:700;font-size:13px">Я Феликс. Знаю BusinessPad наизусть</div>
+          <div style="font-size:11.5px;opacity:.92;margin-top:3px">Найду лоты по Tenderplan, разберу ТЗ из PDF и соберу подборку тендеров</div>
+        </div>
+        <div style="font-size:11.5px;font-weight:700;color:#525970">Загрузка и поиск тендеров</div>
+        <button class="bp-magic-qbtn" onclick="APP.s5Mode='split';render()">📄 Распознать ТЗ / извещение из PDF → Создать</button>
+        <button class="bp-magic-qbtn" onclick="goScreen('s6');toast('Загружено 6 лотов по ключу «Нефтепродукция»')">⚡ Загрузить свежие лоты Tenderplan (ОКПД2 19.20)</button>
+        <button class="bp-magic-qbtn" onclick="goScreen('s9')">🔌 Настроить подключение API площадки</button>
+        <div style="font-size:11.5px;font-weight:700;color:#525970;margin-top:4px">Приоритеты на сегодня</div>
+        <button class="bp-magic-qbtn" onclick="goScreen('s6')">Горящие дедлайны (&lt; 48 ч)</button>
+        <button class="bp-magic-qbtn" onclick="goScreen('s6')">Лоты без решения менеджера</button>
+        <div style="margin-top:auto;border:1px solid #D8DCE8;border-radius:9px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;color:#8A91A8;font-size:12px">
+          <span>Напишите сообщение...</span>
+          <span style="background:#D8DCE8;color:#FFFFFF;width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center">↑</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+
+// ===== RENDER SCREENS 6..9 + IMPORT DEAL MODAL + SHELL =====
+
+function renderScreen6And7Instance(forceSidepanel) {
+  const stage = APP.instanceStage; // 'start' | 'analyze' | 'done'
+  const tab = APP.instanceTab; // 'lots' | 'params' | 'extra' | 'docs'
+  const f = APP.lotsFilter; // 'all' | 'rel' | 'check'
+  const onlyNoDec = APP.lotsOnlyNoDec;
+  const q = APP.lotsQuery.toLowerCase();
+
+  const decidedCount = LOTS_DATA.filter(l => l.status === 'В работу' || l.status === 'Сделка создана').length;
+  const noDecCount = LOTS_DATA.filter(l => l.status === 'Без решения').length;
+  const relCount = LOTS_DATA.filter(l => l.pct >= 70).length;
+
+  const filtered = LOTS_DATA.filter(l => {
+    if (f === 'rel' && l.pct < 70) return false;
+    if (f === 'check' && l.pct >= 86) return false;
+    if (onlyNoDec && l.status !== 'Без решения') return false;
+    if (q && !(l.customer.toLowerCase().includes(q) || l.platform.toLowerCase().includes(q) || l.notice.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const stageLabel = stage === 'start' ? 'Старт' : (stage === 'analyze' ? 'Анализ и сопоставление' : 'Завершено');
+  const stageCls = stage === 'done' ? 'green' : (stage === 'analyze' ? 'amber' : '');
+  const showSidepanel = forceSidepanel || APP.sidepanelLotId !== null;
+  const activeLot = LOTS_DATA.find(l => l.id === (APP.sidepanelLotId || 1)) || LOTS_DATA[0];
+
+  const mainHtml = `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <h1 class="bp-page-title">Подборка тендеров</h1>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn bp-btn-orange" ${stage==='done'?'disabled':''} onclick="advanceInstanceStage()">Исполнить</button>
+        <button class="bp-btn-icon" title="Полотно процесса" onclick="goScreen('s1')">❐</button>
+        <button class="bp-btn-icon">▾</button>
+      </div>
+    </div>
+
+    <div class="bp-info-card">
+      <div class="bp-info-top">
+        <div class="bp-info-title">Тендеры за 22.12.2026 · Нефтепродукция (ОКПД2 19.20)</div>
+        <div class="bp-stage-meta">
+          <span>Активный этап:</span>
+          <span class="bp-stage-pill ${stageCls}">${stageLabel}</span>
+          <span>⋮</span>
+        </div>
+      </div>
+      <div class="bp-kpi-row">
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Источник / Ключ</div><div class="bp-kpi-val">Tenderplan API · Нефтепродукция</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Всего лотов</div><div class="bp-kpi-val">${LOTS_DATA.length}</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Релевантных</div><div class="bp-kpi-val">${relCount}</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Со сделкой / в работе</div><div class="bp-kpi-val">${decidedCount}</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Без решения</div><div class="bp-kpi-val">${stage==='done' ? 0 : noDecCount}</div></div>
+      </div>
+    </div>
+
+    <div class="bp-seg-tabs">
+      <button class="bp-seg-tab ${tab==='lots'?'active':''}" onclick="APP.instanceTab='lots';render()">Лоты</button>
+      <button class="bp-seg-tab ${tab==='params'?'active':''}" onclick="APP.instanceTab='params';render()">Основные параметры</button>
+      <button class="bp-seg-tab ${tab==='extra'?'active':''}" onclick="APP.instanceTab='extra';render()">Дополнительно</button>
+      <button class="bp-seg-tab ${tab==='docs'?'active':''}" onclick="APP.instanceTab='docs';render()">Документы</button>
+    </div>
+
+    ${tab === 'lots' ? `
+      <div class="bp-card">
+        <div class="bp-table-toolbar">
+          <div class="bp-table-title-row">
+            <span class="bp-table-title">Список лотов</span>
+            <span class="bp-count-muted">${filtered.length}</span>
+            <span class="bp-match-badge ${(stage==='done' || decidedCount===LOTS_DATA.length)?'done':''}">
+              ${stage==='done' ? 'Обработано 6 из 6' : 'Сверено ИИ: ' + (stage==='start' ? '0 из 6' : decidedCount + ' из 6 подтверждено')}
+            </span>
+          </div>
+          <div class="bp-filter-bar">
+            <div class="bp-chip-group">
+              <button class="bp-chip-btn ${f==='all'?'active':''}" onclick="APP.lotsFilter='all';render()">Все (${LOTS_DATA.length})</button>
+              <button class="bp-chip-btn ${f==='rel'?'active':''}" onclick="APP.lotsFilter='rel';render()">Релевантные (${relCount})</button>
+              <button class="bp-chip-btn ${f==='check'?'active':''}" onclick="APP.lotsFilter='check';render()">Требуют проверки</button>
+            </div>
+            <label class="bp-chk-label">
+              <input type="checkbox" ${onlyNoDec?'checked':''} onchange="APP.lotsOnlyNoDec=this.checked;render()"> Без решения
+            </label>
+            <input class="bp-inline-search" placeholder="Поиск по лотам" value="${APP.lotsQuery}" oninput="APP.lotsQuery=this.value;render()">
+          </div>
+        </div>
+
+        ${stage === 'start' ? '<div style="font-size:12px;color:#7A8299;margin-bottom:8px">На этапе «Старт» подбор ИИ ещё не запущен. Нажмите «Исполнить» для запуска Агента анализа тендеров.</div>' : ''}
+        ${stage === 'done' ? '<div style="font-size:12px;color:#7A8299;margin-bottom:8px">На финальном этапе сопоставление завершено. Кликните по ID Сделки для перехода в карточку.</div>' : ''}
+
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Площадка</th>
+                <th>Дедлайн</th>
+                <th>НМЦК</th>
+                <th>Заказчик</th>
+                <th>Подбор</th>
+                <th>Сверка</th>
+                <th>Статус</th>
+                <th>Документ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(l => {
+                const effStatus = stage === 'done' ? (l.id === 6 ? 'Отклонён' : 'Сделка создана') : l.status;
+                const effDoc = stage === 'done' && l.id !== 6 ? (l.docLink === '—' ? 'ID СД ' + (2290 + l.id) : l.docLink) : l.docLink;
+                const fillCls = l.pct >= 80 ? '' : (l.pct >= 60 ? 'med' : 'low');
+                const pillCls = l.matchKind === 'amber' ? 'pill-amber' : (l.matchKind === 'gray' ? 'pill-gray' : 'pill-blue');
+                const statusCls = (effStatus === 'В работу' || effStatus === 'Сделка создана') ? 'pill-green' : (effStatus === 'Отклонён' ? 'pill-red' : 'pill-gray');
+                return `
+                  <tr class="clickable ${(showSidepanel && activeLot.id===l.id)?'selected':''}" onclick="openLotSidepanel(${l.id})">
+                    <td><strong>${l.id}</strong></td>
+                    <td>${l.platform}</td>
+                    <td style="white-space:nowrap">${l.deadline}</td>
+                    <td style="white-space:nowrap;font-weight:600">${l.nmck}</td>
+                    <td>
+                      <div style="font-weight:500">${l.customer}</div>
+                      <div style="font-size:11px;color:#7A8299">ИНН ${l.inn} · ${l.region}</div>
+                    </td>
+                    <td>
+                      ${stage === 'start' ? '—' : `<span class="${pillCls}">${l.matchPill}</span>`}
+                    </td>
+                    <td>
+                      ${stage === 'start' ? '—' : `
+                        <div class="bp-progress-cell">
+                          <div class="bp-progress-track"><div class="bp-progress-fill ${fillCls}" style="width:${l.pct}%"></div></div>
+                          <div class="bp-progress-text">${l.score} из ${l.total} (${l.pct}%)</div>
+                        </div>
+                      `}
+                    </td>
+                    <td><span class="${statusCls}">${effStatus}</span></td>
+                    <td>
+                      ${effDoc !== '—' ? `<span class="bp-link" onclick="event.stopPropagation();goScreen('s8')">${effDoc}</span>` : '—'}
+                    </td>
+                    <td style="color:#7A8299;text-align:center">⋮</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bp-footer-summary">
+        <span>Суммарная НМЦК подборки: <strong>46 650 000,00 ₽</strong></span>
+        <span>НМЦК в работе / Сделках: <strong>${stage==='done' ? '45 530 000,00 ₽' : '11 230 000,00 ₽'}</strong></span>
+      </div>
+    ` : tab === 'params' ? `
+      <div class="bp-card">
+        <div class="bp-grid-2">
+          <div>
+            <div class="bp-kv-grid">
+              <div class="bp-kv-k">Название</div><div class="bp-kv-v">Тендеры за 22.12.2026 · Нефтепродукция</div>
+              <div class="bp-kv-k">Источник загрузки</div><div class="bp-kv-v">Tenderplan API (Автозагрузка 09:00)</div>
+              <div class="bp-kv-k">Ключ поиска</div><div class="bp-kv-v">Нефтепродукция · ОКПД2 19.20</div>
+              <div class="bp-kv-k">Ответственный</div><div class="bp-kv-v">Алексей Уколов</div>
+            </div>
+          </div>
+          <div>
+            <div class="bp-kv-grid">
+              <div class="bp-kv-k">Модель ИИ-агента</div><div class="bp-kv-v">gpt-4o (Агент анализа тендеров)</div>
+              <div class="bp-kv-k">Подтверждение</div><div class="bp-kv-v">Всегда подтверждать вручную</div>
+              <div class="bp-kv-k">Площадки в выборке</div><div class="bp-kv-v">ЕИС, РТС-тендер, Сбербанк-АСТ, B2B-Center</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ` : tab === 'extra' ? `
+      <div class="bp-card">
+        <div class="bp-table-title" style="margin-bottom:8px">Журнал действий ИИ-агента по подборке</div>
+        <div style="font-size:12.5px;color:#525970;display:flex;flex-direction:column;gap:6px">
+          <div>• 09:10:04 — Получено 6 лотов из Tenderplan API по ключу «Нефтепродукция» (ОКПД2 19.20).</div>
+          <div>• 09:10:19 — Выполнена сверка по 7 критериям (Контрагенты, Сделки, Номенклатура).</div>
+          <div>• 09:10:22 — 5 лотов признаны релевантными (≥ 71%), 1 лот отмечен низкой релевантностью (43%).</div>
+        </div>
+      </div>
+    ` : `
+      <div class="bp-card">
+        <div class="bp-table-title" style="margin-bottom:10px">Прикреплённые документы подборки (3)</div>
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead><tr><th>Файл</th><th>Лот</th><th>Тип</th><th>Размер</th></tr></thead>
+            <tbody>
+              <tr><td><span class="bp-link">Извещение_0142300025926000184.pdf</span></td><td>Лот № 1</td><td>Извещение ЕИС</td><td>1,4 МБ</td></tr>
+              <tr><td><span class="bp-link">ТЗ_ДТ-З-К5_ТрансНефтьСервис.docx</span></td><td>Лот № 1</td><td>Техническое задание</td><td>420 КБ</td></tr>
+              <tr><td><span class="bp-link">Выгрузка_Tenderplan_22122026.json</span></td><td>Вся подборка</td><td>Сырой ответ API</td><td>186 КБ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `}
+  `;
+
+  const sidepanelHtml = showSidepanel ? renderLotSidepanel(activeLot) : '';
+  const importModalHtml = APP.importDealOpen ? renderImportDealModal(activeLot) : '';
+
+  return mainHtml + sidepanelHtml + importModalHtml;
+}
+
+function renderLotSidepanel(lot) {
+  const selId = APP.selectedCandidateId || (lot.candidates[0] ? lot.candidates[0].id : null);
+  const statusCls = (lot.status === 'В работу' || lot.status === 'Сделка создана') ? 'pill-green' : 'pill-gray';
+
+  return `
+    <div class="bp-backdrop" onclick="if(event.target===this){closeLotSidepanel()}">
+      <div class="bp-sidepanel-wrap">
+        <button class="bp-close-circle bp-sidepanel-close-float" title="Закрыть панель" onclick="closeLotSidepanel()">✕</button>
+        <div class="bp-sidepanel">
+          <div class="bp-sp-head">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <h2 class="bp-sp-title">Лот № ${lot.id}</h2>
+              <span class="bp-stage-pill" style="font-size:11.5px">${lot.platform} · ${lot.notice}</span>
+            </div>
+          </div>
+
+          <div class="bp-sp-body">
+            <div class="bp-kv-grid">
+              <div class="bp-kv-k">Статус лота</div>
+              <div class="bp-kv-v"><span class="${statusCls}">${lot.status}</span></div>
+              <div class="bp-kv-k">НМЦК</div>
+              <div class="bp-kv-v" style="font-weight:700;font-size:14px">${lot.nmck}</div>
+              <div class="bp-kv-k">Обеспечение заявки</div>
+              <div class="bp-kv-v">${lot.security}</div>
+              <div class="bp-kv-k">Срок подачи</div>
+              <div class="bp-kv-v">${lot.deadline}</div>
+              <div class="bp-kv-k">Заказчик / ИНН</div>
+              <div class="bp-kv-v">${lot.customer} (ИНН ${lot.inn})</div>
+              <div class="bp-kv-k">Регион / ОКПД2</div>
+              <div class="bp-kv-v">${lot.region} · ${lot.okpd2}</div>
+              <div class="bp-kv-k">Предмет закупки</div>
+              <div class="bp-kv-v">${lot.subject}</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <div style="font-size:14px;font-weight:700">Найденные Контрагенты и Сделки <span class="bp-count-muted">${lot.candidates.length}</span></div>
+              <div style="display:flex;gap:6px">
+                <button class="bp-btn bp-btn-orange-outline" style="height:29px;padding:0 10px;font-size:12px" onclick="toast('ИИ перепроверил кандидатов по лоту № ' + ${lot.id})">Подобрать заново с ИИ</button>
+                <input class="bp-inline-search" style="width:155px;height:29px" placeholder="Поиск по Сделкам">
+              </div>
+            </div>
+
+            <div class="bp-table-wrap">
+              <table class="bp-table" style="font-size:12px">
+                <thead>
+                  <tr>
+                    <th style="width:28px"></th>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Контрагент</th>
+                    <th>Сумма</th>
+                    <th>Сверка</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${lot.candidates.length ? lot.candidates.map(c => `
+                    <tr class="clickable ${selId===c.id?'selected':''}" onclick="APP.selectedCandidateId='${c.id}';render()">
+                      <td style="text-align:center"><input type="radio" name="cand" ${selId===c.id?'checked':''}></td>
+                      <td><strong>${c.id}</strong></td>
+                      <td><span class="bp-link" onclick="event.stopPropagation();goScreen('s8')">${c.name}</span></td>
+                      <td>${c.counterparty}</td>
+                      <td style="white-space:nowrap">${c.sum}</td>
+                      <td style="white-space:nowrap;font-weight:600">${c.match}</td>
+                    </tr>
+                  `).join('') : `
+                    <tr><td colspan="6" style="text-align:center;color:#7A8299;padding:14px">Совпадающих Сделок не найдено. Создайте новую Сделку через экран Импорта Сделки.</td></tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bp-ai-logic-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <strong style="font-size:12.5px;color:#2C2F6B">✦ Разбор логики ИИ (${lot.score} из ${lot.total} · ${lot.pct}%)</strong>
+                <span style="font-size:11px;color:#7A8299">gpt-4o · ОКПД2 19.20</span>
+              </div>
+              ${lot.criteria.map(cr => `
+                <div class="bp-ai-crit-row">
+                  <span class="${cr.ok ? 'bp-crit-ok' : 'bp-crit-no'}">${cr.ok ? '✓' : '✕'}</span>
+                  <span style="color:${cr.ok ? '#1F2233' : '#7A8299'}">${cr.text}</span>
+                </div>
+              `).join('')}
+              <div style="margin-top:8px;padding-top:7px;border-top:1px solid #E8EAF4;font-size:11.5px;color:#525970">
+                ${lot.aiComment}
+              </div>
+            </div>
+
+            <div class="bp-accordion">
+              <button class="bp-accordion-btn" onclick="APP.accordionOpen=!APP.accordionOpen;render()">
+                <span>${APP.accordionOpen ? '▾' : '▸'}</span>
+                <span>Все реквизиты лота</span>
+              </button>
+              ${APP.accordionOpen ? `
+                <div class="bp-accordion-body">
+                  <div class="bp-kv-grid" style="margin-bottom:0">
+                    <div class="bp-kv-k">Номер извещения</div><div class="bp-kv-v">${lot.notice}</div>
+                    <div class="bp-kv-k">Закон / тип процедуры</div><div class="bp-kv-v">223-ФЗ · Электронный аукцион</div>
+                    <div class="bp-kv-k">Обеспечение контракта</div><div class="bp-kv-v">10% от НМЦК</div>
+                    <div class="bp-kv-k">Адрес поставки</div><div class="bp-kv-v">${lot.region}, нефтебаза заказчика</div>
+                    <div class="bp-kv-k">Источник данных</div><div class="bp-kv-v">Tenderplan API · ключ «Нефтепродукция»</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="bp-sp-footer">
+            <div style="display:flex;gap:8px">
+              <button class="bp-btn bp-btn-orange" onclick="confirmLot(${lot.id})">Взять в работу</button>
+              <button class="bp-btn bp-btn-orange-outline" onclick="APP.importDealOpen=true;render()">Создать Сделку (Импорт)</button>
+            </div>
+            <button class="bp-btn" onclick="closeLotSidepanel()">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderImportDealModal(lot) {
+  return `
+    <div class="bp-modal-center" onclick="if(event.target===this){APP.importDealOpen=false;render()}">
+      <div class="bp-modal-card">
+        <div class="bp-sp-head" style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:11px;color:#7A8299;font-weight:600;text-transform:uppercase">Экран Импорта BP · Создание новой записи</div>
+            <h2 class="bp-sp-title" style="font-size:18px;margin-top:2px">Импорт Сделки из лота № ${lot.id}</h2>
+          </div>
+          <button class="bp-close-circle" onclick="APP.importDealOpen=false;render()">✕</button>
+        </div>
+        <div class="bp-sp-body">
+          <div style="background:#EEF0FA;border-radius:8px;padding:10px 13px;font-size:12px;color:#2C2F6B;margin-bottom:14px">
+            Поля Сделки предзаполнены из распознанных данных лота <strong>${lot.notice}</strong>. Проверьте маппинг и нажмите «Импортировать Сделку».
+          </div>
+          <div class="bp-grid-2">
+            <div class="bp-form-group"><label class="bp-form-label">Название Сделки *</label><input class="bp-input" value="${lot.customer} · Тендер ${lot.platform}"></div>
+            <div class="bp-form-group"><label class="bp-form-label">Контрагент *</label><input class="bp-input" value="${lot.customer} (ИНН ${lot.inn})"></div>
+            <div class="bp-form-group"><label class="bp-form-label">Сумма Сделки (НМЦК) *</label><input class="bp-input" value="${lot.nmck}"></div>
+            <div class="bp-form-group"><label class="bp-form-label">Дедлайн / плановая дата</label><input class="bp-input" value="${lot.deadline}"></div>
+            <div class="bp-form-group"><label class="bp-form-label">Номенклатура (ОКПД2)</label><input class="bp-input" value="${lot.okpd2} · Нефтепродукция"></div>
+            <div class="bp-form-group"><label class="bp-form-label">Ответственный менеджер</label><input class="bp-input" value="Алексей Уколов"></div>
+          </div>
+        </div>
+        <div class="bp-sp-footer">
+          <button class="bp-btn bp-btn-orange" onclick="createDealFromImport(${lot.id})">Импортировать Сделку</button>
+          <button class="bp-btn" onclick="APP.importDealOpen=false;render()">Отмена</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderScreen8DealCard() {
+  const tab = APP.dealTab;
+  const done = APP.dealCompleted;
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <h1 class="bp-page-title">Сделка по тендеру</h1>
+      </div>
+      <div class="bp-actions">
+        <button class="bp-btn bp-btn-orange" onclick="APP.dealCompleted=!APP.dealCompleted;render();toast(APP.dealCompleted?'Сделка переведена в статус «Завершено»':'Сделка возвращена в статус «На исполнении»')">Исполнить</button>
+        <button class="bp-btn-icon" onclick="goScreen('s6')" title="К подборке тендеров">❐</button>
+        <button class="bp-btn-icon">▾</button>
+      </div>
+    </div>
+
+    <div class="bp-info-card">
+      <div class="bp-info-top">
+        <div>
+          <div class="bp-info-title">ООО «ТрансНефтьСервис» · Поставка ДТ-З-К5 · № 0142300025926000184</div>
+          <div style="font-size:12px;color:#646B82;margin-top:3px">Поставка дизельного топлива ЕВРО класс К5 (зимнее, ДТ-З-К5) — 110 тонн · ЕИС</div>
+        </div>
+        <div class="bp-stage-meta">
+          <span>Активный этап:</span>
+          <span class="bp-stage-pill">Подготовка заявки</span>
+          <span class="bp-stage-pill ${done ? 'green' : 'amber'}">${done ? 'Завершено' : 'На исполнении'}</span>
+          <span>⋮</span>
+        </div>
+      </div>
+      <div class="bp-kpi-row">
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Контрагент</div><div class="bp-kpi-val">ООО «ТрансНефтьСервис»</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Сумма (НМЦК)</div><div class="bp-kpi-val">8 450 000 ₽</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Дедлайн подачи</div><div class="bp-kpi-val">25.12.2026 10:00</div></div>
+        <div class="bp-kpi-tile"><div class="bp-kpi-label">Номенклатура (справочник)</div><div class="bp-kpi-val">ДТ-З-К5 · ОКПД2 19.20</div></div>
+      </div>
+    </div>
+
+    <div class="bp-seg-tabs">
+      <button class="bp-seg-tab ${tab==='general'?'active':''}" onclick="APP.dealTab='general';render()">Общая информация</button>
+      <button class="bp-seg-tab ${tab==='sum'?'active':''}" onclick="APP.dealTab='sum';render()">Сумма</button>
+      <button class="bp-seg-tab ${tab==='dates'?'active':''}" onclick="APP.dealTab='dates';render()">Даты</button>
+      <button class="bp-seg-tab ${tab==='docs'?'active':''}" onclick="APP.dealTab='docs';render()">Документы</button>
+      <button class="bp-seg-tab ${tab==='extra'?'active':''}" onclick="APP.dealTab='extra';render()">Дополнительные параметры</button>
+    </div>
+
+    <div class="bp-card">
+      ${tab === 'general' ? `
+        <div class="bp-grid-2">
+          <div>
+            <div class="bp-kv-grid">
+              <div class="bp-kv-k">Название</div><div class="bp-kv-v">ТрансНефтьСервис · ДТ-З-К5 · № 0142300025926000184</div>
+              <div class="bp-kv-k">ID Сделки</div><div class="bp-kv-v">ID СД 2291</div>
+              <div class="bp-kv-k">Основание (вложенный ЭБП)</div><div class="bp-kv-v"><span class="bp-link" onclick="goScreen('s6')">Подборка тендеров за 22.12.2026 (Лот № 1)</span></div>
+              <div class="bp-kv-k">Товар (справочник)</div><div class="bp-kv-v">Дизельное топливо ЕВРО К5 зимнее</div>
+              <div class="bp-kv-k">Площадка (ЭТП)</div><div class="bp-kv-v">ЕИС (zakupki.gov.ru)</div>
+              <div class="bp-kv-k">Единица измерения</div><div class="bp-kv-v">Тонна (110 т)</div>
+            </div>
+          </div>
+          <div>
+            <div class="bp-kv-grid">
+              <div class="bp-kv-k">Контрагент</div><div class="bp-kv-v">ООО «ТрансНефтьСервис» (ИНН 7704512389)</div>
+              <div class="bp-kv-k">Теги</div><div class="bp-kv-v"><span class="pill-blue">Нефтепродукция</span> <span class="pill-gray">223-ФЗ</span></div>
+              <div class="bp-kv-k">Направление</div><div class="bp-kv-v">Оптовые поставки ГСМ · ЦФО</div>
+              <div class="bp-kv-k">Описание</div><div class="bp-kv-v">Поставка ДТ-З-К5 на нефтебазу заказчика в Московской обл.</div>
+              <div class="bp-kv-k">Ответственный</div><div class="bp-kv-v">Алексей Уколов</div>
+            </div>
+          </div>
+        </div>
+      ` : tab === 'sum' ? `
+        <div class="bp-kv-grid">
+          <div class="bp-kv-k">НМЦК (максимальная цена)</div><div class="bp-kv-v"><strong>8 450 000,00 ₽</strong></div>
+          <div class="bp-kv-k">Расчётная себестоимость</div><div class="bp-kv-v">7 610 000,00 ₽</div>
+          <div class="bp-kv-k">Плановая маржа</div><div class="bp-kv-v" style="color:#177245;font-weight:700">840 000,00 ₽ (9,9%)</div>
+          <div class="bp-kv-k">Обеспечение заявки (5%)</div><div class="bp-kv-v">422 500,00 ₽</div>
+          <div class="bp-kv-k">Обеспечение контракта (10%)</div><div class="bp-kv-v">845 000,00 ₽</div>
+        </div>
+      ` : tab === 'dates' ? `
+        <div class="bp-kv-grid">
+          <div class="bp-kv-k">Дата публикации извещения</div><div class="bp-kv-v">19.12.2026</div>
+          <div class="bp-kv-k">Загрузка в BusinessPad</div><div class="bp-kv-v">22.12.2026 09:10</div>
+          <div class="bp-kv-k">Дедлайн подачи заявки</div><div class="bp-kv-v" style="color:#D93829;font-weight:700">25.12.2026 10:00 МСК</div>
+          <div class="bp-kv-k">Дата подведения итогов</div><div class="bp-kv-v">28.12.2026</div>
+          <div class="bp-kv-k">Плановый срок поставки</div><div class="bp-kv-v">15.01.2027</div>
+        </div>
+      ` : tab === 'docs' ? `
+        <div class="bp-table-wrap">
+          <table class="bp-table">
+            <thead><tr><th>Документ</th><th>Тип</th><th>Статус</th></tr></thead>
+            <tbody>
+              <tr><td>Извещение_0142300025926000184.pdf</td><td>Извещение ЕИС</td><td><span class="pill-green">Загружен ИИ</span></td></tr>
+              <tr><td>ТЗ_ДТ-З-К5_ТрансНефтьСервис.docx</td><td>Техническое задание</td><td><span class="pill-green">Распознан</span></td></tr>
+              <tr><td>КП_расчёт_маржи_2291.xlsx</td><td>Расчёт экономики</td><td><span class="pill-amber">На проверке</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      ` : `
+        <div class="bp-kv-grid">
+          <div class="bp-kv-k">Источник создания</div><div class="bp-kv-v">Импорт Сделки из Агента Тендеров (AI-19)</div>
+          <div class="bp-kv-k">ИИ-оценка сверки</div><div class="bp-kv-v">6 из 7 (86%)</div>
+          <div class="bp-kv-k">Ключ Tenderplan</div><div class="bp-kv-v">Нефтепродукция (ОКПД2 19.20)</div>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderScreen9ApiModal() {
+  const isTp = APP.apiPlatform === 'tenderplan';
+  const baseUrl = isTp ? 'https://tenderplan.ru/api/v2' : 'https://api.b2b-center.ru/v1';
+  const pathUrl = isTp ? '/tenders/search' : '/procedures/list';
+  const qKey = isTp ? 'key_id=nefteprodukciya&okpd2=19.20' : 'category=oil_products&okpd2=19.20';
+
+  return `
+    <div class="bp-page-head">
+      <div class="bp-page-title-wrap">
+        <span style="font-size:20px">🏛️</span>
+        <h1 class="bp-page-title">Тендерные площадки и API</h1>
+      </div>
+    </div>
+
+    <div class="bp-card" style="opacity:0.55">
+      <div class="bp-table-wrap">
+        <table class="bp-table">
+          <thead><tr><th>Подключение</th><th>Площадка</th><th>Ключ / ОКПД2</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tenderplan · Нефтепродукция</strong></td><td>Tenderplan API</td><td>ОКПД2 19.20</td><td><span class="pill-green">Активно</span></td></tr>
+            <tr><td>B2B-Center · Коммерческие закупки</td><td>B2B-Center API</td><td>ОКПД2 19.20</td><td><span class="pill-gray">Настройка</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bp-backdrop">
+      <div class="bp-sidepanel-wrap" style="width:62%;max-width:740px">
+        <button class="bp-close-circle bp-sidepanel-close-float" title="Закрыть" onclick="goScreen('s6')">✕</button>
+        <div class="bp-sidepanel">
+          <div class="bp-sp-head">
+            <h2 class="bp-sp-title">Подключение API тендерной площадки</h2>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12.5px">
+              <strong>${isTp ? 'Tenderplan · Ключ «Нефтепродукция»' : 'B2B-Center · Коммерческие тендеры'}</strong>
+              <span style="color:#7A8299">ОКПД2 19.20</span>
+              <span class="bp-stage-pill" style="font-size:11px">${APP.apiTested ? 'Проверено' : 'Настройка подключения'}</span>
+            </div>
+          </div>
+
+          <div class="bp-sp-body">
+            <div class="bp-grid-3" style="margin-bottom:14px">
+              <div>
+                <label class="bp-form-label">Площадка (ЭТП / Агрегатор)</label>
+                <select class="bp-select" onchange="APP.apiPlatform=this.value;APP.apiTested=false;render()">
+                  <option value="tenderplan" ${isTp?'selected':''}>Tenderplan</option>
+                  <option value="b2b" ${!isTp?'selected':''}>B2B-Center</option>
+                </select>
+              </div>
+              <div>
+                <label class="bp-form-label">Ключ / профиль поиска</label>
+                <input class="bp-input" value="Нефтепродукция">
+              </div>
+              <div>
+                <label class="bp-form-label">Код ОКПД2</label>
+                <input class="bp-input" value="19.20">
+              </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">Запрос лотов <span style="font-size:11.5px;font-weight:400;color:#7A8299">Параметры в строке запроса / Body</span></div>
+            <div class="bp-grid-3" style="margin-bottom:10px">
+              <div>
+                <label class="bp-form-label">URL API</label>
+                <input class="bp-input" value="${baseUrl}">
+              </div>
+              <div>
+                <label class="bp-form-label">HTTP-метод</label>
+                <select class="bp-select">
+                  <option ${isTp?'selected':''}>GET</option>
+                  <option ${!isTp?'selected':''}>POST</option>
+                </select>
+              </div>
+              <div>
+                <label class="bp-form-label">Путь запроса</label>
+                <input class="bp-input" value="${pathUrl}">
+              </div>
+            </div>
+
+            <div class="bp-grid-2" style="margin-bottom:10px">
+              <div>
+                <label class="bp-form-label">Параметры запроса (Query / Body)</label>
+                <input class="bp-input" value="${qKey}">
+              </div>
+              <div>
+                <label class="bp-form-label">Маппинг полей JSON ответа</label>
+                <input class="bp-input" value="items[] → notice, nmck, deadline, customer.inn">
+              </div>
+            </div>
+
+            <div style="display:flex;gap:22px;margin:12px 0 16px;flex-wrap:wrap">
+              <label class="bp-toggle-row" onclick="APP.apiAutoLoad=!APP.apiAutoLoad;render()">
+                <span class="bp-switch ${APP.apiAutoLoad?'on':''}"></span>
+                <span>Автоматическая загрузка (ежедневно 09:00)</span>
+              </label>
+              <label class="bp-toggle-row" onclick="APP.apiNoPaging=!APP.apiNoPaging;render()">
+                <span class="bp-switch ${APP.apiNoPaging?'on':''}"></span>
+                <span>Без разбивки (постранично выкл.)</span>
+              </label>
+            </div>
+
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">Авторизация</div>
+            <div class="bp-grid-3" style="margin-bottom:14px">
+              <div>
+                <label class="bp-form-label">Способ авторизации</label>
+                <select class="bp-select"><option selected>Bearer-токен</option><option>API-Key (Header)</option></select>
+              </div>
+              <div>
+                <label class="bp-form-label">Заголовок / профиль</label>
+                <input class="bp-input" value="Authorization">
+              </div>
+              <div>
+                <label class="bp-form-label">Токен доступа</label>
+                <input class="bp-input" type="password" value="tp_live_948102394812093">
+              </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:700;margin-bottom:8px">Проверка подключения</div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <button class="bp-btn bp-btn-orange-outline" onclick="APP.apiTested=true;render();toast('Подключение успешно: 200 OK · Найдено 6 лотов')">Проверить подключение</button>
+              <span style="font-size:12px;color:#7A8299">Тестовые лоты не попадут в рабочий реестр</span>
+            </div>
+            ${APP.apiTested ? `
+              <div style="margin-top:10px;background:#E6F6EC;border:1px solid #B7E4C7;color:#177245;border-radius:8px;padding:9px 12px;font-size:12.5px;font-weight:500">
+                ✓ 200 OK · Соединение с ${isTp?'Tenderplan':'B2B-Center'} установлено. Найдено 6 свежих лотов по ключу «Нефтепродукция» (ОКПД2 19.20).
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bp-sp-footer">
+            <div style="display:flex;gap:8px">
+              <button class="bp-btn bp-btn-orange" onclick="toast('Подключение API сохранено');goScreen('s6')">Сохранить</button>
+              <button class="bp-btn" onclick="goScreen('s6')">Отмена</button>
+            </div>
+            <span style="font-size:11.5px;color:#7A8299">Последняя синхронизация: 22.12.2026 09:10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== USE CASES & SCREENS CATALOG (WIKI HUB 03) =====
+const USE_CASES = [
+  {
+    group: "1. Настройка процесса и ИИ-агента",
+    id: "UC-ТНД-01",
+    title: "Конструктор процесса «Тендеры» и поля",
+    steps: [
+      { screen: "s1", chip: "Старт", chipCls: "chip-start", pre: "Администратор открыл процесс «Тендеры» на вкладке «Полотно процесса». Выделен этап «Анализ и сопоставление» с подключённым ИИ-агентом.", setup: () => { APP.canvasStage = "analyze"; } },
+      { screen: "s2", chip: "Нажатие", chipCls: "chip-click", pre: "Переход на вкладку «Настройка полей и переменных»: настройка полей процесса (НМЦК, ОКПД2 19.20, дедлайн, заказчик, ИНН, связанная Сделка).", setup: () => { APP.fieldsFilter = "Все"; } }
+    ]
+  },
+  {
+    group: "1. Настройка процесса и ИИ-агента",
+    id: "UC-ТНД-02",
+    title: "Настройка ИИ-агента и критериев сопоставления",
+    steps: [
+      { screen: "s3", chip: "Нажатие", chipCls: "chip-click", pre: "Нажата кнопка «Открыть настройки» в панели этапа. Открыт оверлей «ИИ-агент на этапе «Анализ и сопоставление»», раздел «Агент и запуск» (модель gpt-4o, ручное подтверждение).", setup: () => { APP.agentTab = "launch"; APP.criteriaDrawerOpen = false; } },
+      { screen: "s3", chip: "Успех", chipCls: "chip-success", pre: "Выбран раздел «Источники сопоставления» и открыта правая панель «Критерии сопоставления» (7 критериев по Контрагентам, Сделкам и Номенклатуре).", setup: () => { APP.agentTab = "sources"; APP.criteriaDrawerOpen = true; } }
+    ]
+  },
+  {
+    group: "1. Настройка процесса и ИИ-агента",
+    id: "UC-ТНД-03",
+    title: "Автосценарии процесса «Тендеры»",
+    steps: [
+      { screen: "s4", chip: "Старт", chipCls: "chip-start", pre: "Настроены 3 автосценария: автоотсечение нерелевантных лотов, автоперевод статуса при создании Сделки, уведомление о горящем дедлайне.", setup: () => { APP.autoTab = "list"; } }
+    ]
+  },
+  {
+    group: "1. Настройка процесса и ИИ-агента",
+    id: "UC-ТНД-04",
+    title: "Подключение API тендерной площадки",
+    steps: [
+      { screen: "s9", chip: "Нажатие", chipCls: "chip-click", pre: "Модалка подключения Tenderplan / B2B-Center API: ключ «Нефтепродукция», ОКПД2 19.20, параметры запроса, маппинг JSON, токен и проверка подключения.", setup: () => { APP.apiPlatform = "tenderplan"; APP.apiTested = true; } }
+    ]
+  },
+  {
+    group: "2. Загрузка и распознавание тендеров",
+    id: "UC-ТНД-05",
+    title: "Пустой реестр, MagicPad и распознавание ТЗ",
+    steps: [
+      { screen: "s5", chip: "Старт", chipCls: "chip-start", pre: "Пустой реестр подборок тендеров с открытым MagicPad справа (быстрая загрузка из Tenderplan API или распознавание ТЗ из PDF).", setup: () => { APP.s5Mode = "magic"; } },
+      { screen: "s5", chip: "Альтернатива", chipCls: "chip-alt", pre: "Split-screen «Распознанные поля»: слева превью извещения ЕИС, справа распознанные поля лота и вкладка «Позиции (4)», нижний бар с кнопкой «Создать подборку».", setup: () => { APP.s5Mode = "split"; APP.splitTab = "lot"; } }
+    ]
+  },
+  {
+    group: "3. Сверка ИИ, проверка лота и Сделка",
+    id: "UC-ТНД-06",
+    title: "Карточка «Подборка тендеров» — таблица лотов",
+    steps: [
+      { screen: "s6", chip: "Старт", chipCls: "chip-start", pre: "Подборка «Тендеры за 22.12.2026 · Нефтепродукция» на этапе «Старт» до запуска ИИ-агента. Оранжевая кнопка «Исполнить» запускает сопоставление.", setup: () => { APP.instanceStage = "start"; APP.instanceTab = "lots"; APP.sidepanelLotId = null; APP.importDealOpen = false; } },
+      { screen: "s6", chip: "Успех", chipCls: "chip-success", pre: "Этап «Анализ и сопоставление»: в таблице лотов показаны синие/янтарные пилюли подбора, прогресс-бар «Сверка» (6 из 7 · 86%), статусы и метрики в инфо-баннере.", setup: () => { APP.instanceStage = "analyze"; APP.instanceTab = "lots"; APP.sidepanelLotId = null; APP.importDealOpen = false; } }
+    ]
+  },
+  {
+    group: "3. Сверка ИИ, проверка лота и Сделка",
+    id: "UC-ТНД-07",
+    title: "Ручная проверка лота в сайдпанели и Импорт Сделки",
+    steps: [
+      { screen: "s7", chip: "Нажатие", chipCls: "chip-click", pre: "Открыта правая сайдпанель «Лот № 1»: кандидаты Сделок с радио-выбором, разбор логики ИИ (зелёные галочки и серые крестики), аккордеон реквизитов и оранжевая кнопка «Взять в работу».", setup: () => { APP.instanceStage = "analyze"; APP.sidepanelLotId = 1; APP.importDealOpen = false; } },
+      { screen: "s7", chip: "Альтернатива", chipCls: "chip-alt", pre: "Создание новой Сделки по лоту выполняется через существующий экран Импорта Сделки BP (предзаполнение из распознанных реквизитов лота).", setup: () => { APP.instanceStage = "analyze"; APP.sidepanelLotId = 1; APP.importDealOpen = true; } }
+    ]
+  },
+  {
+    group: "3. Сверка ИИ, проверка лота и Сделка",
+    id: "UC-ТНД-08",
+    title: "Завершённая подборка и карточка целевой Сделки",
+    steps: [
+      { screen: "s6", chip: "Успех", chipCls: "chip-success", pre: "Подборка на финальном этапе «Завершено»: по всем выбранным лотам созданы Сделки со ссылками ID СД в столбце «Документ».", setup: () => { APP.instanceStage = "done"; APP.instanceTab = "lots"; APP.sidepanelLotId = null; APP.importDealOpen = false; } },
+      { screen: "s8", chip: "Успех", chipCls: "chip-success", pre: "Карточка целевой записи «Сделка по тендеру»: бейдж статуса справа сверху («На исполнении» / «Завершено»), 5 вкладок («Общая информация», «Сумма», «Даты», «Документы», «Дополнительные параметры»).", setup: () => { APP.dealTab = "general"; } }
+    ]
+  }
+];
+
+const SCREENS_LIST = [
+  { id: "s1", code: "Э1", name: "Полотно процесса «Тендеры» + панель этапа", setup: () => { APP.canvasStage = "analyze"; } },
+  { id: "s2", code: "Э2", name: "Настройка полей и переменных", setup: () => { APP.fieldsFilter = "Все"; } },
+  { id: "s3", code: "Э3", name: "Оверлей «ИИ-агент на этапе» + критерии", setup: () => { APP.agentTab = "sources"; APP.criteriaDrawerOpen = true; } },
+  { id: "s4", code: "Э4", name: "Автосценарии процесса «Тендеры»", setup: () => { APP.autoTab = "list"; } },
+  { id: "s5", code: "Э5", name: "Пустой реестр + MagicPad и Split-screen ТЗ", setup: () => { APP.s5Mode = "magic"; } },
+  { id: "s6", code: "Э6", name: "Карточка «Подборка тендеров» (Лоты)", setup: () => { APP.instanceStage = "analyze"; APP.instanceTab = "lots"; APP.sidepanelLotId = null; APP.importDealOpen = false; } },
+  { id: "s7", code: "Э7", name: "Сайдпанель проверки лота + логика ИИ", setup: () => { APP.instanceStage = "analyze"; APP.sidepanelLotId = 1; APP.importDealOpen = false; } },
+  { id: "s8", code: "Э8", name: "Карточка целевой записи «Сделка по тендеру»", setup: () => { APP.dealTab = "general"; } },
+  { id: "s9", code: "Э9", name: "Модалка «Подключение API тендерной площадки»", setup: () => { APP.apiPlatform = "tenderplan"; APP.apiTested = true; } }
+];
+
+// ===== APP STATE =====
+const APP = {
+  role: "Менеджер по тендерам",
+  sbTab: "uc", // 'uc' | 'screens'
+  ucId: "UC-ТНД-01",
+  stepIdx: 0,
+  screenId: "s1",
+  canvasStage: "analyze",
+  fieldsFilter: "Все",
+  fieldsQuery: "",
+  agentTab: "sources",
+  agentModel: "gpt-4o",
+  agentManualConfirm: true,
+  criteriaDrawerOpen: true,
+  autoTab: "list",
+  s5Mode: "magic",
+  splitTab: "lot",
+  splitDeadlineFixed: false,
+  instanceStage: "analyze",
+  instanceTab: "lots",
+  lotsFilter: "all",
+  lotsOnlyNoDec: false,
+  lotsQuery: "",
+  sidepanelLotId: null,
+  selectedCandidateId: null,
+  accordionOpen: false,
+  importDealOpen: false,
+  dealTab: "general",
+  dealCompleted: false,
+  apiPlatform: "tenderplan",
+  apiAutoLoad: true,
+  apiNoPaging: true,
+  apiTested: true
+};
+
+// ===== ACTIONS =====
+function toast(msg) {
+  const el = document.getElementById("bp-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function selectUC(id, stepIdx = 0) {
+  APP.sbTab = "uc";
+  APP.ucId = id;
+  APP.stepIdx = stepIdx;
+  const uc = USE_CASES.find(u => u.id === id) || USE_CASES[0];
+  const st = uc.steps[stepIdx] || uc.steps[0];
+  APP.screenId = st.screen;
+  if (st.setup) st.setup();
+  render();
+}
+
+function goScreen(id) {
+  APP.sbTab = "screens";
+  APP.screenId = id;
+  const sc = SCREENS_LIST.find(s => s.id === id);
+  if (sc && sc.setup) sc.setup();
+  render();
+}
+
+function stepNav(delta) {
+  if (APP.sbTab === "uc") {
+    const uc = USE_CASES.find(u => u.id === APP.ucId) || USE_CASES[0];
+    const next = APP.stepIdx + delta;
+    if (next >= 0 && next < uc.steps.length) {
+      selectUC(uc.id, next);
+    } else if (delta > 0) {
+      const idx = USE_CASES.findIndex(u => u.id === uc.id);
+      if (idx + 1 < USE_CASES.length) selectUC(USE_CASES[idx + 1].id, 0);
+    } else if (delta < 0) {
+      const idx = USE_CASES.findIndex(u => u.id === uc.id);
+      if (idx - 1 >= 0) {
+        const prev = USE_CASES[idx - 1];
+        selectUC(prev.id, prev.steps.length - 1);
+      }
+    }
+  } else {
+    const idx = SCREENS_LIST.findIndex(s => s.id === APP.screenId);
+    const next = idx + delta;
+    if (next >= 0 && next < SCREENS_LIST.length) goScreen(SCREENS_LIST[next].id);
+  }
+}
+
+function restartNav() {
+  if (APP.sbTab === "uc") selectUC(APP.ucId, 0);
+  else goScreen(SCREENS_LIST[0].id);
+}
+
+function openLotSidepanel(id) {
+  APP.sidepanelLotId = id;
+  const lot = LOTS_DATA.find(l => l.id === id);
+  APP.selectedCandidateId = lot && lot.candidates[0] ? lot.candidates[0].id : null;
+  APP.accordionOpen = false;
+  APP.screenId = "s7";
+  render();
+}
+
+function closeLotSidepanel() {
+  APP.sidepanelLotId = null;
+  APP.importDealOpen = false;
+  if (APP.screenId === "s7") APP.screenId = "s6";
+  render();
+}
+
+function confirmLot(id) {
+  const lot = LOTS_DATA.find(l => l.id === id);
+  if (lot) {
+    lot.status = "В работу";
+    if (lot.docLink === "—") lot.docLink = "ID СД " + (2290 + lot.id);
+    toast("Лот № " + id + " взят в работу · привязана " + lot.docLink);
+  }
+  closeLotSidepanel();
+}
+
+function createDealFromImport(id) {
+  const lot = LOTS_DATA.find(l => l.id === id);
+  if (lot) {
+    lot.status = "Сделка создана";
+    lot.docLink = "ID СД " + (2300 + lot.id);
+    toast("Создана новая Сделка " + lot.docLink + " через Импорт Сделки");
+  }
+  APP.importDealOpen = false;
+  closeLotSidepanel();
+}
+
+function advanceInstanceStage() {
+  if (APP.instanceStage === "start") {
+    APP.instanceStage = "analyze";
+    toast("ИИ-агент проанализировал 6 лотов и выполнил сверку по 7 критериям");
+  } else if (APP.instanceStage === "analyze") {
+    APP.instanceStage = "done";
+    toast("Подборка тендеров переведена на этап «Завершено»");
+  }
+  render();
+}
+
+function renderActiveScreen() {
+  switch (APP.screenId) {
+    case "s1": return renderScreen1Canvas();
+    case "s2": return renderScreen2Fields();
+    case "s3": return renderScreen3AgentOverlay();
+    case "s4": return renderScreen4Autoscenarios();
+    case "s5": return renderScreen5MagicAndSplit();
+    case "s6": return renderScreen6And7Instance(false);
+    case "s7": return renderScreen6And7Instance(true);
+    case "s8": return renderScreen8DealCard();
+    case "s9": return renderScreen9ApiModal();
+    default: return renderScreen1Canvas();
+  }
+}
+
+function render() {
+  const root = document.getElementById("root");
+  let stepCounter = "", ucTitle = "", chipText = "", chipCls = "chip-start", precond = "";
+  let canPrev = true, canNext = true;
+
+  if (APP.sbTab === "uc") {
+    const ucIdx = USE_CASES.findIndex(u => u.id === APP.ucId);
+    const uc = USE_CASES[ucIdx] || USE_CASES[0];
+    const st = uc.steps[APP.stepIdx] || uc.steps[0];
+    stepCounter = (APP.stepIdx + 1) + " из " + uc.steps.length;
+    ucTitle = uc.id + " · " + uc.title;
+    chipText = st.chip;
+    chipCls = st.chipCls;
+    precond = st.pre;
+    canPrev = !(ucIdx === 0 && APP.stepIdx === 0);
+    canNext = !(ucIdx === USE_CASES.length - 1 && APP.stepIdx === uc.steps.length - 1);
+  } else {
+    const sIdx = SCREENS_LIST.findIndex(s => s.id === APP.screenId);
+    const sc = SCREENS_LIST[sIdx] || SCREENS_LIST[0];
+    stepCounter = (sIdx + 1) + " из " + SCREENS_LIST.length;
+    ucTitle = sc.code + " · " + sc.name;
+    chipText = "Экран";
+    chipCls = "chip-start";
+    precond = "Прямой просмотр экрана BusinessPad (по аналогии с реализацией Агента Выписки). Все элементы внутри интерактивны.";
+    canPrev = sIdx > 0;
+    canNext = sIdx < SCREENS_LIST.length - 1;
+  }
+
+  // Group UCs
+  const groups = [];
+  USE_CASES.forEach(u => {
+    let g = groups.find(x => x.name === u.group);
+    if (!g) { g = { name: u.group, items: [] }; groups.push(g); }
+    g.items.push(u);
+  });
+
+  const navRailIcons = [
+    { id: "s5", active: APP.screenId === "s5", title: "Реестр и MagicPad", svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
+    { id: "s6", active: APP.screenId === "s6" || APP.screenId === "s7", title: "Подборка тендеров", svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' },
+    { id: "s8", active: APP.screenId === "s8", title: "Сделки по тендерам", svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
+    { id: "s1", active: APP.screenId === "s1" || APP.screenId === "s2" || APP.screenId === "s3" || APP.screenId === "s4", title: "Конструктор процесса и ИИ", svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' },
+    { id: "s9", active: APP.screenId === "s9", title: "Подключение API площадок", svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>' }
+  ];
+
+  root.innerHTML = `
+    <div class="wh-shell">
+      <aside class="wh-sidebar">
+        <div class="wh-sb-head">
+          <div class="wh-sb-title">
+            <span>Агент Тендеров</span>
+            <span class="wh-sb-badge">AI-19 · v2</span>
+          </div>
+          <div class="wh-sb-sub">Макеты по аналогии с реализацией Выписки</div>
+          <div class="wh-role-row">
+            <label for="wh-role">Роль:</label>
+            <select id="wh-role" class="wh-role-select" onchange="APP.role=this.value;toast('Роль: '+this.value)">
+              <option ${APP.role==='Менеджер по тендерам'?'selected':''}>Менеджер по тендерам</option>
+              <option ${APP.role==='Администратор процесса'?'selected':''}>Администратор процесса</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wh-sb-tabs">
+          <button class="wh-sb-tab ${APP.sbTab==='uc'?'active':''}" onclick="APP.sbTab='uc';render()">Сценарии</button>
+          <button class="wh-sb-tab ${APP.sbTab==='screens'?'active':''}" onclick="APP.sbTab='screens';render()">Экраны (9)</button>
+        </div>
+
+        <div class="wh-sb-list">
+          ${APP.sbTab === 'uc' ? groups.map(g => `
+            <div class="wh-group-title">${g.name}</div>
+            ${g.items.map(u => `
+              <button class="wh-item ${APP.ucId===u.id?'active':''}" onclick="selectUC('${u.id}', 0)">
+                <div class="wh-item-top">
+                  <span class="wh-item-code">${u.id}</span>
+                  <span class="wh-item-steps">${u.steps.length} ${u.steps.length===1?'шаг':'шага'}</span>
+                </div>
+                <div class="wh-item-name">${u.title}</div>
+              </button>
+            `).join('')}
+          `).join('') : SCREENS_LIST.map(sc => `
+            <button class="wh-item ${APP.screenId===sc.id?'active':''}" onclick="goScreen('${sc.id}')">
+              <div class="wh-item-top"><span class="wh-item-code">${sc.code}</span></div>
+              <div class="wh-item-name">${sc.name}</div>
+            </button>
+          `).join('')}
+        </div>
+      </aside>
+
+      <div class="wh-main">
+        <header class="wh-topbar">
+          <div class="wh-tb-left">
+            <span class="wh-step-counter">${stepCounter}</span>
+            <span class="wh-uc-title">${ucTitle}</span>
+            <span class="wh-step-chip ${chipCls}">${chipText}</span>
+            <div class="wh-precond"><strong>Предусловие:</strong> ${precond}</div>
+          </div>
+          <div class="wh-tb-right">
+            <button class="wh-nav-btn" ${canPrev?'':'disabled'} onclick="stepNav(-1)">← Назад</button>
+            <button class="wh-nav-btn primary" ${canNext?'':'disabled'} onclick="stepNav(1)">Далее →</button>
+            <button class="wh-nav-btn" onclick="restartNav()">Сначала</button>
+          </div>
+        </header>
+
+        <main class="wh-stage">
+          <div class="bp-app">
+            <nav class="bp-rail" aria-label="Навигация BusinessPad">
+              ${navRailIcons.map(ic => `
+                <button class="bp-rail-btn ${ic.active?'active':''}" title="${ic.title}" onclick="goScreen('${ic.id}')">${ic.svg}</button>
+              `).join('')}
+              <div class="bp-rail-sep"></div>
+              <div class="bp-rail-spacer"></div>
+              <button class="bp-rail-btn" title="Уведомления" onclick="toast('Новых уведомлений по тендерам: 2')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </button>
+            </nav>
+
+            <div class="bp-body">
+              <div class="bp-header">
+                <button class="bp-back-link" onclick="stepNav(-1)">← Назад</button>
+                <div class="bp-header-right">
+                  <input class="bp-global-search" placeholder="Поиск по системе">
+                  <button class="bp-avatar-btn" title="${APP.role}">АУ</button>
+                </div>
+              </div>
+              <div class="bp-content">
+                ${renderActiveScreen()}
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div id="bp-toast" class="bp-toast"></div>
+  `;
+}
+
+// URL hash support for direct screen deep-links (#s1..#s9)
+function initFromHash() {
+  const h = (location.hash || "").replace("#", "");
+  if (SCREENS_LIST.some(s => s.id === h)) {
+    goScreen(h);
+  } else {
+    selectUC("UC-ТНД-01", 0);
+  }
+}
+window.addEventListener("hashchange", initFromHash);
+initFromHash();
+
+  </script>
+</body>
+</html>
