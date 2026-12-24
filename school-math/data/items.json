@@ -1471,7 +1471,10 @@
         "index": 0
       },
       "cond": "лавка после первого мини-босса математики 3 класса",
-      "s7": true
+      "s7": true,
+      "startFor": [
+        "kira"
+      ]
     },
     {
       "id": "kira_mythril_spear",
@@ -1817,7 +1820,10 @@
         "index": 0
       },
       "cond": "лавка после первого мини-босса математики 3 класса",
-      "s7": true
+      "s7": true,
+      "startFor": [
+        "amarant"
+      ]
     },
     {
       "id": "ama_poison_knuckles",

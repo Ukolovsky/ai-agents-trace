@@ -1,7 +1,7 @@
 /* Офлайн-кэш Школы знаний. После первой загрузки оболочка и ресурсы открываются без сети.
    Прогресс остаётся в localStorage. Запросы к облаку этим кэшем не подменяются. */
-const CACHE='sz-offline-v29';
-const PRECACHE=["./", "./index.html", "./favicon.svg", "./assets/site.css", "./assets/data.js", "./data/game-data.js", "./assets/world.js", "./data/cloud-flag.js", "./data/supabase-config.js", "./assets/gen.js", "./assets/lessons.js", "./assets/banks.js", "./data/shelves.js", "./assets/gen-banks.js", "./assets/topic-banks-g3.js", "./assets/topic-banks-g3-extra.js", "./assets/lessons-g4.js", "./assets/shelves-g4.js", "./assets/topic-banks-g4.js", "./assets/olymp.js", "./assets/tower-halls.js", "./assets/story.js", "./assets/core.js", "./assets/cloud.js", "./assets/auth.js", "./assets/app.js", "./assets/sfx.js", "./assets/battle.js", "./assets/screens.js", "./assets/story-ui.js", "./assets/sprites.js", "./assets/workshop.js"];
+const CACHE='sz-offline-v30';
+const PRECACHE=["./", "./index.html", "./favicon.svg", "./assets/site.css", "./assets/data.js", "./data/game-data.js", "./assets/world.js", "./data/cloud-flag.js", "./data/supabase-config.js", "./assets/gen.js", "./assets/lessons.js", "./assets/banks.js", "./data/shelves.js", "./assets/gen-banks.js", "./assets/topic-banks-g3.js", "./assets/topic-banks-g3-extra.js", "./assets/lessons-g4.js", "./assets/shelves-g4.js", "./assets/topic-banks-g4.js", "./assets/topic-banks-g5.js", "./assets/olymp.js", "./assets/tower-halls.js", "./assets/story.js", "./assets/core.js", "./assets/cloud.js", "./assets/auth.js", "./assets/app.js", "./assets/sfx.js", "./assets/battle.js", "./assets/screens.js", "./assets/story-ui.js", "./assets/sprites.js", "./assets/workshop.js"];
 
 self.addEventListener('install', event=>{
   event.waitUntil((async()=>{

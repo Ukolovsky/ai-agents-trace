@@ -194,8 +194,7 @@
       "kind": "short",
       "grades": [
         3,
-        4,
-        5
+        4
       ]
     }
   ],
@@ -657,7 +656,7 @@
       "subject": "math",
       "grade": 5,
       "palette": "#3a5ea8",
-      "bg": null,
+      "bg": "img/bg-kingdom.jpg",
       "lands": [
         {
           "name": "Пристань Натуральных",
@@ -1447,7 +1446,7 @@
       "subject": "russian",
       "grade": 5,
       "palette": "#8b3a4a",
-      "bg": null,
+      "bg": "img/maps/russian-3.jpg",
       "lands": [
         {
           "name": "Устье Фонетики",
@@ -1679,7 +1678,8 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "reading-3": {
       "subject": "reading",
@@ -2176,7 +2176,7 @@
       "subject": "literature",
       "grade": 5,
       "palette": "#5a3a7a",
-      "bg": null,
+      "bg": "img/maps/reading-3.jpg",
       "lands": [
         {
           "name": "Роща Мифов",
@@ -2388,7 +2388,8 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "world-3": {
       "subject": "world",
@@ -3316,7 +3317,7 @@
       "subject": "english",
       "grade": 5,
       "palette": "#3a7a8b",
-      "bg": null,
+      "bg": "img/maps/english-3.jpg",
       "lands": [
         {
           "name": "Пристань Present",
@@ -3478,7 +3479,8 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "art-3": {
       "subject": "art",
@@ -3860,7 +3862,7 @@
       "subject": "art",
       "grade": 5,
       "palette": "#b85a2a",
-      "bg": null,
+      "bg": "img/maps/art-3.jpg",
       "lands": [
         {
           "name": "Античный Двор",
@@ -4012,7 +4014,8 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "finance-3": {
       "subject": "finance",
@@ -4730,7 +4733,7 @@
       "subject": "tech",
       "grade": 5,
       "palette": "#8a6a2a",
-      "bg": null,
+      "bg": "img/maps/tech-3.jpg",
       "lands": [
         {
           "name": "Цех Материалов",
@@ -4882,13 +4885,14 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "history-5": {
       "subject": "history",
       "grade": 5,
       "palette": "#8a5a2a",
-      "bg": null,
+      "bg": "img/maps/finance-3.jpg",
       "lands": [
         {
           "name": "Долина Древности",
@@ -5100,13 +5104,14 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "geo-5": {
       "subject": "geo",
       "grade": 5,
       "palette": "#2a6a8a",
-      "bg": null,
+      "bg": "img/maps/world-3.jpg",
       "lands": [
         {
           "name": "Обсерватория Земли",
@@ -5318,13 +5323,14 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "bio-5": {
       "subject": "bio",
       "grade": 5,
       "palette": "#3a8a3a",
-      "bg": null,
+      "bg": "img/maps/world-3.jpg",
       "lands": [
         {
           "name": "Луг Клетки",
@@ -5536,7 +5542,8 @@
         ]
       ],
       "keepLayout": false,
-      "classBoss": null
+      "classBoss": null,
+      "illustrated": true
     },
     "inf-3": {
       "subject": "inf",

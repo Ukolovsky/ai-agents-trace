@@ -337,8 +337,8 @@ function finishMini(s,mb,won,correct){const r=s.mini[mb.key]||(s.mini[mb.key]={}
 function requestWish(s,w){if(available(s)<w.price)return false;const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:w.id,title:w.title,icon:w.icon,price:w.price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null});LS.set(K.req,r);return true}
 function pendingOf(s){return requests().filter(r=>r.studentId===s.id&&r.status==='pending')}
 function proposeWish(s,title,price,icon){
- title=String(title||'').trim().slice(0,60);price=Math.round(+price||0);
- if(!title)return 'Напишите название желания';if(!isInt(price,1,9999))return 'Цена от 1 до 9999 кристаллов';
+ title=String(title||'').trim().slice(0,60);const priceStr=String(price==null?'':price).trim();
+ if(!title)return 'Напишите название желания';if(!/^\d+$/.test(priceStr))return 'Цена от 1 до 9999 кристаллов';price=Number(priceStr);if(!isInt(price,1,9999))return 'Цена от 1 до 9999 кристаллов';
  if(pendingOf(s).length>=3)return 'Сначала дождитесь решения по другим желаниям';
  if(available(s)<price)return 'Не хватает кристаллов';
  const r=requests();r.push({id:uid('r'),studentId:s.id,wishId:null,title,icon:icon||'🎁',price,status:'pending',createdAt:new Date().toISOString(),decidedAt:null,proposed:true});LS.set(K.req,r);return null}
@@ -352,7 +352,9 @@ function editRequest(id,title,price){
   nextTitle=t;
  }
  if(price!=null&&String(price).trim()!==''){
-  const raw=Number(String(price).trim());
+  const pStr=String(price).trim();
+  if(!/^\d+$/.test(pStr))return 'Цена должна быть целым числом от 1 до 9999';
+  const raw=Number(pStr);
   if(!Number.isFinite(raw)||!Number.isInteger(raw)||raw<1||raw>9999)return 'Цена должна быть целым числом от 1 до 9999';
   const s=loadStudent(q.studentId);
   if(s){
@@ -462,7 +464,7 @@ function finishOlymp(s,pack,correct,wrong){
 function subjectHero(subj){return ({math:'lumik',russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',inf:'nyamka',finance:'amarant',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'})[subj]||null}
 function subjectStarted(s,subj){if(!s)return false;return [3,4,5].some(g=>(topicsOf(g,subj)||[]).some(t=>{const r=(s.topics||{})[t.id];return !!(r&&(r.lesson||r.passed||r.attempts))}))}
 function subjectOpen(s,subj,g){if(!s)return false;g=+(g!=null?g:s.grade||3);subj=subj||'math';if(subj==='math')return true;const hid=subjectHero(subj);if(hid&&heroOpen(s,hid))return true;return false}
-function subjectOpenHint(s,subj,g){const hints={russian:'Откроется после первого урока математики, когда вы встретите Миру.',reading:'Откроется после победы над Путаником в Топи Путаника, когда вы встретите Киру.',literature:'Откроется после победы над боссом математики, когда вы встретите Киру.',world:'Откроется после победы над Буквоедом, первым мини-боссом русского языка, когда вы встретите Шустрика.',english:'Откроется после первого мини-босса литературного чтения, когда вы встретите Сэра Бронека.',tech:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',inf:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',finance:'Откроется после первой земли английского языка, когда вы встретите Амаранта.',art:'Откроется, когда будет пройден курс информатики, технологии или финансовой грамотности, и вы встретите Аглаю.',history:'Откроется, когда в отряде будет Кира.',geo:'Откроется, когда в отряде будет Шустрик.',bio:'Откроется, когда в отряде будет Шустрик.'};return hints[subj]||'Этот предмет откроется по сюжету, когда вы встретите его героя.'}
+function subjectOpenHint(s,subj,g){const gr=+(g!=null?g:(s&&s.grade)||3);const hints={russian:'Откроется после первого урока математики, когда вы встретите Миру.',reading:'Откроется после победы над Путаником в Топи Путаника, когда вы встретите Киру.',literature:'Откроется после победы над боссом математики, когда вы встретите Киру.',world:'Откроется после победы над Буквоедом, первым мини-боссом русского языка, когда вы встретите Шустрика.',english:gr===5?'Откроется после первого мини-босса литературы, когда вы встретите Сэра Бронека.':'Откроется после первого мини-босса литературного чтения, когда вы встретите Сэра Бронека.',tech:gr===5?'Откроется после первого мини-босса географии или биологии, когда вы встретите Нямку.':'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',inf:'Откроется после первого мини-босса окружающего мира, когда вы встретите Нямку.',finance:'Откроется после первой земли английского языка, когда вы встретите Амаранта.',art:gr===5?'Откроется после прохождения курса технологии, когда вы встретите Аглаю.':'Откроется, когда будет пройден курс информатики, технологии или финансовой грамотности, и вы встретите Аглаю.',history:'Откроется, когда в отряде будет Кира.',geo:'Откроется, когда в отряде будет Шустрик.',bio:'Откроется, когда в отряде будет Шустрик.'};return hints[subj]||'Этот предмет откроется по сюжету, когда вы встретите его героя.'}
 function migrateSubjectChain(s){if(!s)return s;s.unlocks=s.unlocks&&typeof s.unlocks==='object'?s.unlocks:{};if(s.unlocks.chainMigrated)return s;const map={russian:'mira',reading:'kira',literature:'kira',world:'shustrik',english:'bronek',tech:'nyamka',inf:'nyamka',finance:'amarant',art:'aglaya',history:'kira',geo:'shustrik',bio:'shustrik'};Object.keys(map).forEach(sub=>{if(subjectStarted(s,sub)){const hid=map[sub];if(hid){s.unlocks[hid]=true;s.unlocks[hid+'Seen']=s.unlocks[hid+'Seen']||true}}});s.unlocks.chainMigrated=true;return s}
 
 const SUBJ_FALLBACK={math:'Математика',russian:'Русский язык',reading:'Литературное чтение',literature:'Литература',world:'Окружающий мир',english:'Английский язык',tech:'Технология',inf:'Информатика',finance:'Финансовая грамотность',art:'Изобразительное искусство',history:'История',geo:'География',bio:'Биология',music:'Музыка',pe:'Физическая культура',fizra:'Физическая культура',sport:'Физическая культура'};

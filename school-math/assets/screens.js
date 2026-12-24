@@ -196,7 +196,7 @@ route('hero',true,()=>{const s=UI.cur(),st=S.stageOf(s),n=S.passedCount(s),L=S.l
  ()=>{$$('[data-rank]').forEach(b=>b.onclick=()=>{const e=S.buyRank(UI.cur(),b.dataset.rank);UI.toast(e||'Ранг изучен!');UI.render()})});
 
 // ---------- сумка, снаряжение, лавка ----------
-const statTxt=it=>Object.entries(it.stats).map(([k,v])=>({power:'сила +'+v,mp:'MP +'+v,hp:'HP +'+v,time:'+'+v+' с на ответ босса'}[k])).join(', ');
+const statTxt=it=>Object.entries(it.stats).map(([k,v])=>({power:'сила +'+v,mp:'MP +'+v,hp:'HP +'+v,acc:'точность +'+v,speed:'скорость +'+v,time:'+'+v+' с на ответ босса'}[k])).filter(Boolean).join(', ');
 let itemsHero='lumik';
 route('items',true,()=>{const s=UI.cur(),own=new Set(s.inventory.owned);const A=s.abilities;const stones=S.stonesOf(s),used=S.stonesUsed(s);
  const heroes=S.partyHeroes?S.partyHeroes(s):['lumik'];if(!heroes.includes(itemsHero))itemsHero='lumik';const hid=itemsHero;const eq=S.gearOf?S.gearOf(s,hid):s.inventory.equipped;

@@ -724,7 +724,7 @@ function dmgFor(act,ctx){const SP=P().spells,m=B.skill;let d=B.unit; // сила
  }
  if(act.type==='spell'&&act.spell&&act.spell.effect==='breakShield'&&!B.sealUsed){B.styleShield=null;B.sealUsed=true}
  if(styleShieldOn()&&B.styleShield&&styleKey(act)===B.styleShield){d*=(B.kind==='mini'?0.5:0.25);B._styleShielded=true}else B._styleShielded=false;
- if(act.jump)d*=1.5;
+ if(act.jump&&act.hcmd!=='jump')d*=1.5;
  if(act.holy)d*=1.2;
  if(act.swdMag&&act.spell){const SP=P().spells;let k=act.spell.land<0?(SP.baseMult||1.2):(SP.landMult||1.5);d*=k}
  return d}

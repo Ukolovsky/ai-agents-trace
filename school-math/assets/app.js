@@ -212,7 +212,7 @@ route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.pass
 
 
 function worldSubjects(grade){const W=window.SZ_WORLD;if(!W||!W.subjects)return[{id:'math',name:'Математика',hero:'lumik',kind:'full'}];
- return W.subjects.filter(x=>x.grades.includes(grade)&&!((grade===3||grade===4)&&x.id==='tech')&&!(grade===4&&x.id==='music'))}
+ return W.subjects.filter(x=>x.grades.includes(grade)&&!((grade===3||grade===4)&&x.id==='tech')&&!((grade===4||grade===5)&&x.id==='music'))}
 function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length,bp=S.bonusPassed(s,g);
  const ic={math:'➗',russian:'📜',reading:'📖',literature:'📚',world:'🌿',english:'🔤',art:'🎨',music:'🎵',tech:'🔧',inf:'💻',finance:'💰',history:'🏛',geo:'🌍',bio:'🌱'};
  return list.map(sub=>{
@@ -680,8 +680,9 @@ route('olymp',true,(g,packId)=>{g=+g||cur.grade;const halls=S.olympHalls();const
     const ho=S.hallOpen(cur,g,h.id);
     const hint=S.hallHint(cur,g,h.id);
     const n=S.olympPacksOf(g,h.id).length;const nl=(S.towerLessonsOf?S.towerLessonsOf(g,h.id):[]).length;
-    const packsLine=ho?((n||nl)?(nl?`${nl} уроков`:'')+(nl&&n?', ':'')+(n?`${n} пачек`:''):''):hint;
-    return `<div class="win" data-hall="${h.id}"><div class="title-plate">${esc(h.name)}</div><div class="sub">${esc(h.why)}</div><div class="sub" style="margin-top:6px">${ho?'':'<span class="lock"></span> '}${esc(packsLine)}</div>${ho?`<a class="btn gold" href="#/olymp/${g}/${h.id}" style="margin-top:8px">В зал</a>`:''}</div>`;
+    const hasContent=!!(n||nl);
+    const packsLine=ho?(hasContent?(nl?`${nl} уроков`:'')+(nl&&n?', ':'')+(n?`${n} пачек`:''):'Для этого класса зал пока пуст.'):hint;
+    return `<div class="win" data-hall="${h.id}"><div class="title-plate">${esc(h.name)}</div><div class="sub">${esc(h.why)}</div><div class="sub" style="margin-top:6px">${ho?'':'<span class="lock"></span> '}${esc(packsLine)}</div>${(ho&&hasContent)?`<a class="btn gold" href="#/olymp/${g}/${h.id}" style="margin-top:8px">В зал</a>`:''}</div>`;
   }).join('');
   return top('olymp',{back})+`<div class="win" style="max-width:900px;margin:20px auto"><div class="title-plate">Башня Мудрецов · ${g} класс</div>
   ${open?`<h3>Башня открыта</h3><div style="font-size:18px">Ты прошёл обязательные темы математики ${g} класса. В Башне три зала. В пачке 8 задач, для зачёта нужно 6 верных. Таймера нет, это испытание у пюпитра, без боя с монстром. Первая сданная пачка даёт 15 кристаллов, 80 опыта и 1 очко умения, повтор той же пачки: 2 кристалла. ${esc(weekLine)}</div>
