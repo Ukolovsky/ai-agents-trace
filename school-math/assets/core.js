@@ -509,22 +509,43 @@ function accOf(s,hid){const st=itemStats(s,hid);return st.acc||((X.P.miss&&X.P.m
 function missChance(s,kind,topic,hid){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||((topic.land||0)<=2)))L=M.ease.easy;const T=Math.min(40,accOf(s,hid));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
 function battleTime(kind,grade,gearTime,speed){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;const spd=Math.floor((speed||0)/2);if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0)+spd:0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,(gearTime||0)+spd);return base?base+extra:0}
 function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
-function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
+function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
 function answersMatch(given,expected,item){
   const list=[expected].concat((item&&item.accept)||[]);
-  const tidy=s=>String(s).replace(/\u00a0/g,' ').replace('−','-').replace(',','.').trim();
-  const stripUnits=s=>tidy(s)
-    .replace(/·/g,'*')
-    .replace(/(\d+)[eE](\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
-    .replace(/(\d+)\s*\*\s*10\s*\^\s*(\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
-    .replace(/(\d+)\s*тысяч(?:а|и)?$/i,'$1')
-    .replace(/(\d+)\s*тыс\.?$/i,'$1')
-    .replace(/\s*(км\/с|км\/ч|километров в секунду|километров|км|градусов|градуса|градус|часов|часа|час|ч\.?|лет|году|года|год|чудес|части|частей|°C|°)\s*$/i,'')
-    .replace(/\s+/g,'');
+  const tidy=s=>String(s).replace(/\u00a0/g,' ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim();
+  const UNIT_MAP={
+    'км/с':'km/s','километров в секунду':'km/s','км/ч':'km/h','м/с':'m/s',
+    'километров':'km','км':'km','см²':'cm2','дм²':'dm2','м²':'m2','мм²':'mm2',
+    'см³':'cm3','дм³':'dm3','м³':'m3','см':'cm','дм':'dm','мм':'mm','м':'m',
+    'кг':'kg','г':'g','т':'t','ц':'c','л':'l',
+    'градусов':'deg','градуса':'deg','градус':'deg','°c':'deg','°':'deg',
+    'часов':'h','часа':'h','час':'h','ч':'h','ч.':'h',
+    'минут':'min','минуты':'min','минута':'min','мин':'min','мин.':'min',
+    'секунд':'sec','секунды':'sec','секунда':'sec','сек':'sec','с':'sec',
+    'лет':'y','году':'y','года':'y','год':'y',
+    'рублей':'rub','рубля':'rub','рубль':'rub','руб':'rub','руб.':'rub','₽':'rub',
+    '%':'pct','чудес':'misc','части':'misc','частей':'misc',
+    'тысяч':'ths','тысяча':'ths','тысячи':'ths','тыс':'ths','тыс.':'ths'
+  };
+  const parseNumUnit=s=>{
+    let t=tidy(s).replace(/·/g,'*')
+      .replace(/(\d+)[eE](\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
+      .replace(/(\d+)\s*\*\s*10\s*\^\s*(\d+)/g,(_,a,b)=>String(Number(a)*Math.pow(10,Number(b))))
+      .replace(/(?<=\d)\s+(?=\d{3}\b)/g,'');
+    const m=t.match(/^(-?\d+(?:\.\d+)?)(?:\s*(.+))?$/);
+    if(!m)return null;
+    const num=Number(m[1]);
+    if(!Number.isFinite(num))return null;
+    const rawU=(m[2]||'').trim().toLowerCase();
+    if(!rawU)return {num,unit:''};
+    const u=UNIT_MAP[rawU];
+    if(!u)return null;
+    return {num,unit:u};
+  };
   for(const x of list){
     if(answersEqual(given,x))return true;
-    const G=stripUnits(given),E=stripUnits(x);
-    if(G&&E&&answersEqual(G,E))return true;
+    const G=parseNumUnit(given),E=parseNumUnit(x);
+    if(G&&E&&G.num===E.num&&(!G.unit||!E.unit||G.unit===E.unit))return true;
   }
   return false;
 }
@@ -685,15 +706,30 @@ function elemTableId(mon){if(!mon)return null;const T=(X.P&&X.P.elements)||{};co
  return mon.id||mon.key||null}
 function elemMultFor(mon,kind,elem,phase){
  const T=(X.P&&X.P.elements&&X.P.elements.table)||{};
- const id=elemTableId(mon);const row=id&&T[id];
- let key=kind==='attack'?'phys':((elem&&elem!=='spark'&&elem!=='weapon')?elem:'mag');
- if(key==='lightning'||key==='light'||key==='wind'){/* ok */}
+ const id=elemTableId(mon);
+ const row=(mon&&mon.elements&&typeof mon.elements==='object'?mon.elements:null)||(id&&T[id])||null;
+ const hasElem=elem&&elem!=='spark'&&elem!=='weapon'&&elem!=='phys';
+ let key=kind==='attack'?(hasElem?elem:'phys'):(hasElem?elem:'mag');
  let m=row?row[key]:undefined;
  if(m==='phase'&&phase){
    const w=(phase.weakTo||[]),r=(phase.resist||[]),im=(phase.immune||[]);
    if(im.includes(key)||im.includes(elem))return 0;
-   if(w.includes(key)||w.includes(elem))return 2;
-   if(r.includes(key)||r.includes(elem))return 0.5;
+   const isW=w.includes(key)||w.includes(elem);
+   const isR=r.includes(key)||r.includes(elem);
+   if(isW&&isR)return 0.75;
+   if(isW)return 2;
+   if(isR)return 0.5;
+   return 1;
+ }
+ if(m==null&&!row&&phase){
+   const w=(phase.weakTo||[]),r=(phase.resist||[]),im=(phase.immune||[]);
+   const ks=[key,elem,kind==='attack'?'attack':'spell'].filter(Boolean);
+   if(ks.some(k=>im.includes(k)))return 0;
+   const isW=ks.some(k=>w.includes(k));
+   const isR=ks.some(k=>r.includes(k));
+   if(isW&&isR)return 0.75;
+   if(isW)return 2;
+   if(isR)return 0.5;
    return 1;
  }
  const n=Number(m);
@@ -714,18 +750,140 @@ function qKey(it){let vis='';try{if(it&&it.vis!=null)vis=JSON.stringify(it.vis)}
 function shelfOf(id){const S=window.SZ_SHELVES;return S&&S.byId&&S.byId[id]||null}
 function neighborTopicIds(t){if(!t)return[];const list=topicsOf(t.grade,t.subject||'math');const i=list.findIndex(x=>x.id===t.id);const out=[];if(i>0)out.push(list[i-1].id);if(i>=0&&i<list.length-1)out.push(list[i+1].id);return out}
 function ensureQmem(s){if(!s)return{used:{},recent:[]};if(!s.qmem||typeof s.qmem!=='object')s.qmem={used:{},recent:[]};if(!s.qmem.used||typeof s.qmem.used!=='object')s.qmem.used={};if(!Array.isArray(s.qmem.recent))s.qmem.recent=[];return s.qmem}
-function rememberQuestion(s,t,it){if(!s||!it)return;const m=ensureQmem(s);const k=qKey(it);m.recent.push({k,topicId:t&&t.id});if(m.recent.length>80)m.recent=m.recent.slice(-80);if(it.id&&t&&t.id){const shelf=shelfOf(t.id);const n=(shelf&&shelf.items||[]).length;const u=(m.used[t.id]||[]).slice();if(!u.includes(it.id))u.push(it.id);m.used[t.id]=(n&&u.length>=n)?[]:u;try{if(typeof saveStudent==='function')saveStudent(s)}catch(e){}}}
-function forbiddenKeys(s,t,avoid){const set=new Set(avoid||[]);if(!s||!t)return set;const m=ensureQmem(s);const neigh=new Set(neighborTopicIds(t));for(const rec of m.recent){if(!rec||!rec.k)continue;if(rec.topicId===t.id||neigh.has(rec.topicId))set.add(rec.k)}return set}
-function takeQuestion(s,t,avoid){if(!t)return null;const forbid=forbiddenKeys(s,t,avoid);const shelf=shelfOf(t.id);const m=s?ensureQmem(s):{used:{}};const used=m.used[t.id]||[];
- const wrap=(it,fixed)=>{const q=Object.assign({},it);if(q.opts)q.opts=q.opts.slice();rememberQuestion(s,t,q);return Object.assign(q,{topic:t,gen:it.gen||t.gen,fixed:!!fixed,opts:(q.opts||[]).slice()});};
- const regTB=s&&s.region==='msk-mo'&&window.SZ_TOPIC_BANKS_G4&&SZ_TOPIC_BANKS_G4.regionalMskMo&&SZ_TOPIC_BANKS_G4.regionalMskMo[t.id];
- if(regTB&&window.SZ_GEN){const rKey='tb_msk_'+t.id.replace(/-/g,'_');for(let i=0;i<80;i++){const cand=SZ_GEN.make(rKey);if(!cand)break;if(!forbid.has(qKey(cand)))return wrap(cand,false)}const fb=SZ_GEN.make(rKey);if(fb)return wrap(fb,false)}
- if(shelf&&shelf.items&&shelf.items.length){const avail=shelf.items.filter(it=>!used.includes(it.id)&&!forbid.has(qKey(it)));if(avail.length)return wrap(avail[0],true)}
- if(t.gen&&window.SZ_GEN){for(let i=0;i<80;i++){const cand=SZ_GEN.make(t.gen);if(!cand)break;if(!forbid.has(qKey(cand)))return wrap(cand,false)}}
- if(shelf&&shelf.items&&shelf.items.length){const own=shelf.items.filter(it=>!forbid.has(qKey(it)));if(own.length)return wrap(own[used.length%own.length],true);
-  const unused=shelf.items.filter(it=>!used.includes(it.id));if(unused.length)return wrap(unused[0],true);
-  return wrap(shelf.items[used.length%shelf.items.length],true)}
- return null}
+function ensureQHist(s,tid){if(!s||!tid)return{keys:[],deck:[],lastKey:''};if(!s.qHistory||typeof s.qHistory!=='object')s.qHistory={};let h=s.qHistory[tid];if(!h||typeof h!=='object')h=s.qHistory[tid]={keys:[],deck:[],lastKey:''};if(!Array.isArray(h.keys))h.keys=[];if(!Array.isArray(h.deck))h.deck=[];if(typeof h.lastKey!=='string')h.lastKey='';return h}
+function validQuestion(it){
+  if(!it||!it.q||it.a==null||it.a==='')return false;
+  const qs=String(it.q),as=String(it.a);
+  if(/\b(NaN|undefined|null)\b/.test(qs)||/\b(NaN|undefined|null)\b/.test(as))return false;
+  if(Array.isArray(it.opts)&&it.opts.length){
+    const seen=new Set();let hits=0;
+    for(const o of it.opts){
+      const os=String(o);
+      if(!os||/\b(NaN|undefined|null)\b/.test(os))return false;
+      if(seen.has(os))return false;seen.add(os);
+      if(answersMatch(os,as,it))hits++;
+    }
+    if(hits!==1)return false;
+  }
+  return true;
+}
+function rememberQuestion(s,t,it){
+  if(!s||!it)return;
+  const m=ensureQmem(s);const k=qKey(it);
+  m.recent.push({k,topicId:t&&t.id});if(m.recent.length>80)m.recent=m.recent.slice(-80);
+  if(t&&t.id){
+    const h=ensureQHist(s,t.id);
+    if(h.keys[h.keys.length-1]!==k)h.keys.push(k);
+    if(h.keys.length>40)h.keys=h.keys.slice(-40);
+    h.lastKey=k;
+    if(it.id){
+      const shelf=shelfOf(t.id);const n=(shelf&&shelf.items||[]).length;
+      const u=(m.used[t.id]||[]).slice();if(!u.includes(it.id))u.push(it.id);
+      m.used[t.id]=(n&&u.length>=n)?[]:u;
+    }
+    try{if(typeof saveStudent==='function')saveStudent(s)}catch(e){}
+  }
+}
+function forbiddenKeys(s,t,avoid){
+  const set=new Set(avoid||[]);
+  if(!s||!t)return set;
+  const m=ensureQmem(s);const neigh=new Set(neighborTopicIds(t));
+  for(const rec of m.recent){if(!rec||!rec.k)continue;if(rec.topicId===t.id||neigh.has(rec.topicId))set.add(rec.k)}
+  if(t.id&&s.qHistory&&s.qHistory[t.id]&&Array.isArray(s.qHistory[t.id].keys)){
+    for(const k of s.qHistory[t.id].keys)if(k)set.add(k);
+  }
+  return set;
+}
+function staticPoolFor(t){
+  const seen=new Set();const pool=[];
+  const pushIt=it=>{if(!it||!it.q||it.a==null)return;const k=qKey(it);if(seen.has(k))return;seen.add(k);pool.push(it)};
+  const sh=shelfOf(t.id);
+  if(sh&&Array.isArray(sh.items))sh.items.forEach(pushIt);
+  const srcs=[window.SZ_TOPIC_BANKS_G3,window.SZ_TOPIC_BANKS_G3_EXTRA,window.SZ_TOPIC_BANKS_G4,window.SZ_TOPIC_BANKS_G5];
+  for(const src of srcs){
+    const byId=src&&(src.byId||src.topics||src);
+    const entry=byId&&byId[t.id];
+    const arr=Array.isArray(entry)?entry:(entry&&Array.isArray(entry.items)?entry.items:null);
+    if(arr)arr.forEach(pushIt);
+  }
+  return pool;
+}
+function takeFromDeck(s,t,pool,avoidSet){
+  if(!pool.length)return null;
+  const h=ensureQHist(s,t.id);
+  const byKey=new Map();const allKeys=[];
+  for(const it of pool){const k=qKey(it);if(!byKey.has(k)){byKey.set(k,it);allKeys.push(k)}}
+  h.deck=(h.deck||[]).filter(k=>byKey.has(k));
+  const refill=()=>{
+    let d=GEN_SHUFFLE(allKeys);
+    if(d.length>1&&h.lastKey&&d[0]===h.lastKey){const swap=d[0];d[0]=d[d.length-1];d[d.length-1]=swap}
+    h.deck=d;
+  };
+  if(!h.deck.length)refill();
+  let pickIdx=h.deck.findIndex(k=>!avoidSet.has(k));
+  if(pickIdx<0){
+    const unusedAnywhere=allKeys.filter(k=>!avoidSet.has(k));
+    if(unusedAnywhere.length){refill();pickIdx=h.deck.findIndex(k=>!avoidSet.has(k))}
+  }
+  if(pickIdx<0)pickIdx=0;
+  const chosenKey=h.deck.splice(pickIdx,1)[0];
+  return byKey.get(chosenKey)||pool[0];
+}
+function takeQuestion(s,t,avoid){
+  if(!t)return null;
+  const avoidSet=new Set(avoid||[]);
+  const forbid=forbiddenKeys(s,t,avoid);
+  const wrap=(it,fixed)=>{
+    const q=Object.assign({},it);
+    if(Array.isArray(q.opts))q.opts=GEN_SHUFFLE(q.opts.slice());
+    rememberQuestion(s,t,q);
+    return Object.assign(q,{topic:t,gen:it.gen||t.gen,fixed:!!fixed,opts:(q.opts||[]).slice()});
+  };
+  const regTB=s&&s.region==='msk-mo'&&window.SZ_TOPIC_BANKS_G4&&SZ_TOPIC_BANKS_G4.regionalMskMo&&SZ_TOPIC_BANKS_G4.regionalMskMo[t.id];
+  if(regTB&&window.SZ_GEN){
+    const rKey='tb_msk_'+t.id.replace(/-/g,'_');
+    for(let i=0;i<30;i++){const cand=SZ_GEN.make(rKey);if(!cand)break;if(validQuestion(cand)&&!forbid.has(qKey(cand)))return wrap(cand,false)}
+    for(let i=0;i<15;i++){const cand=SZ_GEN.make(rKey);if(!cand)break;if(validQuestion(cand)&&!avoidSet.has(qKey(cand)))return wrap(cand,false)}
+    const fb=SZ_GEN.make(rKey);if(fb)return wrap(fb,false);
+  }
+  const byTopicKey=window.SZ_GEN&&SZ_GEN.BY_TOPIC&&SZ_GEN.BY_TOPIC[t.id];
+  const genKey=byTopicKey||t.gen;
+  const isParam=!!(genKey&&window.SZ_GEN&&(byTopicKey||(SZ_GEN.IS_PARAMETRIC&&SZ_GEN.IS_PARAMETRIC(genKey,t.id))));
+  if(isParam){
+    for(let i=0;i<35;i++){
+      const cand=SZ_GEN.make(genKey);
+      if(!cand)break;
+      if(validQuestion(cand)&&!forbid.has(qKey(cand)))return wrap(cand,false);
+    }
+    for(let i=0;i<15;i++){
+      const cand=SZ_GEN.make(genKey);
+      if(!cand)break;
+      if(validQuestion(cand)&&!avoidSet.has(qKey(cand)))return wrap(cand,false);
+    }
+    const fb=SZ_GEN.make(genKey);
+    if(fb)return wrap(fb,false);
+  }
+  const pool=staticPoolFor(t);
+  if(pool.length){
+    const picked=takeFromDeck(s,t,pool,avoidSet);
+    if(picked)return wrap(picked,true);
+  }
+  if(genKey&&window.SZ_GEN){
+    for(let i=0;i<30;i++){
+      const cand=SZ_GEN.make(genKey);
+      if(!cand)break;
+      if(validQuestion(cand)&&!forbid.has(qKey(cand)))return wrap(cand,false);
+    }
+    for(let i=0;i<15;i++){
+      const cand=SZ_GEN.make(genKey);
+      if(!cand)break;
+      if(validQuestion(cand)&&!avoidSet.has(qKey(cand)))return wrap(cand,false);
+    }
+    const fb=SZ_GEN.make(genKey);
+    if(fb)return wrap(fb,false);
+  }
+  return null;
+}
 
 // ---------- посвящение к боссу класса (Р-3.4, И-8.4) ----------
 function riteNeedOf(g){g=+g;const b=classBoss(g);return (b&&b.riteNeed)||(g===3?{stageId:'mage'}:g===4?{stageId:'senior-mage'}:{type:'subjectBoss',grade:g,subject:'math'})}

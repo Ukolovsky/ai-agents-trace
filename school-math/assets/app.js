@@ -212,7 +212,7 @@ route('menu',true,()=>{const s=cur;const T=startTarget(s),nt=T.nt;const p=S.pass
 
 
 function worldSubjects(grade){const W=window.SZ_WORLD;if(!W||!W.subjects)return[{id:'math',name:'Математика',hero:'lumik',kind:'full'}];
- return W.subjects.filter(x=>x.grades.includes(grade)&&!((grade===3||grade===4)&&x.id==='tech')&&!((grade===4||grade===5)&&x.id==='music'))}
+ return W.subjects.filter(x=>x.grades.includes(grade)&&!((grade===3||grade===4)&&x.id==='tech')&&x.id!=='music')}
 function subjectCards(s){const g=s.grade,list=worldSubjects(g);const p=S.passedCount(s,g),tot=S.reqTopicsOf(g).length,bp=S.bonusPassed(s,g);
  const ic={math:'➗',russian:'📜',reading:'📖',literature:'📚',world:'🌿',english:'🔤',art:'🎨',music:'🎵',tech:'🔧',inf:'💻',finance:'💰',history:'🏛',geo:'🌍',bio:'🌱'};
  return list.map(sub=>{

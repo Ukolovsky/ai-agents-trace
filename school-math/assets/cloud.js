@@ -37,11 +37,12 @@ function enqueue(kind,body){
 
 async function flush(){
   if(!ready()||!navigator.onLine)return;
-  const q=LS.get().filter(item=>item&&item.kind!=='events');
+  const allowEv=journalAllowed();
+  const q=LS.get().filter(item=>item&&(item.kind!=='events'||allowEv));
   const keep=[];
   for(const item of q){
     try{
-      const name=item.kind==='delete'?'deletePlayer':'submitProgress';
+      const name=item.kind==='delete'?'deletePlayer':(item.kind==='events'?'submitEvents':'submitProgress');
       const res=await post(name,item.body);
       if(!res.ok&&res.status!==400&&res.status!==403&&res.status!==401)keep.push(item);
     }catch(e){keep.push(item)}
@@ -73,9 +74,9 @@ function slimEvent(ev){
 function journalAllowed(){try{return !!(window.SZ&&SZ.journalConsentOf&&SZ.journalConsentOf())}catch(e){return false}}
 function pushEvent(ev){
   if(!journalAllowed())return;
-  const body=slimEvent(ev||{});
+  const body=Object.assign({consent_journal:true},slimEvent(ev||{}));
   if(!ready()||(typeof navigator!=='undefined'&&navigator.onLine===false))enqueue('events',body);
-  else post('submitEvent',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline))enqueue('events',body)}).catch(()=>enqueue('events',body));
+  else post('submitEvents',body).then(r=>{if(!r.ok&&(r.status===429||(r.status&&r.status>=500)||r.offline))enqueue('events',body)}).catch(()=>enqueue('events',body));
 }
 
 function ratingBody(s,payload){

@@ -24,9 +24,9 @@ function fightHeroOf(b){if(!b)return 'lumik';if(b.kind==='class'||b.kind==='fast
 function fightHero(){return fightHeroOf(B)}
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
 UI.stopBattle=()=>{timers.forEach(clearTimeout);timers=[];if(B&&B.tick)clearInterval(B.tick);B=null};
-const mk=t=>{
-  if(t&&t.fixedQ){const f=t.fixedQ;const nb=!!(t.noBattle||f.noBattle);return Object.assign({q:f.q,a:f.a,opts:f.opts&&f.opts.slice(),why:f.why||'',input:!!f.input,gen:'_bank',bank:t.bank||'tower',noBattle:nb}, {topic:t,fixed:true})}
-  const s=UI.cur&&UI.cur();const it=(S.takeQuestion&&S.takeQuestion(s,t))||(t&&t.gen&&GEN.make(t.gen));return it?Object.assign(it,{topic:t,gen:it.gen||t.gen,noBattle:!!(it.noBattle||t&&t.noBattle)}):Object.assign(GEN.make(t.gen),{topic:t,gen:t.gen})};
+const mk=(t,avoid)=>{
+  if(t&&t.fixedQ){const f=t.fixedQ;const nb=!!(t.noBattle||f.noBattle);return Object.assign({q:f.q,a:f.a,opts:f.opts&&GEN.shuffle(f.opts.slice()),why:f.why||'',input:!!f.input,gen:'_bank',bank:t.bank||'tower',noBattle:nb}, {topic:t,fixed:true})}
+  const s=UI.cur&&UI.cur();const it=(S.takeQuestion&&S.takeQuestion(s,t,avoid))||(t&&t.gen&&GEN.make(t.gen));return it?Object.assign(it,{topic:t,gen:it.gen||t.gen,noBattle:!!(it.noBattle||t&&t.noBattle)}):Object.assign(GEN.make(t.gen),{topic:t,gen:t.gen})};
 const qTextOf=it=>{const f=it&&(it.fixedQ||it);return String((f&&(f.q||f.text))||(it&&(it.q||it.text))||'')};
 const isNoBattle=it=>!!(it&&(it.noBattle||(it.fixedQ&&it.fixedQ.noBattle)));
 // Страховка: отсылка к рассказу/разделу/тексту урока, которого нет на экране боя.
@@ -72,7 +72,7 @@ function mixBossPool(main,shareExtra=0.2){
   return {main:a,extra,share:shareExtra};
 }
 
-function pickQuestions(pool,n){const out=[];const sh=GEN.shuffle(pool);for(let i=0;i<n;i++)out.push(mk(sh[i%sh.length]));return out}
+function pickQuestions(pool,n){const out=[];const avoid=new Set();const sh=GEN.shuffle(pool);for(let i=0;i<n;i++){const q=mk(sh[i%sh.length],avoid);if(q&&S.qKey)avoid.add(S.qKey(q));out.push(q)}return out}
 function start(cfg){UI.battleEnded=false;UI.battleHash=null;const s=UI.cur();try{if(cfg&&cfg.subj&&cfg.kind!=='class'&&cfg.kind!=='fast'&&cfg.kind!=='boss')S.setLastSubj(s,cfg.subj)}catch(e){}let st=S.stats(s);const sk=S.skillMods(s);const abil=S.activeAbilities(s);
  const subj0=(cfg.kind==='boss'||cfg.kind==='class'||cfg.kind==='fast')?'math':(cfg.subj||(cfg.topic&&(cfg.topic.subject||cfg.topic.subj))||(cfg.mb&&(cfg.mb.subject||cfg.mb.subj))||'math');
  const hid0=(cfg.kind==='class'||cfg.kind==='fast')?'lumik':((S.subjectHero&&S.subjectHero(subj0))||'lumik');
@@ -150,13 +150,14 @@ function actionKey(act){if(!act)return 'attack';if(act.type==='ultimate')return 
  if(act.hcmd){let k='cmd:'+act.hcmd;if(act.wht)k+=':'+act.wht;if(act.summon)k+=':'+act.summon;if(act.dyne)k+=':'+act.dyne;if(act.spell&&act.spell.id)k+=':'+act.spell.id;if(act.dbl2)k+='+'+actionKey(act.dbl2).replace(/^cmd:/,'');return k}
  if(act.type==='spell')return 'spell:'+((act.spell&&act.spell.id)||'x')+(act.spell2?('+'+act.spell2.id):'');return 'attack'}
 function makeLiveQ(){
+ const avoid=B&&(B._askedKeys||(B._askedKeys=new Set()));
  const pick=()=>{
-  if(B.kind==='test')return mk(B.topic);
+  if(B.kind==='test')return mk(B.topic,avoid);
   const raw=B.pool;
   const mixed=raw&&raw.main?raw:null;
   const extra=(mixed&&mixed.extra||[]).filter(bankPlayable);
   const pool=mixed?mixed.main:(raw&&raw.length?raw:(B.topic?[B.topic]:[]));
-  if(!pool.length&&!extra.length)return mk(B.topic);
+  if(!pool.length&&!extra.length)return mk(B.topic,avoid);
   let p=pool;
   if(B.kind==='class'||B.kind==='fast'||B.kind==='sboss'){
     const hid=(B.actor)||((B.hi&&B.hi.id)||'lumik');
@@ -170,11 +171,12 @@ function makeLiveQ(){
     const f=pool.filter(match); if(f.length)p=f;
   }
   if(extra.length&&Math.random()<(mixed.share||0.2))
-    return mk(extra[Math.floor(Math.random()*extra.length)]);
-  return mk(p[Math.floor(Math.random()*p.length)]);
+    return mk(extra[Math.floor(Math.random()*extra.length)],avoid);
+  return mk(p[Math.floor(Math.random()*p.length)],avoid);
  };
  let q=pick();
  for(let i=0;i<16&&!livePlayable(q);i++) q=pick();
+ if(q&&avoid&&S.qKey)avoid.add(S.qKey(q));
  return q;
 }
 function sampleMakeLiveQ(n){
@@ -752,7 +754,8 @@ function secondName(a){return (a&&a.spell&&a.spell.name)||(a&&(a.label||a.name))
 function actCost(a){if(!a)return 0;let c=0;if(a.mpCost)c+=a.mpCost;else if(a.type==='spell'&&a.spell)c+=a.spell.mp||0;else if(!a.type&&a.mp)c+=a.mp||0;if(a.spell2){const s2=secondAct(a.spell2);c+=s2.mpCost||((s2.spell&&s2.spell.mp)||0)}if(a.dbl2)c+=actCost(a.dbl2);return c}
 function heroSecondDmg(a2){let d=dmgFor(a2);try{d=heroDamageMod(a2,d)}catch(e){}return Math.max(1,Math.round(d))}
 function answer(text){if(!B||B.answered)return;B.answered=true;clearInterval(B.tick);const q=B.qs[B.idx];
- const ok=q.input?(S.answersEqual(text,q.a)):text===q.a;
+ const ok=q.input?(S.answersMatch?S.answersMatch(text,q.a,q):S.answersEqual(text,q.a)):text===q.a;
+ try{if(window.SZ_CLOUD&&SZ_CLOUD.pushEvent)SZ_CLOUD.pushEvent({event_type:'answer',topic:(q.topic&&q.topic.id)||(B.topic&&B.topic.id)||'',question_key:(q.gen||'')+':'+(B.idx||0),correct:!!ok,duration_ms:Math.max(0,Date.now()-(B.qT0||B.t0||Date.now())),grade:(B.s&&B.s.grade)||B.grade||3,subject:B.subj||'math',input_mode:!!q.input,battle_kind:B.kind||'test'})}catch(e){}
  $$('#opts .opt').forEach(b=>{b.disabled=true;if(ok&&b.textContent===q.a)b.classList.add('right');else if(b.textContent===text)b.classList.add('wrong')});
  const inp=$('#ansin');if(inp)inp.disabled=true;
  const act=B.action||{type:'attack'};const cost=actCost(act);B.heroMP=Math.max(0,B.heroMP-cost);
@@ -837,6 +840,7 @@ function end(won){if(!B||B.ended)return;const b=B;b.ended=true;b.seconds=Math.ro
  try{
   res=b.kind==='test'?S.finishTest(b.s,b.topic,b.correct,asked,b.seconds,extra):(b.kind==='mini'||b.kind==='sboss')?S.finishMini(b.s,Object.assign({},b.mb||{},{kind:b.kind,isSubjectBoss:b.kind==='sboss'}),won,b.correct):S.finishBoss(b.s,b.grade,won,b.correct,!!(b.fast||b.kind==='fast'));
  }catch(e){try{console&&console.error&&console.error(e)}catch(x){}}
+ try{if(window.SZ_CLOUD&&SZ_CLOUD.pushEvent)SZ_CLOUD.pushEvent({event_type:'battle_end',topic:(b.topic&&b.topic.id)||'',correct:!!won,duration_ms:Math.max(0,(b.seconds||0)*1000),grade:(b.s&&b.s.grade)||b.grade||3,subject:b.subj||'math',battle_kind:b.kind||'test'})}catch(e){}
  try{SZB.run('battleEnd',b,res)}catch(e){}
  try{UI.reload()}catch(e){}
  // таймеры награды не в общем списке later(): stopBattle/render не должны срывать экран победы

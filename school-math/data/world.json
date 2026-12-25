@@ -11886,6 +11886,18 @@
       "mdef": 28,
       "riteNeed": {
         "stageId": "mage"
+      },
+      "elements": {
+        "phys": 1,
+        "mag": 1.5,
+        "fire": 1,
+        "ice": 1,
+        "lightning": "phase",
+        "water": 1,
+        "wind": "phase",
+        "earth": 1,
+        "light": "phase",
+        "dark": 0.5
       }
     },
     "4": {
@@ -11969,7 +11981,19 @@
       "riteNeed": {
         "stageId": "senior-mage"
       },
-      "trophy": "pechat_goda"
+      "trophy": "pechat_goda",
+      "elements": {
+        "phys": 1.5,
+        "mag": 1,
+        "fire": 1,
+        "ice": 0.5,
+        "lightning": "phase",
+        "water": 1,
+        "wind": "phase",
+        "earth": 0.5,
+        "light": "phase",
+        "dark": 1
+      }
     },
     "5": {
       "id": "stupeniar",
@@ -12054,7 +12078,19 @@
         "grade": 5,
         "subject": "math"
       },
-      "trophy": "stupeniar_mat"
+      "trophy": "stupeniar_mat",
+      "elements": {
+        "phys": 1,
+        "mag": 0.5,
+        "fire": 1,
+        "ice": 1,
+        "lightning": "phase",
+        "water": 1,
+        "wind": "phase",
+        "earth": 0.5,
+        "light": "phase",
+        "dark": 1
+      }
     }
   },
   "rareGuest": {
