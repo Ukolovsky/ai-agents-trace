@@ -220,7 +220,7 @@ function upgradeCircle2(s,g,land){if(!circle2Ready(s,g,land))return 'Нельз�
 function mathLandMons(g){if(X.LAND_MON&&X.LAND_MON[g]&&X.LAND_MON[g].length)return X.LAND_MON[g];const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];return ((mp&&mp.lands)||[]).map(L=>L.mon).filter(Boolean)}
 function mathMinis(g){if(X.MINI&&X.MINI[g]&&X.MINI[g].length)return X.MINI[g];const W=window.SZ_WORLD,mp=W&&W.maps&&W.maps['math-'+g];return ((mp&&mp.minis)||[]).map(m=>Object.assign({grade:+g,subject:'math'},m))}
 function monInfo(id){if(!id)return null;if(X.MON&&X.MON[id])return X.MON[id];const W=window.SZ_WORLD;return (W&&W.monsters&&W.monsters[id])||null}
-function companionSubject(c,g){if(!c)return '';if(+g===5&&c.id==='kira')return 'Литература и история';if(+g===5&&c.id==='shustrik')return 'География и биология';return c.subject||''}
+function companionSubject(c,g){if(!c)return '';if(c.id==='elya')return c.role||'призывательница-целитель';if(+g===5&&c.id==='kira')return 'Литература и история';if(+g===5&&c.id==='shustrik')return 'География и биология';return c.subject||''}
 function companionShown(c,g){if(!c)return false;if(+g===5&&c.id==='elya')return false;return true}
 function companionLook(s,c){const looks=(c&&c.looks)||[{n:0,id:'base',img:c&&c.img,unlock:{type:'join'}}];let best=looks[0]||{img:c&&c.img};for(const L of looks){if(L.wave===2)continue;const u=L.unlock||{};if(u.type==='join'||u.type==='none'||!u.type){if(heroOpen(s,c.id))best=L;continue}if(u.type==='subjectBoss'&&subjectBossDefeated(s,u.subject,u.grade))best=L}return best}
 const reserved=s=>{const wish=requests().filter(r=>r.studentId===s.id&&r.status==='pending').reduce((a,r)=>a+r.price,0);const pig=(s.workshop&&s.workshop.piggy&&s.workshop.piggy.held)?Math.max(0,+s.workshop.piggy.amount||0):0;return wish+pig};
@@ -509,7 +509,7 @@ function accOf(s,hid){const st=itemStats(s,hid);return st.acc||((X.P.miss&&X.P.m
 function missChance(s,kind,topic,hid){const M=X.P.miss;if(!M)return 0;let L=(M.ease&&M.ease.normal)||1;if(kind==='boss'||kind==='class'||kind==='fast')L=M.ease.boss;else if(kind==='mini')L=M.ease.mini;else if(topic&&(((s.topics[topic.id]||{}).stars>=3)||((topic.land||0)<=2)))L=M.ease.easy;const T=Math.min(40,accOf(s,hid));let p=M.base*L*(1-T/M.accDiv);return Math.max(M.pMin,Math.min(M.pMax,p))}
 function battleTime(kind,grade,gearTime,speed){const T=X.P.timer||{};const key=kind==='fast'?'boss':kind==='class'?'classBoss':kind;const map=T[key]||{};let base=map[String(grade)];if(base==null)base=(kind==='test'||kind==='mini')?0:30;const spd=Math.floor((speed||0)/2);if(typeof window!=='undefined'&&window.__noTimer)return kind==='boss'||kind==='fast'?base+(gearTime||0)+spd:0;const cap=(T.cap&&T.cap[String(grade)])||15;const extra=Math.min(cap,(gearTime||0)+spd);return base?base+extra:0}
 function isNumericAnswer(a){return /^-?\d+([.,]\d+)?(\s*[а-яёa-z.%₽]+)?$/i.test(String(a).replace(/\u00a0/g,' ').trim())}
-function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
+function answersEqual(given,expected){const tidy=s=>String(s).replace(/\u00a0/g,' ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim().toLowerCase();const A0=tidy(given),B0=tidy(expected);if(A0===B0)return true;const A=A0.replace(/ /g,''),B=B0.replace(/ /g,'');const pure=/^-?\d+(\.\d+)?$/;if(pure.test(A)&&pure.test(B)&&Number(A)===Number(B))return true;return false}
 function answersMatch(given,expected,item){
   const list=[expected].concat((item&&item.accept)||[]);
   const tidy=s=>String(s).replace(/\u00a0/g,' ').replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2').trim();
@@ -746,11 +746,11 @@ function playerUnit(monHP,kind,power){const C=hitsToKill(kind),ref=combatCfg().r
 function enemyDamage(kind,grade,erred){const C=hitsToKill(kind),K=combatCfg().errorHitMult||1.5,th=combatThreat(kind),refH=combatRefHp(kind,grade);let e=refH*th/Math.max(1,2*C-1);if(erred)e*=K;return Math.max(1,Math.round(e))}
 
 // ---------- полка Р-7 и память недавних вопросов ----------
-function qKey(it){let vis='';try{if(it&&it.vis!=null)vis=JSON.stringify(it.vis)}catch(e){}return String(it&&it.q||'')+'\0'+String(it&&it.a||'')+'\0'+vis}
+function qKey(it){specifyPrompt(it);let vis='';try{if(it&&it.vis!=null)vis=JSON.stringify(it.vis)}catch(e){}return String(it&&it.q||'')+'\0'+String(it&&it.a||'')+'\0'+vis}
 function shelfOf(id){const S=window.SZ_SHELVES;return S&&S.byId&&S.byId[id]||null}
 function neighborTopicIds(t){if(!t)return[];const list=topicsOf(t.grade,t.subject||'math');const i=list.findIndex(x=>x.id===t.id);const out=[];if(i>0)out.push(list[i-1].id);if(i>=0&&i<list.length-1)out.push(list[i+1].id);return out}
 function ensureQmem(s){if(!s)return{used:{},recent:[]};if(!s.qmem||typeof s.qmem!=='object')s.qmem={used:{},recent:[]};if(!s.qmem.used||typeof s.qmem.used!=='object')s.qmem.used={};if(!Array.isArray(s.qmem.recent))s.qmem.recent=[];return s.qmem}
-function ensureQHist(s,tid){if(!s||!tid)return{keys:[],deck:[],lastKey:''};if(!s.qHistory||typeof s.qHistory!=='object')s.qHistory={};let h=s.qHistory[tid];if(!h||typeof h!=='object')h=s.qHistory[tid]={keys:[],deck:[],lastKey:''};if(!Array.isArray(h.keys))h.keys=[];if(!Array.isArray(h.deck))h.deck=[];if(typeof h.lastKey!=='string')h.lastKey='';return h}
+function ensureQHist(s,tid){if(!s||!tid)return{keys:[],deck:[],lastKey:''};if(!s.qHistory||typeof s.qHistory!=='object')s.qHistory={};let h=s.qHistory[tid];if(!h||typeof h!=='object')h=s.qHistory[tid]={keys:[],deck:[],lastKey:''};if(!Array.isArray(h.keys))h.keys=[];if(!Array.isArray(h.deck))h.deck=[];if(typeof h.lastKey!=='string')h.lastKey='';if(typeof h.prevKey!=='string')h.prevKey='';return h}
 function validQuestion(it){
   if(!it||!it.q||it.a==null||it.a==='')return false;
   const qs=String(it.q),as=String(it.a);
@@ -767,15 +767,28 @@ function validQuestion(it){
   }
   return true;
 }
+// Общая формулировка без чисел («Какое число чётное?») совпадает у разных вопросов.
+// Дописываем в неё варианты ответа, чтобы соседние вопросы не выглядели одинаково.
+const GENERIC_PROMPTS={'Какое число чётное?':'Какое из чисел ','Какой из этих годов високосный?':'Какой из годов '};
+function specifyPrompt(it){
+  if(!it||!Array.isArray(it.opts)||it.opts.length<2)return;
+  const head=GENERIC_PROMPTS[String(it.q||'')];
+  if(!head)return;
+  const list=it.opts.map(String).slice().sort((a,b)=>(parseFloat(String(a).replace(/\s/g,''))||0)-(parseFloat(String(b).replace(/\s/g,''))||0)||String(a).localeCompare(String(b)));
+  it.q=head+list.slice(0,-1).join(', ')+' и '+list[list.length-1]+(head==='Какое из чисел '?' чётное?':' високосный?');
+}
 function rememberQuestion(s,t,it){
   if(!s||!it)return;
+  specifyPrompt(it);
   const m=ensureQmem(s);const k=qKey(it);
   m.recent.push({k,topicId:t&&t.id});if(m.recent.length>80)m.recent=m.recent.slice(-80);
   if(t&&t.id){
     const h=ensureQHist(s,t.id);
     if(h.keys[h.keys.length-1]!==k)h.keys.push(k);
     if(h.keys.length>40)h.keys=h.keys.slice(-40);
+    if(h.lastKey!==k)h.prevKey=h.lastKey||'';
     h.lastKey=k;
+    h.lastText=qText(it);
     if(it.id){
       const shelf=shelfOf(t.id);const n=(shelf&&shelf.items||[]).length;
       const u=(m.used[t.id]||[]).slice();if(!u.includes(it.id))u.push(it.id);
@@ -808,28 +821,51 @@ function staticPoolFor(t){
   }
   return pool;
 }
+function qText(it){specifyPrompt(it);let vis='';try{if(it&&it.vis!=null)vis=JSON.stringify(it.vis)}catch(e){}return String(it&&it.q||'')+'|'+vis}
+function recentKeysOf(h){const set=new Set();if(h&&h.lastKey)set.add(h.lastKey);if(h&&h.prevKey)set.add(h.prevKey);return set}
 function takeFromDeck(s,t,pool,avoidSet){
   if(!pool.length)return null;
   const h=ensureQHist(s,t.id);
   const byKey=new Map();const allKeys=[];
   for(const it of pool){const k=qKey(it);if(!byKey.has(k)){byKey.set(k,it);allKeys.push(k)}}
   h.deck=(h.deck||[]).filter(k=>byKey.has(k));
+  const n=allKeys.length;
+  // Стык кругов: первый вопрос нового круга не совпадает с последним вопросом прошлого круга,
+  // а при банке от 4 вопросов по возможности не входит и в два последних.
   const refill=()=>{
-    let d=GEN_SHUFFLE(allKeys);
-    if(d.length>1&&h.lastKey&&d[0]===h.lastKey){const swap=d[0];d[0]=d[d.length-1];d[d.length-1]=swap}
+    const d=GEN_SHUFFLE(allKeys);
+    if(n>1&&h.lastKey){
+      const recent=recentKeysOf(h);
+      let j=-1;
+      if(n>=4)j=d.findIndex(k=>!recent.has(k));
+      if(j<0)j=d.findIndex(k=>k!==h.lastKey);
+      if(j>0){const tmp=d[0];d[0]=d[j];d[j]=tmp}
+    }
     h.deck=d;
   };
   if(!h.deck.length)refill();
-  let pickIdx=h.deck.findIndex(k=>!avoidSet.has(k));
+  const pickFrom=(pred)=>h.deck.findIndex(k=>pred(k));
+  const notLast=k=>!(n>1&&h.lastKey&&k===h.lastKey);
+  const notRecent=k=>!(n>=4&&recentKeysOf(h).has(k));
+  const notAvoid=k=>!avoidSet.has(k);
+  let pickIdx=-1;
+  const prefs=[
+    k=>notAvoid(k)&&notLast(k)&&notRecent(k),
+    k=>notAvoid(k)&&notLast(k),
+    k=>notLast(k)&&notRecent(k),
+    k=>notLast(k)
+  ];
+  for(const p of prefs){pickIdx=pickFrom(p);if(pickIdx>=0)break}
   if(pickIdx<0){
-    const unusedAnywhere=allKeys.filter(k=>!avoidSet.has(k));
-    if(unusedAnywhere.length){refill();pickIdx=h.deck.findIndex(k=>!avoidSet.has(k))}
+    // Колода кончилась или в ней остался только прошлый вопрос: новый круг.
+    refill();
+    for(const p of prefs){pickIdx=pickFrom(p);if(pickIdx>=0)break}
   }
   if(pickIdx<0)pickIdx=0;
   const chosenKey=h.deck.splice(pickIdx,1)[0];
   return byKey.get(chosenKey)||pool[0];
 }
-function takeQuestion(s,t,avoid){
+function takeQuestionRaw(s,t,avoid){
   if(!t)return null;
   const avoidSet=new Set(avoid||[]);
   const forbid=forbiddenKeys(s,t,avoid);
@@ -883,6 +919,54 @@ function takeQuestion(s,t,avoid){
     if(fb)return wrap(fb,false);
   }
   return null;
+}
+
+function takeQuestion(s,t,avoid){
+  if(!t)return null;
+  const h=s&&t.id?ensureQHist(s,t.id):null;
+  const lastK=h?h.lastKey:'';
+  const lastT=h&&typeof h.lastText==='string'?h.lastText:'';
+  const avoidSet=new Set(avoid||[]);
+  const byTopicKey=window.SZ_GEN&&SZ_GEN.BY_TOPIC&&SZ_GEN.BY_TOPIC[t.id];
+  const genKey=byTopicKey||t.gen;
+  const regTB=s&&s.region==='msk-mo'&&window.SZ_TOPIC_BANKS_G4&&SZ_TOPIC_BANKS_G4.regionalMskMo&&SZ_TOPIC_BANKS_G4.regionalMskMo[t.id];
+  let q=takeQuestionRaw(s,t,avoid);
+  if(!q||!lastK)return q;
+  const sameText=x=>!!lastT&&qText(x)===lastT;
+  if(qKey(q)!==lastK&&!sameText(q))return q;
+  // Защита от повтора подряд: пробуем получить другой вопрос.
+  const pool=staticPoolFor(t);
+  const isParam=!!(genKey&&window.SZ_GEN&&(byTopicKey||(SZ_GEN.IS_PARAMETRIC&&SZ_GEN.IS_PARAMETRIC(genKey,t.id))));
+  for(let i=0;i<80;i++){
+    let cand=null;
+    if(isParam&&genKey&&window.SZ_GEN)cand=SZ_GEN.make(genKey);
+    else if(pool.length>1)cand=pool[Math.floor(Math.random()*pool.length)];
+    else if(genKey&&window.SZ_GEN)cand=SZ_GEN.make(genKey);
+    if(!cand||!validQuestion(cand))continue;
+    if(qKey(cand)===lastK||sameText(cand))continue;
+    if(avoidSet.has(qKey(cand))&&i<50)continue;
+    if(h&&h.keys.includes(qKey(cand)))continue;
+    const out=Object.assign({},cand);
+    if(Array.isArray(out.opts))out.opts=GEN_SHUFFLE(out.opts.slice());
+    rememberQuestion(s,t,out);
+    return Object.assign(out,{topic:t,gen:out.gen||t.gen,fixed:!isParam,opts:(out.opts||[]).slice()});
+  }
+  // Свежего вопроса с другой формулировкой нет: оставляем исходный, если он сам не повтор прошлого.
+  if(qKey(q)!==lastK)return q;
+  for(let i=0;i<80;i++){
+    let cand=null;
+    if(isParam&&genKey&&window.SZ_GEN)cand=SZ_GEN.make(genKey);
+    else if(pool.length>1)cand=pool[Math.floor(Math.random()*pool.length)];
+    else if(genKey&&window.SZ_GEN)cand=SZ_GEN.make(genKey);
+    if(!cand||!validQuestion(cand))continue;
+    if(qKey(cand)===lastK)continue;
+    if(avoidSet.has(qKey(cand))&&i<50)continue;
+    const out=Object.assign({},cand);
+    if(Array.isArray(out.opts))out.opts=GEN_SHUFFLE(out.opts.slice());
+    rememberQuestion(s,t,out);
+    return Object.assign(out,{topic:t,gen:out.gen||t.gen,fixed:!isParam,opts:(out.opts||[]).slice()});
+  }
+  return q;
 }
 
 // ---------- посвящение к боссу класса (Р-3.4, И-8.4) ----------

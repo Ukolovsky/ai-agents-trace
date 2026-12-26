@@ -697,7 +697,7 @@ function bolt(magic){const a=$('#arena'),ar=a.getBoundingClientRect(),h=$('#hero
 function flash(el,cls){if(!el||!cls)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function ultFx(){if(window.SZFX){SZFX.play({id:'ultimate',elem:'ultimate',hit:'normal',circle:3,kind:'ultimate'});return}const a=$('#arena')||document.body;for(let i=0;i<8;i++)later(()=>{const m=document.createElement('div');m.className='meteor';m.style.left=(15+Math.random()*60)+'%';m.style.top='-20px';a.appendChild(m);m.animate([{transform:'rotate(35deg) translate(0,0)'},{transform:'rotate(35deg) translate(0,420px)'}],{duration:800,easing:'ease-in'});later(()=>m.remove(),850)},i*70)}
 
-function showQ(){const q=B.qs[B.idx];if(!q)return;B.answered=false;B.ruleShown=false;B.retry=false;
+function showQ(){const q=B.qs[B.idx];if(!q)return;B.qT0=Date.now();B.answered=false;B.ruleShown=false;B.retry=false;
  if($('#qhead'))$('#qhead').textContent=qHeadText(q);
  $('#vis').innerHTML=q.vis?`<div class="figs">${q.vis.grids.map(([a,b,n])=>`<div><div class="cells" style="grid-template-columns:repeat(${a},20px)">${'<i style="width:20px;height:20px"></i>'.repeat(a*b)}</div>${n?`<b>Фигура ${n}</b>`:''}</div>`).join('')}</div>`:'';
  $('#qtext').textContent=q.q;$('#fb').innerHTML='';
